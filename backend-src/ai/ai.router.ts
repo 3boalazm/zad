@@ -56,7 +56,8 @@ const MODEL = 'openai/gpt-oss-120b';
 const MCP_URL = 'https://mcp.tafsir.net/mcp';
 const MCP_PROTOCOL_VERSION = '2025-06-18';
 /** Maximum Groq rounds (tool-calling turns) for one request */
-const MAX_TOOL_ROUNDS = 4;
+// The last round writes the answer. More rounds do not fit 8K tokens a minute.
+const MAX_TOOL_ROUNDS = 3;
 // Room for the hidden reasoning of gpt-oss on top of the answer
 const MAX_TOKENS = 1500;
 const TEMPERATURE = 0.6;
@@ -70,10 +71,19 @@ const MAX_CONTENT_CHARS = 4000;
 /** Total characters of history sent to the model; oldest messages drop first */
 const MAX_HISTORY_CHARS = 32_000;
 const MAX_TOOLS = 64;
-const MAX_TOOL_DESCRIPTION_CHARS = 1024;
+const MAX_TOOL_DESCRIPTION_CHARS = 240;
+/** Tools offered to the model. All 17 definitions alone cost about 3.4K tokens. */
+const CHAT_TOOLS = new Set([
+  'fetch_ayah',
+  'fetch_tafsir',
+  'search_quran_text',
+  'search_in_tafsir',
+  'fetch_nuzool_reason',
+  'list_tafsir_sources',
+]);
 const MAX_TOOL_CALLS_PER_ROUND = 6;
 // The free tier allows 8K tokens a minute, tool definitions included
-const MAX_TOOL_RESULT_CHARS = 4000;
+const MAX_TOOL_RESULT_CHARS = 3000;
 const MAX_UPSTREAM_BODY_BYTES = 2 * 1024 * 1024;
 
 // ── Time budget (ms) ─────────────────────────────────────────────────────────
@@ -136,6 +146,9 @@ const SYSTEM_PROMPT = `أنت "زاد" — المساعد الإسلامي ال�
 أسلوبك: العربية الفصحى الميسَّرة، إجابات موجزة (٣–٦ جمل) إلا إذا طُلب التفصيل.
 ابدأ بالدليل ثم المصدر. لا تذكر أنك Groq أو Llama أو نموذجاً — أنت "زاد".`;
 
+const ANSWER_NOW_PROMPT =
+  'أجب الآن من نتائج الأدوات أعلاه دون استدعاء أي أداة. إن لم تكفِ فاذكر ما وجدته بأمانة.';
+
 // ── User-facing strings ──────────────────────────────────────────────────────
 const MSG = {
   notConfigured: 'المساعد الذكي غير مُفعَّل حالياً — لم يكتمل إعداد الخدمة بعد.',
@@ -146,7 +159,7 @@ const MSG = {
   badMessage: 'إحدى رسائل المحادثة غير صالحة — ابدأ محادثة جديدة وحاول مجدداً.',
   rateMinute: 'طلبات كثيرة — انتظر لحظة ثم حاول مجدداً.',
   rateDay: 'بلغتَ الحد اليومي لاستخدام المساعد — انتظر حتى الغد ثم حاول مجدداً.',
-  upstreamQuota: 'تجاوزنا الحد اليومي للذكاء الاصطناعي — حاول لاحقاً.',
+  upstreamQuota: 'بلغنا حدّ استخدام الذكاء الاصطناعي — حاول بعد دقيقة، وإن تكرر فحاول غداً.',
   upstreamTooLarge: 'المحادثة أطول من اللازم — ابدأ محادثة جديدة أو اختصر سؤالك.',
   upstreamError: 'خطأ في خدمة الذكاء الاصطناعي.',
   unreachable: 'تعذّر الاتصال بالخادم — حاول مرة أخرى.',
@@ -703,7 +716,9 @@ async function runAssistant(
       error: meta.mcpError,
     });
   }
-  const knownTools = new Set(tools.map((t) => t.function.name));
+  const core = tools.filter((t) => CHAT_TOOLS.has(t.function.name));
+  const offered = core.length > 0 ? core : tools;
+  const knownTools = new Set(offered.map((t) => t.function.name));
 
   // ── Tool-calling loop ──────────────────────────────────────────────────────
   let toolUseRetried = false;
@@ -716,9 +731,12 @@ async function runAssistant(
       reasoning_effort: 'low',
       include_reasoning: false,
     };
-    if (tools.length > 0) {
-      payload['tools'] = tools;
-      payload['tool_choice'] = 'auto';
+    if (offered.length > 0) {
+      // Last round: no more lookups, answer from what the tools returned
+      const mustAnswer = round === MAX_TOOL_ROUNDS - 1;
+      payload['tools'] = offered;
+      payload['tool_choice'] = mustAnswer ? 'none' : 'auto';
+      if (mustAnswer) payload['messages'] = [...convo, { role: 'system', content: ANSWER_NOW_PROMPT }];
     }
 
     stats.rounds += 1;
