@@ -415,14 +415,17 @@ describe('AI assistant — configured', () => {
       assert.ok(!JSON.stringify(upstream).includes(TEST_KEY));
     }
 
-    // Payload: same model and sampling settings as the original function
+    // Payload: model, output budget and reasoning settings
     const payload = call.body as {
-      model: string; max_tokens: number; temperature: number; tool_choice: string;
+      model: string; max_completion_tokens: number; temperature: number; tool_choice: string;
+      reasoning_effort: string; include_reasoning: boolean;
       tools: Array<{ type: string; function: { name: string; parameters: unknown } }>;
       messages: Array<{ role: string; content: string }>;
     };
-    assert.equal(payload.model, 'llama-3.3-70b-versatile');
-    assert.equal(payload.max_tokens, 900);
+    assert.equal(payload.model, 'openai/gpt-oss-120b');
+    assert.equal(payload.max_completion_tokens, 1500);
+    assert.equal(payload.reasoning_effort, 'low');
+    assert.equal(payload.include_reasoning, false);
     assert.equal(payload.temperature, 0.6);
     assert.equal(payload.tool_choice, 'auto');
     assert.deepEqual(payload.tools.map((t) => t.function.name), ['fetch_ayah', 'fetch_tafsir']);
@@ -654,7 +657,7 @@ describe('AI assistant — configured', () => {
     assert.equal(res.status, 200);
     assert.deepEqual(res.body, {
       aiConfigured: true,
-      model: 'llama-3.3-70b-versatile',
+      model: 'openai/gpt-oss-120b',
       mcpConnected: true,
       mcpUrl: MCP_URL,
       sessionOpened: false,

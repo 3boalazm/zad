@@ -3531,7 +3531,7 @@ window.ZAD_CONTENT = Object.assign(window.ZAD_CONTENT || {}, {
   "١٤": {en:"14",fr:"14",id:"14",ur:"۱۴",bn:"১৪",tr:"14"},
   "٢٣": {en:"23",fr:"23",id:"23",ur:"۲۳",bn:"২৩",tr:"23"},
   "١٦": {en:"16",fr:"16",id:"16",ur:"۱۶",bn:"১৬",tr:"16"},
-  "✓ Groq Llama 3.3 — مجاني": {en:"✓ Groq Llama 3.3 — free",fr:"✓ Groq Llama 3.3 — gratuit",id:"✓ Groq Llama 3.3 — gratis",ur:"✓ Groq Llama 3.3 — مفت",bn:"✓ Groq Llama 3.3 — বিনামূল্যে",tr:"✓ Groq Llama 3.3 — ücretsiz"},
+  "✓ Groq — مجاني": {en:"✓ Groq — free",fr:"✓ Groq — gratuit",id:"✓ Groq — gratis",ur:"✓ Groq — مفت",bn:"✓ Groq — বিনামূল্যে",tr:"✓ Groq — ücretsiz"},
   "✓ دائري + SVG ring": {en:"✓ Circular + SVG ring",fr:"✓ Circulaire + anneau SVG",id:"✓ Melingkar + cincin SVG",ur:"✓ دائرہ + SVG رنگ",bn:"✓ বৃত্তাকার + SVG রিং",tr:"✓ Dairesel + SVG halka"},
   "✓ Gamification إيماني": {en:"✓ Faith-based gamification",fr:"✓ Gamification de la foi",id:"✓ Gamifikasi bernuansa iman",ur:"✓ ایمانی گیمیفکیشن",bn:"✓ ঈমানভিত্তিক গেমিফিকেশন",tr:"✓ İman temelli oyunlaştırma"},
   "جارٍ تحويلك إلى صفحة الأدعية…": {en:"Redirecting you to the du'as page…",fr:"Redirection vers la page des invocations…",id:"Mengalihkanmu ke halaman doa…",ur:"آپ کو دعائیں صفحے پر منتقل کیا جا رہا ہے…",bn:"তোমাকে দোয়ার পৃষ্ঠায় পাঠানো হচ্ছে…",tr:"Dualar sayfasına yönlendiriliyorsunuz…"},

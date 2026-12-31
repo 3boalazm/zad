@@ -804,7 +804,7 @@ node backend-scripts/migrate.mjs --dry-run   # نفس العرض مع عبارة
 
 ### 7.10 المساعد الذكي (`/api/gemini`)
 
-المسار تاريخي (تستدعيه `js/app.js`)؛ النموذج الفعلي `llama-3.3-70b-versatile` عبر Groq، مع أدوات خادم MCP التابع لمركز تفسير. إن تعذّر الوصول إلى خادم MCP يعمل المساعد على Groq وحده.
+المسار تاريخي (تستدعيه `js/app.js`)؛ النموذج الفعلي `openai/gpt-oss-120b` عبر Groq، مع أدوات خادم MCP التابع لمركز تفسير. إن تعذّر الوصول إلى خادم MCP يعمل المساعد على Groq وحده.
 
 **شكل الخطأ هنا مختلف:** `{ "error": "<نص>" }` (نص مباشر لا كائن)، **في كل الحالات بلا استثناء**. الواجهة تعرض `data.text || data.error` مباشرة، فيجب أن يكون `error` نصاً قابلاً للعرض لا كائناً.
 يشمل ذلك ما يُرفض قبل الوصول إلى هذا الـ router: JSON غير صالح (400) أو جسم أكبر من 256 KB (413) يرفضهما `express.json` العام، لكن `errorHandler` يعامل أي مسار يبدأ بـ `/api/gemini` معاملة خاصة ويرد `{ "error": "طلب غير صالح." }` بنفس كود الحالة — لا `BAD_JSON` ولا `PAYLOAD_TOO_LARGE` ولا `reqId` في الجسم (الترويسة `X-Request-Id` موجودة). أخطاء 5xx التي تصل إلى المعالج العام من هذا المسار ترجع نصاً عربياً عاماً بنفس الشكل.
@@ -843,7 +843,7 @@ node backend-scripts/migrate.mjs --dry-run   # نفس العرض مع عبارة
 تشخيص. الحد: `ai:diag` (10/دقيقة لكل IP). حين يتعذّر عدّاد القاعدة يُطبَّق بدلاً منه حد احتياطي في الذاكرة بالقيمة نفسها، منفصل عن حد المحادثة (انظر «الحد عند تعطّل القاعدة» أعلاه). تجاوز أيٍّ منهما ⇒ 429 مع `Retry-After` و`{ "error": "<نص>" }`.
 
 ```json
-{ "aiConfigured": true, "model": "llama-3.3-70b-versatile", "mcpConnected": true,
+{ "aiConfigured": true, "model": "openai/gpt-oss-120b", "mcpConnected": true,
   "mcpUrl": "https://mcp.tafsir.net/mcp", "sessionOpened": false,
   "toolsDiscovered": 17, "tools": ["..."], "error": null }
 ```

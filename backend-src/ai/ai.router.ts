@@ -51,12 +51,14 @@ const router = Router();
 
 // ── Upstreams ────────────────────────────────────────────────────────────────
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
-const MODEL = 'llama-3.3-70b-versatile';
+// llama-3.3-70b-versatile was shut down by Groq on 2026-08-16
+const MODEL = 'openai/gpt-oss-120b';
 const MCP_URL = 'https://mcp.tafsir.net/mcp';
 const MCP_PROTOCOL_VERSION = '2025-06-18';
 /** Maximum Groq rounds (tool-calling turns) for one request */
 const MAX_TOOL_ROUNDS = 4;
-const MAX_TOKENS = 900;
+// Room for the hidden reasoning of gpt-oss on top of the answer
+const MAX_TOKENS = 1500;
 const TEMPERATURE = 0.6;
 
 // ── Input caps ───────────────────────────────────────────────────────────────
@@ -70,7 +72,8 @@ const MAX_HISTORY_CHARS = 32_000;
 const MAX_TOOLS = 64;
 const MAX_TOOL_DESCRIPTION_CHARS = 1024;
 const MAX_TOOL_CALLS_PER_ROUND = 6;
-const MAX_TOOL_RESULT_CHARS = 6000;
+// The free tier allows 8K tokens a minute, tool definitions included
+const MAX_TOOL_RESULT_CHARS = 4000;
 const MAX_UPSTREAM_BODY_BYTES = 2 * 1024 * 1024;
 
 // ── Time budget (ms) ─────────────────────────────────────────────────────────
@@ -708,8 +711,10 @@ async function runAssistant(
     const payload: Record<string, unknown> = {
       model: MODEL,
       messages: convo,
-      max_tokens: MAX_TOKENS,
+      max_completion_tokens: MAX_TOKENS,
       temperature: TEMPERATURE,
+      reasoning_effort: 'low',
+      include_reasoning: false,
     };
     if (tools.length > 0) {
       payload['tools'] = tools;
