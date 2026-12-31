@@ -12,6 +12,7 @@
  * after setting process.env (see loadModules).
  */
 import { describe, it, before, after, beforeEach, afterEach } from 'node:test';
+import { SURAH_NAMES, VERIFY_NOTE, correctQuotes, nameSurahs, versesIn } from '../ai/quran.js';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import path from 'node:path';
@@ -482,7 +483,7 @@ describe('AI assistant — configured', () => {
     const res = await ask(server, QUESTION);
     assert.equal(res.status, 200);
     const body = res.body as { text: string; _meta: { toolsUsed: string[]; mcpConnected: boolean } };
-    assert.equal(body.text, 'قال تعالى: «فصل لربك وانحر» [الكوثر: 2].');
+    assert.equal(body.text, `قال تعالى: «فصل لربك وانحر» [الكوثر: 2].\n\n${VERIFY_NOTE}`);
     assert.deepEqual(body._meta.toolsUsed, ['fetch_ayah']);
     assert.equal(body._meta.mcpConnected, true);
 
@@ -1263,5 +1264,31 @@ describe('AI assistant — mounted in the real app', () => {
   it('does not let the global 404 handler answer below /api/gemini', async () => {
     const res = await request(server, 'GET', '/api/gemini/unknown');
     assertStringError(res, 404);
+  });
+});
+
+describe('assistant Quran guards', () => {
+  const verse = 'وأن استغفروا ربكم ثم توبوا إليه يمتعكم متاعا حسنا';
+
+  it('names the surah from its number', () => {
+    assert.equal(SURAH_NAMES.length, 114);
+    assert.equal(SURAH_NAMES[70], 'نوح');
+    assert.equal(SURAH_NAMES[22], 'المؤمنون');
+    assert.match(nameSurahs('{"surah": 71, "ayah": 10}'), /"surah": 71, "surah_name": "نوح"/);
+  });
+
+  it('reads verse texts out of a tool result', () => {
+    const result = nameSurahs('{\n "surah": 11,\n "ayah": 3,\n "text": "' + verse + '"\n}');
+    assert.deepEqual(versesIn(result), [verse]);
+  });
+
+  it('replaces a misquoted verse with the source text', () => {
+    const wrong = 'قال: «وإن استغفروا ربهم ثم توبوا إليه يمتعكم متاعا حسنا» انتهى';
+    assert.equal(correctQuotes(wrong, [verse]), 'قال: «' + verse + '» انتهى');
+  });
+
+  it('keeps exact fragments and unrelated quotations', () => {
+    const fine = '«استغفروا ربكم ثم توبوا» و«وأن استغفروا … متاعا حسنا» و«هذا كلام المفسر في المعنى العام»';
+    assert.equal(correctQuotes(fine, [verse]), fine);
   });
 });

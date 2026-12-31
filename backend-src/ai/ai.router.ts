@@ -44,6 +44,7 @@ import { NextFunction, Request, Response as ExpressResponse, Router } from 'expr
 import { config } from '../config/index.js';
 import { getPool } from '../db/index.js';
 import { getClientIp, hashKey } from '../lib/clientIp.js';
+import { VERIFY_NOTE, correctQuotes, nameSurahs, versesIn } from './quran.js';
 import { consumeRateLimit, RateLimitResult } from '../lib/rateLimit.js';
 import { asyncHandler } from '../middleware/asyncHandler.js';
 
@@ -144,6 +145,7 @@ const SYSTEM_PROMPT = `أنت "زاد" — المساعد الإسلامي ال�
 تحقّق من السورة والرقم عبر الأداة قبل أي تفسير، ولا تعتمد على التشابه الظاهري.
 
 إن لم تُعِد الأدوات نتيجة، صرّح بذلك بأمانة: "لم أجد نتيجة موثّقة" — ولا تخمّن أو تفترِ على النص.
+انقل نص الآية حرفياً من حقل text بين «»، واسم السورة من حقل surah_name، لا من ذاكرتك.
 عند البحث في القرآن استعمل كلمة واحدة كما ترد في الآيات (مثل «استغفروا»)، فإن لم تجد فجرّب صيغة أخرى مرة واحدة.
 أدواتك للقرآن والتفسير فقط: لا تنسب حديثاً من ذاكرتك، ولا تُصدر فتوى في مسألة خاصة — أحِل السائل إلى أهل العلم.
 
@@ -725,6 +727,8 @@ async function runAssistant(
   const knownTools = new Set(offered.map((t) => t.function.name));
   /** Tool results so far, replayed as plain text in the last round */
   const lookups: string[] = [];
+  /** Verse texts seen, to check the quotations of the answer against */
+  const verses: string[] = [];
 
   // ── Tool-calling loop ──────────────────────────────────────────────────────
   let toolUseRetried = false;
@@ -780,7 +784,9 @@ async function runAssistant(
 
     // No tool calls → this is the final answer
     if (toolCalls.length === 0) {
-      return { text: content.trim() !== '' ? content : MSG.noAnswer, _meta: meta };
+      if (content.trim() === '') return { text: MSG.noAnswer, _meta: meta };
+      const text = lookups.length > 0 ? `${correctQuotes(content, verses)}\n\n${VERIFY_NOTE}` : content;
+      return { text, _meta: meta };
     }
 
     // The last round cannot be followed by an answer: running tools is pointless
@@ -797,11 +803,13 @@ async function runAssistant(
       toolCalls.map((call, index) => runToolCall(call, index, session, knownTools, deadlineAt, abort))
     );
     toolCalls.forEach((call, index) => {
-      lookups.push((results[index] ?? '').slice(0, MAX_TOOL_RESULT_CHARS));
+      const result = nameSurahs(results[index] ?? '');
+      verses.push(...versesIn(result));
+      lookups.push(result.slice(0, MAX_TOOL_RESULT_CHARS));
       convo.push({
         role: 'tool',
         tool_call_id: call.id,
-        content: (results[index] ?? '').slice(0, MAX_TOOL_RESULT_CHARS),
+        content: nameSurahs(results[index] ?? '').slice(0, MAX_TOOL_RESULT_CHARS),
       });
     });
     // next round: the model writes the answer from the tool results
