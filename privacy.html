@@ -50,6 +50,10 @@ html[data-theme="dark"] .pv-unknown,html[data-theme="oled"] .pv-unknown{backgrou
 .pv-modal .box{background:var(--card);border-radius:18px;padding:24px;max-width:380px;width:100%;text-align:center}
 .pv-modal h3{font-size:18px;font-weight:900;color:var(--sys-red);margin-bottom:8px}
 .pv-modal p{font-size:13px;color:var(--muted);line-height:1.8;margin-bottom:16px}
+.pv-modal .box{max-height:88vh;overflow:auto}
+.pv-modal h3.ok{color:var(--green-deep)}
+html[data-theme="dark"] .pv-modal h3.ok,html[data-theme="oled"] .pv-modal h3.ok{color:var(--sys-green)}
+#pv-modal-extra p{font-size:12.5px;margin-bottom:9px;text-align:start}
 
 </style>
 <script>(function(){var s=localStorage.getItem('zad_v2');var t='light';try{var p=JSON.parse(s);t=p.theme||'light';}catch(e){}document.documentElement.setAttribute('data-theme',t);try{if(p.excuseMode)document.documentElement.setAttribute('data-excuse','on')}catch(e){}})();</script>
@@ -82,14 +86,16 @@ html[data-theme="dark"] .pv-unknown,html[data-theme="oled"] .pv-unknown{backgrou
       <div class="tb-right">
       </div>
     </div>
-<div class="pv-hero"><h1>🛡️ صندوق الخصوصية</h1><p>عباداتُك أمانةٌ في جهازك. لا إعلانات، لا تتبّع، لا حسابَ مطلوب — وأنت المتحكّم الكامل في بياناتك. هنا ترى بالضبط ما يعرفه التطبيق، وتُصدّر بياناتك أو تمحوها متى شئت.</p></div><h2 class="section-title">🔍 أدواتُ التحكم ببياناتك</h2><div class="pv-tool" id="net-ledger-tool" style="border-color:rgba(201,161,74,.45)"><h3>📡 سجل الشبكة الحيّ</h3><p>كل طلبٍ يخرج من هذا التطبيق — إلى خدمةٍ خارجية أو إلى خادم زاد نفسه — مكتوبٌ هنا بسببه وما يُرسِله، ولك أن توقف أيَّ غرضٍ من الأغراض المدرجة أدناه. لا يوجد تطبيق ديني آخر يعرض هذا؛ ونحن نعتبره شرطًا للثقة لا ميزةً إضافية. السجل يبقى على جهازك، ويُحتفظ بآخر ٢٠٠ سطر — بلا أي نصٍّ كتبتَه.</p><div id="net-ledger"></div><div class="nl-removed" style="margin-top:12px;font-size:11.5px;line-height:1.9;color:var(--muted);background:rgba(168,68,47,.07);border:1px solid rgba(168,68,47,.22);border-radius:11px;padding:10px 13px"><b style="color:#8f3a27">أُزيل نهائيًا:</b> كان التطبيق يستخدم <code>ipapi.co</code> لتقدير مدينتك من عنوان IP عند فشل GPS — أي أنه كان يرسل IPك لطرفٍ ثالث لمجرّد أنك رفضت إذن الموقع. حُذف السطر من الكود، وصار البديل: اختيار المدينة يدويًا (أدق، وأصدق).</div></div><div class="pv-tool"><h3>📊 تقرير الشفافية اليومي</h3><p>«ماذا يعرف التطبيق عنّي؟» — اضغط لترى خلاصةَ ما هو محفوظٌ على جهازك.</p>
+<div class="pv-hero"><h1>🛡️ صندوق الخصوصية</h1><p>عباداتُك أمانةٌ في جهازك. لا إعلانات، لا تتبّع، لا حسابَ مطلوب — وأنت المتحكّم الكامل في بياناتك. هنا ترى بالضبط ما يعرفه التطبيق، وتُصدّر بياناتك أو تمحوها متى شئت.</p></div><h2 class="section-title">🔍 أدواتُ التحكم ببياناتك</h2><div class="pv-tool" id="net-ledger-tool" style="border-color:rgba(201,161,74,.45)"><h3>📡 سجل الشبكة الحيّ</h3><p>كل طلبٍ يخرج من هذا التطبيق — إلى خدمةٍ خارجية أو إلى خادم زاد نفسه — مكتوبٌ هنا بسببه وما يُرسِله، ولك أن توقف أيَّ غرضٍ من الأغراض المدرجة أدناه. لا يوجد تطبيق ديني آخر يعرض هذا؛ ونحن نعتبره شرطًا للثقة لا ميزةً إضافية. السجل يبقى على جهازك، ويُحتفظ بآخر ٢٠٠ سطر — بلا أي نصٍّ كتبتَه. استثناء: الاتصال الحيّ بقاعدة Firebase ونافذة الدخول عبر Google — عند استخدامك الحساب السحابي في صفحة المجموعات — لا يراهما هذا السجل.</p><div id="net-ledger"></div><div class="nl-removed" style="margin-top:12px;font-size:11.5px;line-height:1.9;color:var(--muted);background:rgba(168,68,47,.07);border:1px solid rgba(168,68,47,.22);border-radius:11px;padding:10px 13px"><b style="color:#8f3a27">أُزيل نهائيًا:</b> كان التطبيق يستخدم <code>ipapi.co</code> لتقدير مدينتك من عنوان IP عند فشل GPS — أي أنه كان يرسل IPك لطرفٍ ثالث لمجرّد أنك رفضت إذن الموقع. حُذف السطر من الكود، وصار البديل: اختيار المدينة يدويًا (أدق، وأصدق).</div></div><div class="pv-tool"><h3>📊 تقرير الشفافية اليومي</h3><p>«ماذا يعرف التطبيق عنّي؟» — اضغط لترى خلاصةَ ما هو محفوظٌ على جهازك.</p>
 <button class="pv-btn green" id="pv-report-btn">اعرف ماذا نعرف عنك</button>
 <div class="pv-report" id="pv-report"></div>
 <div class="pv-unknown">🔒 <b>بلا حساب:</b> اسمُك وبريدُك ورقمُ هاتفك وتفاصيلُ عباداتك تبقى على جهازك، ولا يصل خادمَ زاد منها ولا من موقعك شيء. الذي يخرج من جهازك هو ما يُظهره سجل الشبكة أعلاه فقط (كطلب المواقيت بحسب موقعك، وتحميل الخطوط)، وما ترسله أنت بنفسك: سؤالٌ للمساعد الذكي، أو بلاغ، أو مشاركةٌ في مجموعة عائلية.</div>
-<div class="pv-unknown">👤 <b>مع الحساب الاختياري:</b> يحفظ خادم زاد بريدَك، وكلمةَ مرورك مُجزَّأةً، وعنوانَ IP ونوعَ المتصفح عند الدخول، وما ترفعه أنت في النسخة الاحتياطية — والتفصيل كاملاً في قسم «الحساب الاختياري» أدناه.</div></div><div class="pv-tool"><h3>📤 تصدير البيانات</h3><p>احتفظ بنسخةٍ من كلِّ بياناتك (المهام، التكبيرات، الورد، الأوسمة) — تُولَّد محلياً ولا تمرّ بخادم.</p>
+<div class="pv-unknown">👤 <b>مع الحساب الاختياري:</b> يحفظ خادم زاد بريدَك، وكلمةَ مرورك مُجزَّأةً، وعنوانَ IP ونوعَ المتصفح عند الدخول، وما ترفعه أنت في النسخة الاحتياطية — والتفصيل كاملاً في قسم «الحساب الاختياري» أدناه.</div>
+<div class="pv-unknown">☁️ <b>مع الحساب السحابي للمجموعات:</b> حسابٌ اختياريٌّ ثانٍ لدى Google Firebase تدخله من صفحة المجموعات: يحفظ Firebase بريدَك أو هويتَك في Google، وما ترفعه أنت بزرّ «مزامنة بياناتي الآن» — ومنه قائمةُ عبادات اليوم. والتفصيل في قسم «الحساب السحابي للمجموعات» أدناه.</div></div><div class="pv-tool"><h3>📤 تصدير البيانات</h3><p>احتفظ بنسخةٍ من كلِّ بياناتك (المهام، التكبيرات، الورد، الأوسمة) — تُولَّد محلياً ولا تمرّ بخادم.</p>
 <button class="pv-btn ghost" id="pv-export">⬇️ تنزيل بياناتي (JSON)</button></div><div class="pv-tool"><h3>🧹 الحذف الجزئي</h3><p>امحُ نوعاً واحداً من البيانات دون المساس بالباقي.</p>
-<div class="pv-row"><button class="pv-btn ghost" id="pv-del-groups">حذف بيانات المجموعة</button><button class="pv-btn ghost" id="pv-del-zakat">حذف بيانات الزكاة والأضحية</button></div></div><div class="pv-tool" style="border-color:rgba(255,59,48,.3)"><h3 style="color:var(--sys-red)">🗑️ الحذف النهائي الكامل</h3><p>مسحُ كلِّ شيءٍ من هذا الجهاز نهائياً. لا يمكن التراجع بعد التأكيد.</p>
-<p>هذا لا يمسّ حسابَك ولا نسختَك الاحتياطية على الخادم — لحذفهما استخدم «حذف الحساب» في صفحة الحساب.</p>
+<div class="pv-row"><button class="pv-btn ghost" id="pv-del-groups">حذف بيانات المجموعة</button><button class="pv-btn ghost" id="pv-del-zakat">حذف بيانات الزكاة والأضحية</button></div></div><div class="pv-tool" style="border-color:rgba(255,59,48,.3)"><h3 style="color:var(--sys-red)">🗑️ الحذف النهائي الكامل</h3><p>يمسح من هذا المتصفح كلَّ ما حفظه زاد من بياناتك: السجلَّ والإعدادات والملفَّ الشخصي والحسابات والعلامات وسجلَّ الشبكة وقاعدةَ البيانات المحلية، ويُنهي دخولَك إلى الحسابين الاختياريين على هذا الجهاز. لا يمكن التراجع بعد التأكيد.</p>
+<p>لا يمحو هذا الزرُّ ما على الخوادم: حسابُ زاد ونسختُه الاحتياطية يُحذفان بـ«حذف الحساب» في صفحة الحساب (افعل ذلك قبل المسح)، وما رفعتَه بالحساب السحابي للمجموعات يُطلب حذفُه كما في قسمه أدناه.</p>
+<p>يبقى على الجهاز: ملفاتُ التطبيق وما حمّلتَه من تلاوةٍ ونصوص للعمل بلا إنترنت، وما أوقفتَه في سجل الشبكة. أغلق تبويبات زاد الأخرى قبل المسح.</p>
 <button class="pv-btn danger" id="pv-del-all">مسح كل شيء</button></div><h2 class="section-title">👤 الحساب الاختياري — ما الذي يصل خادمَ زاد؟</h2><div class="pv-princ">
 <div class="p"><b>عند إنشاء الحساب</b><small>بريدُك الإلكتروني، وكلمةُ مرورك مُجزَّأةً بخوارزمية argon2id — لا تُحفظ نصّاً، ولا نستطيع قراءتها.</small></div>
 <div class="p"><b>عند كل دخول</b><small>جلسةٌ مدتها ٣٠ يوماً يُحفظ معها عنوان IP ونوع المتصفح، وتُمحى بعد ٧ أيام من انتهائها أو إلغائها. وتُسجَّل كل محاولة دخول (البريد المُدخَل، عنوان IP، نوع المتصفح، نجحت أم لا) ثم تُحذف بعد ٩٠ يوماً.</small></div>
@@ -100,7 +106,14 @@ html[data-theme="dark"] .pv-unknown,html[data-theme="oled"] .pv-unknown{backgrou
 <div class="p"><b>بلاغ المشكلة</b><small>بحسابٍ أو بدونه، عند ضغطك زرَّ الإرسال: نصُّ البلاغ ونوعُه والصفحةُ إن ذكرتَها، بريدُك إن كتبتَه، نوعُ جهازك ومتصفحك ومقاسُ الشاشة ولغةُ الواجهة ومظهرُها وإصدارُ التطبيق، واسمُ الصورة المرفقة دون الصورة نفسها، وبصمةٌ لعنوان IP لا العنوان نفسه. يُربط بحسابك إن كنت داخلاً، ويبقى بعد حذف الحساب بلا ربطٍ به.</small></div>
 <div class="p"><b>المساعد الذكي</b><small>سؤالُك وآخرُ رسائل المحادثة تمرّ بخادم زاد إلى Groq، وقد تُرسَل عبارةُ بحثٍ إلى mcp.tafsir.net لجلب نصِّ التفسير — دون عنوان IP الخاص بك. خادم زاد لا يحفظ نصَّ المحادثة، وما يفعله Groq به يخضع لسياسته.</small></div>
 </div>
-<div class="pv-row" style="margin:12px 0 18px"><a class="pv-btn ghost" href="sync.html">👤 صفحة الحساب والنسخ الاحتياطي</a></div><h2 class="section-title">🔐 مبادئُ الخصوصية المطلقة</h2><div class="pv-princ">
+<div class="pv-row" style="margin:12px 0 18px"><a class="pv-btn ghost" href="sync.html">👤 صفحة الحساب والنسخ الاحتياطي</a></div><h2 class="section-title" id="cloud-account">☁️ الحساب السحابي للمجموعات — ما الذي يصل Google Firebase؟</h2><div class="pv-princ">
+<div class="p"><b>حسابٌ ثانٍ منفصل</b><small>بطاقة «ربط الحساب السحابي» في صفحة المجموعات اختيارية، وحسابُها لدى Google Firebase لا لدى خادم زاد؛ فلا يطاله «حذف الحساب» ولا النسخُ الاحتياطي في صفحة الحساب. وفتحُ صفحة المجموعات نفسُه يحمّل مكتبة Firebase من خوادم Google ولو لم تدخل.</small></div>
+<div class="p"><b>عند الدخول به</b><small>بالبريد: يُرسَل بريدُك وكلمةُ مرورك إلى Firebase Authentication، وتُرسَل إليك رسالةُ تحقّقٍ عند إنشاء الحساب. عبر Google: يتسلّم Firebase اسمَك وبريدَك وصورةَ حسابك في Google. ويبقى الدخول محفوظاً في هذا المتصفح حتى تسجّل الخروج.</small></div>
+<div class="p"><b>عند ضغط «مزامنة بياناتي الآن»</b><small>تُرفع إلى قاعدة بيانات Firebase (منطقة europe-west1) تحت معرّف حسابك: قائمةُ عبادات اليوم (ما أنجزتَه منها)، أيامُ اللهب، مجموعُ التكبير وعددُ اليوم، صفحاتُ المصحف، هدفُ الختمة، لونُ الواجهة، ووقتُ المزامنة. لا تُرفع أدعيتُك الشخصية ولا ملاحظاتك.</small></div>
+<div class="p"><b>ما يراه أعضاء المجموعة السحابية</b><small>اسمُ المجموعة ورمزُ دعوتها، ولكل عضو: اسمُه المستعار ونسبةُ إنجازه وأيامُ لهبه ووسامُه ووقتُ آخر تحديث ومعرّفُ حسابه (رمزٌ لا يكشف البريد). لا يرون قائمةَ عباداتك ولا بريدَك. ومن يحمل رمزَ الدعوة يستطيع الانضمام.</small></div>
+<div class="p"><b>الخروج والحذف</b><small>«تسجيل خروج» في البطاقة و«مسح كل شيء» هنا يُنهيان الدخول على هذا الجهاز فقط، وجلسةُ Google نفسها في المتصفح خارجةٌ عن تحكّم التطبيق. ولا يوجد في التطبيق بعدُ زرٌّ يحذف حسابَ Firebase أو ما رُفع إليه أو عضويتَك في مجموعةٍ سحابية؛ لطلب حذفها راسلنا من صفحة «بلاغ» (النوع: أخرى) واذكر بريدَ ذلك الحساب.</small></div>
+</div>
+<div class="pv-row" style="margin:12px 0 18px"><a class="pv-btn ghost" href="groups.html">☁️ صفحة المجموعات والحساب السحابي</a><a class="pv-btn ghost" href="report.html">✉️ صفحة «بلاغ»</a></div><h2 class="section-title">🔐 مبادئُ الخصوصية المطلقة</h2><div class="pv-princ">
 <div class="p"><b>صفر إعلانات</b><small>لا أيّ SDK إعلاني في التطبيق إطلاقاً.</small></div>
 <div class="p"><b>صفر تتبّع</b><small>لا Analytics ولا أدوات تتبّع سلوكي.</small></div>
 <div class="p"><b>الحساب اختياري</b><small>التطبيق يعمل كاملاً بلا حساب، ولا تُرفع نسختُك الاحتياطية إلا بضغطةٍ منك.</small></div>
@@ -112,7 +125,7 @@ html[data-theme="dark"] .pv-unknown,html[data-theme="oled"] .pv-unknown{backgrou
 <div class="pv-unknown">كأيِّ موقع، يرى مزوّدُ الاستضافة عنوانَ IP عند كل اتصال. وخادمُ زاد يسجّل لكل طلبٍ مسارَه وحالتَه ومدّتَه دون محتواه، ويحتفظ للحدّ من الإساءة بعدّاداتٍ مؤقتة مفتاحُها بصمةُ عنوان IP أو البريد لا نصُّهما.</div>
   </main>
 </div>
-<div class="pv-modal" id="pv-modal"><div class="box"><h3>⚠️ تأكيد المسح الكامل</h3><p id="pv-modal-msg">سيُحذف كلُّ شيءٍ من هذا الجهاز نهائياً ولا يمكن التراجع. هل أنت متأكد؟</p><div style="display:flex;gap:10px"><button class="pv-btn ghost" id="pv-cancel" style="flex:1;justify-content:center">إلغاء</button><button class="pv-btn danger" id="pv-confirm" style="flex:1;justify-content:center">نعم، امسح</button></div></div></div>
+<div class="pv-modal" id="pv-modal" role="dialog" aria-modal="true" aria-labelledby="pv-modal-title"><div class="box"><h3 id="pv-modal-title">⚠️ تأكيد المسح الكامل</h3><p id="pv-modal-msg">سيُمحى من هذا المتصفح كلُّ ما حفظه زاد من بياناتك نهائياً، ولا يمكن التراجع. ما على الخوادم لا يمحوه هذا الزر. هل أنت متأكد؟</p><div id="pv-modal-extra"></div><div id="pv-modal-actions" style="display:flex;gap:10px"><button class="pv-btn ghost" id="pv-cancel" style="flex:1;justify-content:center">إلغاء</button><button class="pv-btn danger" id="pv-confirm" style="flex:1;justify-content:center">نعم، امسح</button></div><button class="pv-btn green" id="pv-done" style="display:none;width:100%;justify-content:center">إلى الرئيسية</button></div></div>
 <script>
 (function(){
   'use strict';
@@ -145,19 +158,203 @@ html[data-theme="dark"] .pv-unknown,html[data-theme="oled"] .pv-unknown{backgrou
     var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='zad-data-backup.json';a.click();
     try{if(window.showToast)window.showToast('⬇️ تم تنزيل نسخة بياناتك');}catch(e){}
   });
-  function clearKeys(keys,msg){var s=read();keys.forEach(function(k){delete s[k];});write(s);try{if(window.showToast)window.showToast(msg);}catch(e){}}
+  /* ══ الحذف من هذا الجهاز ═══════════════════════════════════════════════════
+     ما الذي يُعدّ «بيانات زاد» في تخزين المتصفح؟ القاعدة بالبادئة لا بقائمة أسماء
+     (القائمة تتقادم مع كل مفتاح جديد):
+       zad…      كل مفاتيح التطبيق (zad_v2 · zad_profile · zad_qada_v1 · zadAlAshr …)
+       __zad…    علامات داخلية
+       asma_ · nw_ · pl_ · ghars_
+                 مفاتيح أقدم بلا بادئة zad (الأسماء الحسنى · الأربعون · قائمة التشغيل · غرس)
+       firebase: ما تحفظه مكتبة Firebase (الحساب السحابي للمجموعات)
+     يُستثنى عمدًا:
+       zad_net_policy        ما أوقفه المستخدم في سجل الشبكة — محوه يعيد فتح اتصالات أُغلقت
+       __zad_restore_marker  لا تُحذف بل تُكتب بقيمة جديدة (انظر bumpMarker)
+     مفتاح جديد لا يبدأ بإحدى هذه البوادئ؟ أضِف بادئته هنا. */
+  var ERASE_PREFIXES=['zad','__zad','asma_','nw_','pl_','ghars_','firebase:'];
+  var MARKER_KEY='__zad_restore_marker';
+  var KEEP_KEYS={'zad_net_policy':1,'__zad_restore_marker':1};
+  /* IndexedDB: قواعد التطبيق تبدأ بـ zad (ZadDatabase) أو firebase (جلسة الحساب السحابي)،
+     و __dbnames فهرس مكتبة Dexie. تبقى zad_quran: نصوص المصحف والتفسير المحمَّلة للعمل
+     بلا إنترنت (محتوى لا بيانات مستخدم) — مثل كاش الـService Worker الذي لا نمسّه. */
+  var KEEP_DBS={'zad_quran':1};
+  var KNOWN_DBS=['ZadDatabase','firebaseLocalStorageDb','firebase-heartbeat-database','firebase-installations-database','__dbnames'];
+
+  function store(name){try{var s=window[name];return (s&&typeof s.getItem==='function')?s:null;}catch(e){return null;}}   /* الوصول نفسه قد يرمي إذا حُجب التخزين */
+  function isAppKey(k){
+    if(typeof k!=='string'||KEEP_KEYS[k])return false;
+    var l=k.toLowerCase();
+    for(var i=0;i<ERASE_PREFIXES.length;i++){if(l.indexOf(ERASE_PREFIXES[i])===0)return true;}
+    return false;
+  }
+  function appKeys(st){var out=[];try{for(var i=0;i<st.length;i++){var k=st.key(i);if(isAppKey(k))out.push(k);}}catch(e){}return out;}
+  /* يمسح مفاتيح التطبيق من مخزن واحد ويعيد عدد ما بقي منها (‎-1 = المخزن غير متاح) */
+  function wipeStore(st){
+    if(!st)return -1;
+    appKeys(st).forEach(function(k){try{st.removeItem(k);}catch(e){}});
+    return appKeys(st).length;
+  }
+  function isAppDb(n){
+    if(typeof n!=='string'||KEEP_DBS[n])return false;
+    var l=n.toLowerCase();
+    return l.indexOf('zad')===0||l.indexOf('firebase')===0||n==='__dbnames';
+  }
+
+  /* الصفحات المفتوحة — وهذه الصفحة نفسها — تحمل نسخة من الحالة في الذاكرة وتكتبها عند
+     الإغلاق (pagehide في js/app.js و js/core/state-manager.js). كلاهما يمتنع عن الكتابة،
+     ويعيد تحميل صفحته، إذا تغيّرت هذه العلامة بعد تحميله؛ فنكتبها بقيمة جديدة قبل أي
+     حذف. قيمتها وقتُ الحذف فقط — ليست من بيانات المستخدم. */
+  function bumpMarker(){
+    var st=store('localStorage');if(!st)return false;
+    try{var m='erase-'+Date.now();if(st.getItem(MARKER_KEY)===m)m+='+';st.setItem(MARKER_KEY,m);return st.getItem(MARKER_KEY)===m;}catch(e){return false;}
+  }
+  /* شبكة أمان لهذه الصفحة إن تعذّرت كتابة العلامة (تخزين ممتلئ): أوقف مسارات الحفظ مباشرة */
+  function suspendPageSaves(){
+    try{if(typeof _zadRestoreGuard!=='undefined'&&_zadRestoreGuard&&typeof _zadRestoreGuard.suspend==='function')_zadRestoreGuard.suspend();}catch(e){}
+    try{if(window.ZadState&&typeof window.ZadState.suspendFlush==='function')window.ZadState.suspendFlush();}catch(e){}
+  }
+  function memState(){
+    try{if(window.ZadState&&typeof window.ZadState.getState==='function'){var s=window.ZadState.getState();if(s&&typeof s==='object')return s;}}catch(e){}
+    try{if(window.STATE&&typeof window.STATE==='object')return window.STATE;}catch(e){}
+    return null;
+  }
+  function toast(msg){try{if(window.showToast)window.showToast(msg);}catch(e){}}
+
+  /* ── الحذف الجزئي ──────────────────────────────────────────────────────────
+     keys: حقول داخل zad_v2 · lsKeys: مفاتيح مستقلة في localStorage.
+     بعد الحذف تُكتب العلامة (فتعيد الصفحات الأخرى تحميل نفسها ولا تكتب نسختها القديمة)
+     ثم تُعاد تحميل هذه الصفحة، لأن حارسها يوقف الحفظ منها بعد تغيّر العلامة. */
+  function clearKeys(keys,msg,lsKeys){
+    var st=store('localStorage');
+    if(!st){toast('تعذّر الوصول إلى تخزين هذا المتصفح، فلم يُحذف شيء.');return false;}
+    try{
+      var raw=st.getItem(ZKEY),s=null;
+      if(raw!==null){try{s=JSON.parse(raw);}catch(e){s=null;}}
+      /* قيمة تالفة لا تُعاد كتابتها — تبقى كما هي لأداة التصدير */
+      if(s&&typeof s==='object'&&!Array.isArray(s)){keys.forEach(function(k){delete s[k];});st.setItem(ZKEY,JSON.stringify(s));}
+      (lsKeys||[]).forEach(function(k){st.removeItem(k);});
+    }catch(e){toast('تعذّر الحذف من تخزين هذا المتصفح.');return false;}
+    var mem=memState();
+    if(mem)keys.forEach(function(k){try{delete mem[k];}catch(e){}});
+    var marked=bumpMarker();
+    toast(msg);
+    if(marked)setTimeout(function(){try{location.reload();}catch(e){}},1600);
+    return true;
+  }
   document.getElementById('pv-del-groups').addEventListener('click',function(){ if(confirm('حذف بيانات المجموعة فقط؟')) clearKeys(['groups'],'تم حذف بيانات المجموعة'); });
-  document.getElementById('pv-del-zakat').addEventListener('click',function(){ if(confirm('حذف بيانات الزكاة والأضحية؟')) clearKeys(['zakat','odhiya'],'تم حذف بيانات الزكاة والأضحية'); });
-  /* الحذف الكامل عبر Modal */
-  var modal=document.getElementById('pv-modal');
-  document.getElementById('pv-del-all').addEventListener('click',function(){modal.classList.add('open');});
-  document.getElementById('pv-cancel').addEventListener('click',function(){modal.classList.remove('open');});
-  document.getElementById('pv-confirm').addEventListener('click',function(){
-    try{localStorage.removeItem(ZKEY);}catch(e){}
-    modal.classList.remove('open');
-    alert('تم مسح كل البيانات من هذا الجهاز.');
-    location.href='index.html';
+  /* الزكاة: الأرقام الحالية في zad_zakat_v3 (js/ui/zakat-engine.js)، و zad_v2.zakat هو المكان
+     القديم الذي تُرحَّل منه — يُحذفان معًا وإلا أعاد الترحيل الأرقام. الأضحية في zad_v2.odhiya.
+     وجدول zakatCalc في قاعدة IndexedDB المحلية (نسخ أقدم) يُفرَّغ إن وُجد. */
+  document.getElementById('pv-del-zakat').addEventListener('click',function(){
+    if(!confirm('حذف بيانات الزكاة والأضحية؟'))return;
+    if(!clearKeys(['zakat','odhiya'],'تم حذف بيانات الزكاة والأضحية',['zad_zakat_v3']))return;
+    try{if(typeof window.initZadDB==='function')window.initZadDB().then(function(db){if(db&&db.zakatCalc&&typeof db.zakatCalc.clear==='function')return db.zakatCalc.clear();}).catch(function(){});}catch(e){}
   });
+
+  /* ── الحذف الكامل ──────────────────────────────────────────────────────────
+     يمسح من هذا المتصفح: مفاتيح التطبيق في localStorage و sessionStorage (القاعدة أعلاه)
+     وقواعد IndexedDB الخاصة به، ويطلب من خادم زاد إنهاء الجلسة (POST بلا محتوى؛ إن لم
+     تكن هناك جلسة فلا أثر له). لا يمسّ: ما على الخوادم، كاش ملفات التطبيق والتلاوة
+     (Service Worker)، ولا zad_quran. والنتيجة تُعرَض كما حدثت فعلًا لا كما نتمنّى. */
+  function deleteDb(name){
+    return new Promise(function(resolve){
+      var done=false;function fin(v){if(!done){done=true;resolve(v);}}
+      try{
+        var rq=window.indexedDB.deleteDatabase(name);
+        rq.onsuccess=function(){fin('ok');};
+        rq.onerror=function(){fin('error');};
+        /* اتصال مفتوح في تبويب آخر: يكتمل الحذف عند إغلاقه — ننتظر قليلًا ثم نُخبر */
+        rq.onblocked=function(){setTimeout(function(){fin('blocked');},1500);};
+      }catch(e){fin('error');}
+      setTimeout(function(){fin('blocked');},4000);
+    });
+  }
+  function wipeDatabases(){
+    var out={ok:0,blocked:0,error:0};
+    var idb;try{idb=window.indexedDB;}catch(e){idb=null;}
+    if(!idb||typeof idb.deleteDatabase!=='function')return Promise.resolve(out);
+    /* اتصال هذه الصفحة نفسها (js/storage.js) */
+    try{if(typeof ZadDB!=='undefined'&&ZadDB&&typeof ZadDB.close==='function')ZadDB.close();}catch(e){}
+    var names;
+    try{
+      names=(typeof idb.databases==='function')
+        ? idb.databases().then(function(l){return (l||[]).map(function(d){return d&&d.name;}).filter(isAppDb);},function(){return KNOWN_DBS.slice();})
+        : Promise.resolve(KNOWN_DBS.slice());
+    }catch(e){names=Promise.resolve(KNOWN_DBS.slice());}
+    return names.then(function(list){
+      return Promise.all(list.map(deleteDb)).then(function(rs){rs.forEach(function(r){out[r]=(out[r]||0)+1;});return out;});
+    }).catch(function(){out.error++;return out;});
+  }
+  function serverLogout(){
+    if(typeof window.fetch!=='function'||location.protocol==='file:')return Promise.resolve('skip');
+    try{
+      var ctrl=(typeof AbortController==='function')?new AbortController():null;
+      var timer=setTimeout(function(){try{if(ctrl)ctrl.abort();}catch(e){}},6000);
+      var opts={method:'POST',credentials:'same-origin',cache:'no-store'};
+      if(ctrl)opts.signal=ctrl.signal;
+      return window.fetch('/api/v1/auth/logout',opts).then(
+        function(r){clearTimeout(timer);return (r&&r.ok)?'ok':'fail';},
+        function(){clearTimeout(timer);return 'fail';});
+    }catch(e){return Promise.resolve('fail');}
+  }
+  function eraseEverything(){
+    var L=store('localStorage'),S=store('sessionStorage');
+    var res={storage:L?'ok':'none',left:0,db:{ok:0,blocked:0,error:0},logout:'fail'};
+    suspendPageSaves();
+    var marked=bumpMarker();
+    wipeStore(L);wipeStore(S);
+    return Promise.all([serverLogout(),wipeDatabases()]).then(function(r){
+      res.logout=r[0];res.db=r[1];
+      if(!marked)bumpMarker();
+      /* مرور ثانٍ: ما كُتب أثناء الانتظار (سطر طلب الخروج في سجل الشبكة مثلًا) */
+      var a=wipeStore(L),b=wipeStore(S);
+      res.left=(a>0?a:0)+(b>0?b:0);
+      return res;
+    });
+  }
+
+  var modal=document.getElementById('pv-modal');
+  var elTitle=document.getElementById('pv-modal-title'),elMsg=document.getElementById('pv-modal-msg');
+  var elExtra=document.getElementById('pv-modal-extra'),elActions=document.getElementById('pv-modal-actions'),elDone=document.getElementById('pv-done');
+  var busy=false;
+  function tr(t){try{return (typeof window.ztr==='function')?window.ztr(t):t;}catch(e){return t;}}
+  function showResult(res){
+    var ok=res.storage==='ok'&&res.left===0&&!res.db.error&&!res.db.blocked;
+    var lines=[];
+    if(res.storage==='none')lines.push('تعذّر الوصول إلى تخزين هذا المتصفح، فلم يُمسح منه شيء.');
+    else if(res.left>0)lines.push('لم يكتمل المسح: بقي في هذا المتصفح بعضُ بيانات زاد. أغلق تبويبات زاد الأخرى ثم أعد المحاولة.');
+    else lines.push('مُسحت بياناتُ زاد المحفوظة في هذا المتصفح.');
+    if(res.db.error)lines.push('تعذّر حذف قاعدة البيانات المحلية من هذا المتصفح.');
+    if(res.db.blocked)lines.push('قاعدةُ البيانات المحلية ما زالت مفتوحةً في تبويبٍ آخر لزاد، ويكتمل حذفُها عند إغلاقه.');
+    lines.push(res.logout==='ok'
+      ? 'أُنهيت جلسةُ حساب زاد على هذا المتصفح إن كانت مفتوحة.'
+      : 'تعذّر الاتصال بالخادم لإنهاء جلسة حساب زاد؛ إن كنتَ مسجَّلَ الدخول فاخرج من صفحة الحساب.');
+    lines.push('ما على الخوادم لم يُمحَ: حسابُ زاد ونسختُه الاحتياطية يُحذفان بـ«حذف الحساب» في صفحة الحساب، وما رفعتَه بالحساب السحابي للمجموعات يُطلب حذفُه من صفحة «بلاغ».');
+    lines.push('بقي على الجهاز: ملفاتُ التطبيق وما حمّلتَه من تلاوةٍ ونصوص للعمل بلا إنترنت، وما أوقفتَه في سجل الشبكة.');
+    lines.push('أغلق الآن أيَّ تبويبٍ آخر لزاد؛ فما بقي مفتوحاً منها قد يعيد كتابةَ ما في ذاكرته.');
+    elTitle.textContent=tr(ok?'✅ تمّ المسح':'⚠️ لم يكتمل المسح');
+    elTitle.className=ok?'ok':'';
+    elMsg.textContent=tr(lines[0]);
+    elExtra.textContent='';
+    lines.slice(1).forEach(function(t){var p=document.createElement('p');p.textContent=tr(t);elExtra.appendChild(p);});
+    elActions.style.display='none';
+    elDone.style.display='inline-flex';
+  }
+  document.getElementById('pv-del-all').addEventListener('click',function(){if(!busy)modal.classList.add('open');});
+  /* الإلغاء لا يحذف شيئًا: لا يُمَسّ التخزين قبل ضغط «نعم، امسح» */
+  document.getElementById('pv-cancel').addEventListener('click',function(){if(!busy)modal.classList.remove('open');});
+  document.getElementById('pv-confirm').addEventListener('click',function(){
+    if(busy)return;
+    busy=true;
+    elMsg.textContent=tr('جارٍ المسح…');
+    elActions.style.display='none';
+    var p;
+    try{p=eraseEverything();}catch(e){p=Promise.reject(e);}
+    p.then(showResult,function(){
+      var L=store('localStorage');
+      showResult({storage:L?'ok':'none',left:L?appKeys(L).length:0,db:{ok:0,blocked:0,error:1},logout:'fail'});
+    });
+  });
+  elDone.addEventListener('click',function(){try{location.replace('index.html');}catch(e){location.href='index.html';}});
 })();
 </script>
 <script src="i18n/content-pages.js" defer></script>

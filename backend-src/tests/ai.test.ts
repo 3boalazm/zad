@@ -4,8 +4,9 @@
  * No database and no network: `globalThis.fetch` is replaced by a stub that
  * plays both upstreams (Groq chat completions and the MCP server), and the
  * rate limiter is exercised through a fake pool. Without a pool (or with one
- * that fails) the route falls back to its in-memory limiter, which is tested
- * both through HTTP and directly through its test-only handle.
+ * that fails) the route falls back to its in-memory limiters — one for chat
+ * (POST) and a separate one for diagnostics (GET) — which are tested both
+ * through HTTP and directly through their test-only handles.
  *
  * config is read at import time, so every scenario loads the modules afresh
  * after setting process.env (see loadModules).
@@ -154,17 +155,18 @@ function resetModules(groqKey: string | null): void {
 /**
  * A minimal app around the router, mirroring the middleware app.ts puts in front of it.
  * `trustProxy` makes X-Forwarded-For the client IP (as on Vercel), so a test can
- * speak as several clients. `fallback` is the in-memory limiter of THIS module
- * instance — every call returns a fresh one.
+ * speak as several clients. `fallback` (chat) and `diagFallback` (diagnostics)
+ * are the in-memory limiters of THIS module instance — every call returns
+ * fresh ones.
  */
 function loadModules(
   groqKey: string | null,
   trustProxy = false
-): { app: http.RequestListener; db: DbModule; fallback: FallbackLimiter } {
+): { app: http.RequestListener; db: DbModule; fallback: FallbackLimiter; diagFallback: FallbackLimiter } {
   resetModules(groqKey);
   /* eslint-disable @typescript-eslint/no-require-imports */
   const express = require('express') as typeof import('express');
-  const { aiRouter, aiFallbackLimiterForTests } =
+  const { aiRouter, aiFallbackLimiterForTests, aiDiagFallbackLimiterForTests } =
     require('../ai/ai.router.js') as typeof import('../ai/ai.router.js');
   const { requestIdMiddleware } = require('../middleware/requestId.js') as typeof import('../middleware/requestId.js');
   const db = require('../db/index.js') as DbModule;
@@ -174,7 +176,7 @@ function loadModules(
   app.use(requestIdMiddleware);
   app.use(express.json({ limit: '256kb' }));
   app.use('/api/gemini', aiRouter);
-  return { app, db, fallback: aiFallbackLimiterForTests };
+  return { app, db, fallback: aiFallbackLimiterForTests, diagFallback: aiDiagFallbackLimiterForTests };
 }
 
 function listen(app: http.RequestListener): Promise<http.Server> {
@@ -295,12 +297,14 @@ describe('AI assistant — configured', () => {
   let db: DbModule;
   let realGetPool: DbModule['getPool'];
   let fallback: FallbackLimiter;
+  let diagFallback: FallbackLimiter;
 
   before(async () => {
     const loaded = loadModules(TEST_KEY);
     db = loaded.db;
     realGetPool = db.getPool;
     fallback = loaded.fallback;
+    diagFallback = loaded.diagFallback;
     server = await listen(loaded.app);
   });
 
@@ -315,9 +319,11 @@ describe('AI assistant — configured', () => {
     groqSteps = [];
     mcpDown = false;
     globalThis.fetch = stubFetch as unknown as typeof fetch;
-    // This block has no database, so every accepted request is charged to the
-    // in-memory fallback limiter (15 / minute for 127.0.0.1): start each test clean.
+    // This block has no database, so every accepted request is charged to an
+    // in-memory fallback limiter (chat: 15 / minute for 127.0.0.1, diagnostics:
+    // 10 / minute): start each test clean.
     fallback.reset();
+    diagFallback.reset();
   });
 
   afterEach(() => {
@@ -658,6 +664,29 @@ describe('AI assistant — configured', () => {
     });
     assert.ok(!res.raw.includes(TEST_KEY));
     assert.equal(groqCalls().length, 0, 'diagnostics never spend the key');
+    // No database here: the call was counted by the diagnostics fallback, not the chat one
+    assert.equal(diagFallback.size(), 1);
+    assert.equal(fallback.size(), 0);
+  });
+
+  it('GET answers 429 with Retry-After when the diagnostics bucket is exhausted', async () => {
+    const seen: Array<{ bucket: string; windowSec: number }> = [];
+    (db as { getPool: unknown }).getPool = () => ({
+      query: (_sql: string, params: unknown[]) => {
+        seen.push({ bucket: String(params[0]), windowSec: Number(params[1]) });
+        return Promise.resolve({ rows: [{ hits: 11, retry_after: 23 }] });
+      },
+    });
+
+    const res = await request(server, 'GET', '/api/gemini');
+    assertStringError(res, 429);
+    assert.equal(res.headers['retry-after'], '23');
+    assert.equal(seen.length, 1);
+    assert.match(seen[0]!.bucket, /^ai:diag:[0-9a-f]{32}$/);
+    assert.equal(seen[0]!.windowSec, 60);
+    assert.equal(calls.length, 0, 'a limited diagnostics call must not open an MCP session');
+    assert.equal(diagFallback.size(), 0, 'a verdict from the database never touches the fallback limiter');
+    assert.equal(fallback.size(), 0);
   });
 
   it('GET reports an MCP outage instead of failing', async () => {
@@ -686,7 +715,8 @@ describe('AI assistant — configured', () => {
 
 // ─────────────────────────────────────────────────────────────────────────────
 // The route keeps working when the PostgreSQL limiter gives no verdict, but then
-// an in-memory limiter (15 requests / minute per IP, per instance) takes over.
+// an in-memory limiter takes over, per IP and per instance: 15 requests / minute
+// for chat (POST) and, counted apart, 10 / minute for diagnostics (GET).
 describe('AI assistant — fallback limiter when the database limiter is unavailable', () => {
   const IP_A = '198.51.100.7';
   const IP_B = '198.51.100.8';
@@ -694,12 +724,14 @@ describe('AI assistant — fallback limiter when the database limiter is unavail
   let db: DbModule;
   let realGetPool: DbModule['getPool'];
   let fallback: FallbackLimiter;
+  let diagFallback: FallbackLimiter;
 
   before(async () => {
     const loaded = loadModules(TEST_KEY, true); // trust proxy → X-Forwarded-For is the client IP
     db = loaded.db;
     realGetPool = db.getPool;
     fallback = loaded.fallback;
+    diagFallback = loaded.diagFallback;
     server = await listen(loaded.app);
   });
 
@@ -715,6 +747,7 @@ describe('AI assistant — fallback limiter when the database limiter is unavail
     mcpDown = false;
     globalThis.fetch = stubFetch as unknown as typeof fetch;
     fallback.reset();
+    diagFallback.reset();
   });
 
   afterEach(() => {
@@ -723,6 +756,16 @@ describe('AI assistant — fallback limiter when the database limiter is unavail
   });
 
   const askFrom = (ip: string): Promise<HttpResult> => ask(server, QUESTION, { 'X-Forwarded-For': ip });
+
+  const diagFrom = (ip: string): Promise<HttpResult> =>
+    request(server, 'GET', '/api/gemini', undefined, { 'X-Forwarded-For': ip });
+
+  /** `count` diagnostics calls in a row from one IP; returns their statuses. */
+  async function diagBurst(ip: string, count: number): Promise<number[]> {
+    const statuses: number[] = [];
+    for (let i = 0; i < count; i++) statuses.push((await diagFrom(ip)).status);
+    return statuses;
+  }
 
   /** `count` requests in a row from one IP; returns their statuses. */
   async function burst(ip: string, count: number): Promise<number[]> {
@@ -872,13 +915,151 @@ describe('AI assistant — fallback limiter when the database limiter is unavail
     assert.equal(fallback.size(), 0);
   });
 
-  it('diagnostics (GET) are not charged to the chat fallback', async () => {
-    for (let i = 0; i < 20; i++) {
-      const res = await request(server, 'GET', '/api/gemini', undefined, { 'X-Forwarded-For': IP_A });
-      assert.equal(res.status, 200);
+  // ── Diagnostics (GET): same degraded path, own counters, own budget (10 / minute) ──
+
+  /** The refusal the PostgreSQL diagnostics limit produces — the fallback must answer the same way. */
+  async function databaseDiagRefusal(): Promise<HttpResult> {
+    (db as { getPool: unknown }).getPool = () => ({
+      query: () => Promise.resolve({ rows: [{ hits: 11, retry_after: 17 }] }),
+    });
+    try {
+      return await diagFrom('198.51.100.201');
+    } finally {
+      (db as { getPool: DbModule['getPool'] }).getPool = realGetPool;
     }
+  }
+
+  it('diagnostics without a database: the first 10 of a minute pass and the 11th is refused', async () => {
+    assert.equal(db.getPool(), null, 'this scenario runs without a pool');
+    const reference = await databaseDiagRefusal();
+    assert.equal(reference.headers['retry-after'], '17');
+    assert.equal(mcpCalls().length, 0, 'the reference refusal opened no MCP session');
+
+    assert.deepEqual(await diagBurst(IP_A, 10), ok(10));
+    const sessionsOpened = mcpCalls().filter((c) => c.body['method'] === 'initialize').length;
+    assert.equal(sessionsOpened, 10, 'every served diagnostics call opens a fresh MCP session');
+    const mcpTraffic = mcpCalls().length;
+
+    const refused = await diagFrom(IP_A);
+    assertRefusedLikePerMinuteLimit(refused, reference);
+    assert.equal(mcpCalls().length, mcpTraffic, 'a refused diagnostics call must not reach the MCP server');
+
+    // Still refused on the next try — a refusal neither resets nor extends the window
+    assertStringError(await diagFrom(IP_A), 429);
+    assert.equal(mcpCalls().length, mcpTraffic);
+    assert.equal(groqCalls().length, 0, 'diagnostics never spend the key');
+    assert.equal(diagFallback.size(), 1);
+  });
+
+  it('diagnostics with a pool whose query rejects: the first 10 pass and the 11th is refused', async () => {
+    const reference = await databaseDiagRefusal();
+    const buckets: string[] = [];
+    (db as { getPool: unknown }).getPool = () => ({
+      query: (_sql: string, params: unknown[]) => {
+        buckets.push(String(params[0]));
+        return Promise.reject(new Error('db down'));
+      },
+    });
+
+    assert.deepEqual(await diagBurst(IP_A, 10), ok(10));
+    const mcpTraffic = mcpCalls().length;
+    const refused = await diagFrom(IP_A);
+    assertRefusedLikePerMinuteLimit(refused, reference);
+    assert.equal(mcpCalls().length, mcpTraffic, 'a refused diagnostics call must not reach the MCP server');
+
+    // The database is asked first every time; the fallback only replaces its missing verdict
+    assert.equal(buckets.length, 11);
+    assert.ok(buckets.every((b) => /^ai:diag:[0-9a-f]{32}$/.test(b)));
+    assert.equal(new Set(buckets).size, 1);
+    assert.equal(fallback.size(), 0, 'the chat fallback was never involved');
+  });
+
+  it('diagnostics are limited when the database does not answer within the wait budget', async () => {
+    // A pool that never answers: the limiter gives up after 2.5 s and the call is served
+    (db as { getPool: unknown }).getPool = () => ({ query: () => new Promise(() => { /* never */ }) });
+    const startedAt = Date.now();
+    assert.deepEqual(await diagBurst(IP_A, 1), ok(1));
+    assert.ok(Date.now() - startedAt >= 2000, 'the call waited for the database first');
+    assert.equal(diagFallback.size(), 1, 'the timed-out call was counted in memory');
     assert.equal(fallback.size(), 0);
+
+    // 9 more without a pool complete the window; the 11th is refused
+    (db as { getPool: DbModule['getPool'] }).getPool = realGetPool;
+    assert.deepEqual(await diagBurst(IP_A, 9), ok(9));
+    assertStringError(await diagFrom(IP_A), 429);
+  });
+
+  it('diagnostics count every IP on their own', async () => {
+    assert.deepEqual(await diagBurst(IP_A, 10), ok(10));
+    assertStringError(await diagFrom(IP_A), 429);
+
+    assert.deepEqual(await diagBurst(IP_B, 3), ok(3), 'another client is not affected');
+    assertStringError(await diagFrom(IP_A), 429);
+    assert.equal(diagFallback.size(), 2);
+
+    assert.deepEqual(await diagBurst(IP_B, 7), ok(7));
+    assertStringError(await diagFrom(IP_B), 429);
+  });
+
+  it('exhausting the diagnostics budget leaves the chat budget untouched', async () => {
+    assert.deepEqual(await diagBurst(IP_A, 10), ok(10));
+    assertStringError(await diagFrom(IP_A), 429);
+    assert.equal(fallback.size(), 0, 'diagnostics are never charged to the chat fallback');
+
+    // The same client still has its whole chat allowance...
     assert.deepEqual(await burst(IP_A, 15), ok(15));
+    assert.equal(groqCalls().length, 15);
+    assertStringError(await askFrom(IP_A), 429);
+    // ...and using it up did not reopen diagnostics
+    assertStringError(await diagFrom(IP_A), 429);
+    assert.equal(fallback.size(), 1);
+    assert.equal(diagFallback.size(), 1);
+  });
+
+  it('exhausting the chat budget leaves the diagnostics budget untouched', async () => {
+    assert.deepEqual(await burst(IP_A, 15), ok(15));
+    assertStringError(await askFrom(IP_A), 429);
+    assert.equal(diagFallback.size(), 0, 'chat is never charged to the diagnostics fallback');
+
+    // The same client still has its whole diagnostics allowance...
+    assert.deepEqual(await diagBurst(IP_A, 10), ok(10));
+    assertStringError(await diagFrom(IP_A), 429);
+    // ...and using it up did not reopen chat
+    groqSteps = [groqAnswer('لا يجب أن يصل')];
+    assertStringError(await askFrom(IP_A), 429);
+    assert.equal(groqCalls().length, 15, 'a refused request must not spend the key');
+  });
+
+  it('a healthy database path never touches the diagnostics fallback counter', async () => {
+    const buckets: string[] = [];
+    (db as { getPool: unknown }).getPool = () => ({
+      query: (_sql: string, params: unknown[]) => {
+        buckets.push(String(params[0]));
+        return Promise.resolve({ rows: [{ hits: 1, retry_after: 30 }] });
+      },
+    });
+
+    // More calls than the fallback would allow: only the database decides here
+    assert.deepEqual(await diagBurst(IP_A, 20), ok(20));
+    assert.equal(buckets.length, 20, 'one diagnostics bucket per call');
+    assert.ok(buckets.every((b) => /^ai:diag:[0-9a-f]{32}$/.test(b)));
+    assert.equal(diagFallback.size(), 0);
+    assert.equal(fallback.size(), 0);
+
+    // ...so when the database goes away, this client still has its full fallback budget
+    (db as { getPool: DbModule['getPool'] }).getPool = realGetPool;
+    assert.deepEqual(await diagBurst(IP_A, 10), ok(10));
+    assertStringError(await diagFrom(IP_A), 429);
+  });
+
+  it('does not count diagnostics that are rejected before the limiter', async () => {
+    const res = await request(server, 'GET', '/api/gemini', undefined, {
+      'X-Forwarded-For': IP_A,
+      Origin: 'https://evil.example',
+    });
+    assertStringError(res, 403);
+    assert.equal(diagFallback.size(), 0);
+    assert.equal(calls.length, 0);
   });
 });
 
@@ -887,10 +1068,13 @@ describe('AI assistant — fallback limiter when the database limiter is unavail
 // clock (no waiting, no HTTP).
 describe('AI assistant — fallback limiter bookkeeping', () => {
   let fallback: FallbackLimiter;
+  let diagFallback: FallbackLimiter;
   const T0 = 1_700_000_000_000;
 
   before(() => {
-    fallback = loadModules(TEST_KEY).fallback;
+    const loaded = loadModules(TEST_KEY);
+    fallback = loaded.fallback;
+    diagFallback = loaded.diagFallback;
   });
 
   after(() => {
@@ -899,11 +1083,48 @@ describe('AI assistant — fallback limiter bookkeeping', () => {
 
   beforeEach(() => {
     fallback.reset();
+    diagFallback.reset();
   });
 
   it('is the documented 15 requests per 60 seconds', () => {
     assert.equal(fallback.limit, 15);
     assert.equal(fallback.windowMs, 60_000);
+  });
+
+  it('the diagnostics limiter is the documented 10 requests per 60 seconds', () => {
+    assert.equal(diagFallback.limit, 10);
+    assert.equal(diagFallback.windowMs, 60_000);
+    assert.equal(diagFallback.maxKeys, fallback.maxKeys);
+
+    for (let i = 0; i < 10; i++) {
+      assert.deepEqual(diagFallback.consume('a', T0 + i * 1000), { allowed: true, retryAfterSec: 0 });
+    }
+    assert.deepEqual(diagFallback.consume('a', T0 + 10_000), { allowed: false, retryAfterSec: 50 });
+    assert.deepEqual(diagFallback.consume('a', T0 + 59_999), { allowed: false, retryAfterSec: 1 });
+    assert.deepEqual(diagFallback.consume('a', T0 + 60_000), { allowed: true, retryAfterSec: 0 });
+  });
+
+  it('the chat and diagnostics limiters share no counter, even for the same key', () => {
+    for (let i = 0; i < 10; i++) diagFallback.consume('a', T0);
+    assert.equal(diagFallback.consume('a', T0).allowed, false);
+    assert.equal(fallback.size(), 0);
+    for (let i = 0; i < 15; i++) assert.equal(fallback.consume('a', T0).allowed, true);
+    assert.equal(fallback.consume('a', T0).allowed, false);
+
+    // Resetting one leaves the other as it was
+    fallback.reset();
+    assert.equal(diagFallback.consume('a', T0).allowed, false);
+    assert.equal(fallback.consume('a', T0).allowed, true);
+  });
+
+  it('a flood of diagnostics clients cannot evict chat counters, and stays bounded itself', () => {
+    for (let i = 0; i < 15; i++) fallback.consume('victim', T0);
+    assert.equal(fallback.consume('victim', T0).allowed, false);
+
+    for (let i = 0; i < diagFallback.maxKeys * 3; i++) diagFallback.consume(`flood-${i}`, T0 + 1);
+    assert.ok(diagFallback.size() <= diagFallback.maxKeys);
+    assert.equal(fallback.size(), 1);
+    assert.equal(fallback.consume('victim', T0 + 2).allowed, false, 'the chat window kept its count');
   });
 
   it('opens a new window 60 seconds after the first hit and reports the time left until then', () => {

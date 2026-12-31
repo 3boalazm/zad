@@ -23,11 +23,17 @@
  *
  * The route is unauthenticated and spends a paid key, hence:
  *   - same-origin guard on the Origin header
- *   - per-IP rate limits counted in PostgreSQL. The route never needs the
- *     database itself, so when the limiter cannot be consulted (no database,
- *     slow answer, failed query) the request is still served, but under an
- *     in-memory per-instance limit of 15 requests / minute per IP — the
- *     limiter the original Edge Function had. It is never "no limit at all".
+ *   - per-IP rate limits counted in PostgreSQL, for both verbs. The route
+ *     never needs the database itself, so when the limiter cannot be
+ *     consulted (no database, slow answer, failed query) the request is still
+ *     served, but under an in-memory per-instance limit per IP:
+ *       POST (chat)        15 requests / minute — the limiter the original
+ *                          Edge Function had
+ *       GET (diagnostics)  10 requests / minute — it spends no key, but every
+ *                          call opens a fresh session on the MCP server
+ *     The two are counted apart, so diagnostics never use up the chat
+ *     allowance and chat never uses up the diagnostics one. For neither verb
+ *     is it ever "no limit at all".
  *   - strict input caps (messages, characters, tool rounds)
  *   - a hard time budget below the browser's 30 s abort
  * Nothing about the client (IP, cookies, headers) is forwarded upstream and
@@ -89,12 +95,15 @@ const RATE_PER_MINUTE = 12;
 const RATE_PER_DAY = 150;
 const DIAG_RATE_PER_MINUTE = 10;
 
-// ── Fallback limiter (chat only, degraded path only) ─────────────────────────
+// ── Fallback limiters (degraded path only) ───────────────────────────────────
 // Used when the PostgreSQL limiter gives no verdict. Counted in this instance's
 // memory, so on serverless it is a floor per instance, not a global limit.
+// Chat and diagnostics each have their own limiter (own counters, own budget).
 const FALLBACK_RATE_PER_MINUTE = 15;
+/** Diagnostics keep the budget of their PostgreSQL bucket (ai:diag) */
+const DIAG_FALLBACK_RATE_PER_MINUTE = DIAG_RATE_PER_MINUTE;
 const FALLBACK_WINDOW_MS = 60_000;
-/** Upper bound on tracked clients; see consumeFallback for the eviction rule */
+/** Upper bound on the clients ONE limiter tracks; see createFallbackLimiter for the eviction rule */
 const FALLBACK_MAX_KEYS = 5_000;
 
 // ── Per-instance caches (pure optimisations, safe to lose at any time) ───────
@@ -860,49 +869,76 @@ function rateLimited(message: string, result: Pick<RateLimitResult, 'retryAfterS
   return new AiError(429, message, { 'Retry-After': String(Math.max(1, result.retryAfterSec)) });
 }
 
-/** Fixed windows of the fallback limiter, keyed by the same hashed IP key as the DB buckets */
-const fallbackWindows = new Map<string, { start: number; hits: number }>();
+interface FallbackLimiter {
+  /** Hits allowed per window per key */
+  readonly limit: number;
+  readonly windowMs: number;
+  /** Upper bound on the keys this limiter tracks */
+  readonly maxKeys: number;
+  consume(ipKey: string, now?: number): { allowed: boolean; retryAfterSec: number };
+  size(): number;
+  reset(): void;
+}
 
 /**
- * Counts one hit in the in-memory fallback limiter: FALLBACK_RATE_PER_MINUTE
- * per FALLBACK_WINDOW_MS per key, the window starting at the key's first hit.
- * A refused hit is not counted.
+ * Builds an in-memory fallback limiter: `limit` hits per FALLBACK_WINDOW_MS per
+ * key, the window starting at the key's first hit. A refused hit is not counted.
+ * Keys are the same hashed IP keys the DB buckets use.
+ *
+ * Every limiter owns its windows, so two limiters never share a counter and one
+ * cannot evict the other's entries.
  *
  * Memory stays bounded: before a new key is added to a full map the expired
  * windows are dropped, and if it is still full the whole map is cleared —
  * forgetting the counters is preferable to unbounded growth.
  */
-function consumeFallback(
-  ipKey: string,
-  now: number = Date.now()
-): { allowed: boolean; retryAfterSec: number } {
-  const current = fallbackWindows.get(ipKey);
-  const elapsed = current === undefined ? Number.POSITIVE_INFINITY : now - current.start;
+function createFallbackLimiter(limit: number): FallbackLimiter {
+  /** Fixed windows of this limiter */
+  const windows = new Map<string, { start: number; hits: number }>();
 
-  // No window yet, an expired one, or the clock moved backwards → new window
-  if (current === undefined || elapsed >= FALLBACK_WINDOW_MS || elapsed < 0) {
-    if (current === undefined && fallbackWindows.size >= FALLBACK_MAX_KEYS) {
-      for (const [key, entry] of fallbackWindows) {
-        const age = now - entry.start;
-        if (age >= FALLBACK_WINDOW_MS || age < 0) fallbackWindows.delete(key);
+  function consume(ipKey: string, now: number = Date.now()): { allowed: boolean; retryAfterSec: number } {
+    const current = windows.get(ipKey);
+    const elapsed = current === undefined ? Number.POSITIVE_INFINITY : now - current.start;
+
+    // No window yet, an expired one, or the clock moved backwards → new window
+    if (current === undefined || elapsed >= FALLBACK_WINDOW_MS || elapsed < 0) {
+      if (current === undefined && windows.size >= FALLBACK_MAX_KEYS) {
+        for (const [key, entry] of windows) {
+          const age = now - entry.start;
+          if (age >= FALLBACK_WINDOW_MS || age < 0) windows.delete(key);
+        }
+        if (windows.size >= FALLBACK_MAX_KEYS) windows.clear();
       }
-      if (fallbackWindows.size >= FALLBACK_MAX_KEYS) fallbackWindows.clear();
+      windows.set(ipKey, { start: now, hits: 1 });
+      return { allowed: true, retryAfterSec: 0 };
     }
-    fallbackWindows.set(ipKey, { start: now, hits: 1 });
+
+    if (current.hits >= limit) {
+      const retryAfterSec = Math.ceil((current.start + FALLBACK_WINDOW_MS - now) / 1000);
+      return { allowed: false, retryAfterSec: Math.max(1, retryAfterSec) };
+    }
+    current.hits += 1;
     return { allowed: true, retryAfterSec: 0 };
   }
 
-  if (current.hits >= FALLBACK_RATE_PER_MINUTE) {
-    const retryAfterSec = Math.ceil((current.start + FALLBACK_WINDOW_MS - now) / 1000);
-    return { allowed: false, retryAfterSec: Math.max(1, retryAfterSec) };
-  }
-  current.hits += 1;
-  return { allowed: true, retryAfterSec: 0 };
+  return {
+    limit,
+    windowMs: FALLBACK_WINDOW_MS,
+    maxKeys: FALLBACK_MAX_KEYS,
+    consume,
+    size: (): number => windows.size,
+    reset: (): void => windows.clear(),
+  };
 }
 
+/** POST /api/gemini when the database gives no verdict */
+const chatFallback = createFallbackLimiter(FALLBACK_RATE_PER_MINUTE);
+/** GET /api/gemini when the database gives no verdict — never shares a counter with chatFallback */
+const diagFallback = createFallbackLimiter(DIAG_FALLBACK_RATE_PER_MINUTE);
+
 /** Answers exactly like the per-minute DB limit when the fallback is exhausted. */
-function enforceFallbackLimit(ipKey: string): void {
-  const result = consumeFallback(ipKey);
+function enforceFallbackLimit(limiter: FallbackLimiter, ipKey: string): void {
+  const result = limiter.consume(ipKey);
   if (!result.allowed) throw rateLimited(MSG.rateMinute, result);
 }
 
@@ -911,7 +947,7 @@ function enforceFallbackLimit(ipKey: string): void {
  *
  * When either bucket gives no verdict (no pool, timed out, query failed) the
  * request is not refused — the assistant must survive a database outage — but
- * it is charged to the in-memory fallback limiter instead, once per request.
+ * it is charged to the chat fallback limiter instead, once per request.
  * A request the database counted in both buckets never touches the fallback.
  */
 async function enforceChatRateLimits(req: Request): Promise<void> {
@@ -919,39 +955,46 @@ async function enforceChatRateLimits(req: Request): Promise<void> {
   const perMinute = await consumeWithinBudget(`ai:min:${ipKey}`, RATE_PER_MINUTE, 60);
   if (perMinute === null || perMinute.degraded === true) {
     // The daily bucket is not tried: it would most likely wait and fail as well
-    enforceFallbackLimit(ipKey);
+    enforceFallbackLimit(chatFallback, ipKey);
     return;
   }
   if (!perMinute.allowed) throw rateLimited(MSG.rateMinute, perMinute);
   const perDay = await consumeWithinBudget(`ai:day:${ipKey}`, RATE_PER_DAY, 86_400);
   if (perDay === null || perDay.degraded === true) {
-    enforceFallbackLimit(ipKey);
+    enforceFallbackLimit(chatFallback, ipKey);
     return;
   }
   if (!perDay.allowed) throw rateLimited(MSG.rateDay, perDay);
 }
 
 /**
- * Test-only access to the fallback limiter (unit tests reset it between cases
- * and exercise the eviction rule directly). Request handling never uses this.
+ * Test-only access to the chat fallback limiter (unit tests reset it between
+ * cases and exercise the eviction rule directly). Request handling never uses this.
  */
-export const aiFallbackLimiterForTests = {
-  limit: FALLBACK_RATE_PER_MINUTE,
-  windowMs: FALLBACK_WINDOW_MS,
-  maxKeys: FALLBACK_MAX_KEYS,
-  consume: consumeFallback,
-  size: (): number => fallbackWindows.size,
-  reset: (): void => fallbackWindows.clear(),
-} as const;
+export const aiFallbackLimiterForTests: FallbackLimiter = chatFallback;
+
+/** Test-only access to the diagnostics fallback limiter. Request handling never uses this. */
+export const aiDiagFallbackLimiterForTests: FallbackLimiter = diagFallback;
 
 /**
- * Diagnostics never spend the Groq key, so this limit simply fails open when
- * the database gives no verdict (no fallback counter here).
+ * 10 diagnostics / minute per client IP, counted in PostgreSQL.
+ *
+ * Diagnostics never spend the Groq key, but every call opens a fresh session
+ * on the MCP server (connectMcp with force=true skips its cooldown), so they
+ * must not go unlimited either. When the bucket gives no verdict (no pool,
+ * timed out, query failed) the request is charged to the diagnostics fallback
+ * limiter — its own counters and budget, so diagnostics never use up the chat
+ * allowance and chat never uses up this one. A request the database counted
+ * never touches the fallback.
  */
 async function enforceDiagRateLimit(req: Request): Promise<void> {
   const ipKey = hashKey(getClientIp(req));
   const perMinute = await consumeWithinBudget(`ai:diag:${ipKey}`, DIAG_RATE_PER_MINUTE, 60);
-  if (perMinute !== null && !perMinute.allowed) throw rateLimited(MSG.rateMinute, perMinute);
+  if (perMinute === null || perMinute.degraded === true) {
+    enforceFallbackLimit(diagFallback, ipKey);
+    return;
+  }
+  if (!perMinute.allowed) throw rateLimited(MSG.rateMinute, perMinute);
 }
 
 // ══════════════════════════════════════════════════════════════════════════════

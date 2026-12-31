@@ -108,12 +108,56 @@ const ZadState = (() => {
     clearTimeout(_saveTimer);
   }
 
+  /* ── سجلّ النسخ/الاسترجاع (zad_v2.sync) ليس ملكاً لصفحات التطبيق ─────────
+     تكتبه sync.html وحدها (ZadSync.writeSyncMeta) داخل zad_v2 نفسها: آخر مزامنة / نسخ
+     احتياطي / استرجاع وصاحب الحساب. صفحة حُمّلت قبل ذلك تحمل حالة بلا هذا السجل، وكتابتها
+     كاملةً كانت تمحوه فتقول sync.html «لا يوجد نسخ احتياطي» بعد نسخ ناجح.
+     القاعدة: قبل كل كتابة نجعل _state.sync مطابقاً للمخزَّن الآن — أي ما ستقرؤه
+     ZadSync.readSyncMeta: كائن sync المخزَّن إن وُجد، وإلا فلا سجل (مفتاح غير موجود بعد
+     «مسح كل البيانات»، أو قيمة تالفة، أو سجل حُذف) فيُحذف من الذاكرة أيضاً.
+     الكلفة: هذا المسار يعمل مع كل حفظ، فلا نحلّل JSON إلا إذا تغيّر المخزَّن عمّا رأيناه
+     آخر مرة وكان فيه مفتاح "sync" أصلاً. لا يرمي أبداً. */
+  let _syncSeenRaw;            /* آخر قيمة مخزَّنة وُفِّق معها السجل (undefined = لم نقرأ بعد) */
+  let _syncSeenState = null;   /* كائن الحالة الذي جرى التوفيق عليه */
+
+  function adoptStoredSync() {
+    let raw;
+    try { raw = localStorage.getItem(STATE_KEY); } catch { return; }   /* التخزين معطّل: لن يُكتب شيء أصلاً */
+    if (raw === _syncSeenRaw && _state === _syncSeenState) return;     /* لم يكتب أحد غيرنا منذ آخر توفيق */
+    try {
+      let stored = null;
+      if (raw && raw.indexOf('"sync"') !== -1) {
+        try {
+          const cur = JSON.parse(raw);
+          const s = (cur && typeof cur === 'object' && !Array.isArray(cur)) ? cur.sync : null;
+          if (s && typeof s === 'object' && !Array.isArray(s)) stored = s;
+        } catch {}
+      }
+      if (stored) _state.sync = stored;
+      else if ('sync' in _state) delete _state.sync;
+      _syncSeenRaw = raw;
+      _syncSeenState = _state;
+    } catch {}
+  }
+
+  /* الكتابة الوحيدة للحالة إلى zad_v2 (المؤقّت المؤجّل والحفظ الفوري يمرّان من هنا) */
+  function persist() {
+    if (!_state) return;
+    adoptStoredSync();
+    try {
+      const json = JSON.stringify(_state);
+      localStorage.setItem(STATE_KEY, json);
+      _syncSeenRaw = json;
+      _syncSeenState = _state;
+    } catch {}
+  }
+
   function save() {
     clearTimeout(_saveTimer);
     if (_suspended) return;
     _saveTimer = setTimeout(() => {
       if (isStale()) return;
-      try { localStorage.setItem(STATE_KEY, JSON.stringify(_state)); } catch {}
+      persist();
     }, 200);
   }
 
@@ -121,7 +165,7 @@ const ZadState = (() => {
   function flush() {
     clearTimeout(_saveTimer);
     if (isStale()) return;
-    try { if (_state) localStorage.setItem(STATE_KEY, JSON.stringify(_state)); } catch {}
+    persist();
   }
 
   function reloadIfRestored() {

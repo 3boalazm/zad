@@ -8,6 +8,8 @@
    ثلاثة أجزاء:
      1) سجل حيّ   — PerformanceObserver يلتقط كل مورد شبكي (حتى ما حُمّل قبل
                     هذا الملف، عبر buffered) ويُخزّنه محليًا (آخر 200 طلب).
+                    ومنه طلبات خادم زاد التي خرجت قبل تركيب الاعتراض (2)
+                    — كفحص الجلسة عند فتح صفحة الحساب — بلا عدٍّ مزدوج.
      2) اعتراض    — fetch و XHR يُسجَّلان قبل التنفيذ، فيظهر المحجوب أيضًا.
      3) سياسة     — مفاتيح لكل غرض (لا لكل نطاق): ساعة مرجعية · خطوط ·
                     صور مصغّرة · عنوان عكسي · ذكاء اصطناعي · مزامنة.
@@ -113,11 +115,45 @@
       sends: 'ما تكتبه في النموذج + بريدك إن أدخلته + IP.',
       ifOff: 'يمكنك نسخ نص البلاغ وإرساله يدويًا.', policy: 'forms'
     },
+    /* الحساب السحابي للمجموعات (groups.html) — حساب اختياري ثانٍ لدى Google Firebase،
+       منفصل عن حساب خادم زاد. ما يُكتب فعلًا: js/firebase-auth.js (syncLocalToCloud)
+       و js/groups.firebase.js. الاتصال الحيّ بالقاعدة WebSocket لا يراه هذا السجل
+       ولا يعترضه (المكتبة تلتقط WebSocket قبل تحميل هذا الملف). */
     'zadullashr-default-rtdb.europe-west1.firebasedatabase.app': {
       name: 'Firebase — مزامنة العائلة', kind: 'optional',
-      why: 'مزامنة مجموعات العائلة (اختياري، يحتاج كود مجموعة).',
-      sends: 'معرّف المجموعة + عدّادات العبادات.',
-      ifOff: 'التطبيق يعمل محليًا بالكامل.', policy: 'groupSync'
+      why: 'الحساب السحابي للمجموعات (اختياري): نسخ تقدّمك بزر «مزامنة بياناتي الآن»، ومجموعات العائلة السحابية.',
+      sends: 'عند ضغطك «مزامنة بياناتي الآن»: قائمة عبادات اليوم، أيام اللهب، مجموع التكبير وعدد اليوم، صفحات المصحف، هدف الختمة، ولون الواجهة — تُحفظ في قاعدة Firebase (europe-west1) تحت معرّف حسابك. وفي المجموعة السحابية: اسمها ورمز دعوتها، واسمك المستعار ونسبتك ولهبك ووسامك ووقت آخر تحديث.',
+      ifOff: 'لا يُتصل به إلا بعد دخولك بالحساب السحابي في صفحة المجموعات. اتصاله الحيّ (WebSocket) لا يظهر في هذا السجل ولا يوقفه مفتاح «مزامنة العائلة» — أوقفه بتسجيل الخروج من بطاقته.', policy: 'groupSync'
+    },
+    'www.gstatic.com': {
+      name: 'Google — مكتبة Firebase', kind: 'optional',
+      why: 'ملفات مكتبة Firebase؛ تُحمَّل عند فتح صفحة المجموعات، حتى دون دخول بالحساب السحابي.',
+      sends: 'IP + عنوان الصفحة + نوع المتصفح — يرسلها المتصفح تلقائيًا في أي طلب.',
+      ifOff: 'لا تُطلب إلا من صفحة المجموعات.', policy: null
+    },
+    'identitytoolkit.googleapis.com': {
+      name: 'Firebase — دخول الحساب السحابي', kind: 'optional',
+      why: 'إنشاء الحساب السحابي للمجموعات والدخول إليه (Google أو بريد وكلمة مرور).',
+      sends: 'بريدك وكلمة مرورك عند الدخول أو الإنشاء بالبريد، أو رمز هويتك من Google (ومعه اسمك وبريدك وصورة حسابك) عند الدخول به، مع IP ونوع المتصفح. يحفظها Google Firebase لا خادم زاد.',
+      ifOff: 'لا يُطلب إلا إذا استخدمت بطاقة «ربط الحساب السحابي» في صفحة المجموعات.', policy: null
+    },
+    'securetoken.googleapis.com': {
+      name: 'Firebase — تجديد جلسة الحساب السحابي', kind: 'optional',
+      why: 'تجديد جلسة الحساب السحابي للمجموعات ما دمت داخلًا به.',
+      sends: 'رمز تجديد الجلسة + IP ونوع المتصفح.',
+      ifOff: 'لا يُطلب إلا إذا استخدمت بطاقة «ربط الحساب السحابي» في صفحة المجموعات.', policy: null
+    },
+    'zadullashr.firebaseapp.com': {
+      name: 'Firebase — نافذة الدخول عبر Google', kind: 'optional',
+      why: 'إطار ونافذة الدخول عبر Google عند ضغطك زرّه في صفحة المجموعات.',
+      sends: 'IP + عنوان الصفحة + نوع المتصفح؛ ثم تنتقل النافذة إلى Google حيث تختار حسابك — وتلك النافذة لا يراها هذا السجل.',
+      ifOff: 'لا يُطلب إلا إذا استخدمت بطاقة «ربط الحساب السحابي» في صفحة المجموعات.', policy: null
+    },
+    'apis.google.com': {
+      name: 'Google — مكتبة نافذة الدخول', kind: 'optional',
+      why: 'مكتبة تحمّلها Firebase لتشغيل نافذة الدخول عبر Google.',
+      sends: 'IP + عنوان الصفحة + نوع المتصفح — يرسلها المتصفح تلقائيًا في أي طلب.',
+      ifOff: 'لا يُطلب إلا إذا استخدمت بطاقة «ربط الحساب السحابي» في صفحة المجموعات.', policy: null
     },
     'ipapi.co': {
       name: 'ipapi — تقدير المدينة', kind: 'legacy',
@@ -134,6 +170,10 @@
     'www.facebook.com': { name: 'فيسبوك — مشاركة', kind: 'optional', why: 'مشاركة عبر فيسبوك.', sends: 'عند ضغطك فقط.', ifOff: '—' },
     'twitter.com': { name: 'X — مشاركة', kind: 'optional', why: 'مشاركة عبر X.', sends: 'عند ضغطك فقط.', ifOff: '—' }
   };
+
+  /* قاعدة Firebase تتصل فعليًا بعناوين فرعية متغيّرة داخل المنطقة نفسها
+     (s-….europe-west1.firebasedatabase.app) — تُعرَض بالسطر نفسه (infoFor يطابق بالاحتواء). */
+  HOSTS['europe-west1.firebasedatabase.app'] = HOSTS['zadullashr-default-rtdb.europe-west1.firebasedatabase.app'];
 
   /* ── 1ب) خادم زاد نفسه — /api/ و /health على نفس النطاق ───────────────────
      هذه الطلبات تغادر جهازك إلى خادم زاد، فلا تُعرَض باسم «جهازك (نفس النطاق)».
@@ -269,8 +309,9 @@
   }
   function pushLog(entry) {
     var log = readLog();
-    /* دمج الطلب نفسه خلال دقيقة: يصل مرتين (اعتراض fetch + PerformanceObserver)،
-       وأحيانًا بترتيب مختلف — فنبحث للخلف لا في آخر سطر فقط. */
+    /* دمج الطلبات المتكررة للمسار نفسه خلال دقيقة في سطر واحد بعدّاد (×n). طلب خارجي
+       قد يصل مرتين (اعتراض fetch + PerformanceObserver)؛ طلبات خادم زاد تصل مرة واحدة
+       (انظر coveredByWrapper). الترتيب قد يختلف، فنبحث للخلف لا في آخر سطر فقط. */
     var merged = false;
     for (var i = log.length - 1; i >= 0 && i >= log.length - 12; i--) {
       var e = log[i];
@@ -309,6 +350,32 @@
     return entry;
   }
 
+  /* لحظة تركيب اعتراض fetch / XHR بتوقيت performance.now() (نفس مرجع startTime في
+     PerformanceObserver). Infinity = الاعتراض لم يُركَّب (بعد)، فلا يُعتمد عليه. */
+  var fetchWrappedAt = Infinity, xhrWrappedAt = Infinity;
+  function perfNow() {
+    try { return (window.performance && typeof performance.now === 'function') ? performance.now() : 0; } catch (e) { return 0; }
+  }
+  /* طلب إلى خادم زاد رآه PerformanceObserver: هل سجّله (أو سيسجّله) الاعتراض؟
+     - fetch / XHR بدأ بعد تركيب اعتراضه → نعم، فلا يُسجَّل هنا (وإلا عُدَّ مرتين).
+     - بدأ قبل التركيب (سكربت غير مؤجَّل نادى fetch قبل هذا الملف، كفحص الجلسة عند فتح
+       صفحة الحساب) → لا، فهذا مصدره الوحيد.
+     - نوع آخر (beacon / صورة / إطار…) لا يمرّ بالاعتراض أصلًا → لا.
+     - نوع غير معروف (متصفح قديم) → نفترض أسبق الاعتراضين حتى لا نعدّ مرتين. */
+  function coveredByWrapper(e) {
+    var it = e.initiatorType || '';
+    var at = (it === 'fetch') ? fetchWrappedAt
+      : (it === 'xmlhttprequest') ? xhrWrappedAt
+      : (it ? Infinity : Math.min(fetchWrappedAt, xhrWrappedAt));
+    return typeof e.startTime === 'number' && e.startTime >= at;
+  }
+  /* /api/ و /health مستثناة من كاش الـService Worker (BYPASS في sw.js)، فتصل الخادم دائمًا */
+  function ownState(e) {
+    if (e.responseStatus >= 400) return 'fail';
+    if (e.deliveryType === 'cache') return 'cache';
+    return 'net';
+  }
+
   /* 1) كل ما حُمّل — حتى قبل هذا الملف */
   try {
     if (window.PerformanceObserver) {
@@ -317,7 +384,18 @@
         list.getEntries().forEach(function (e) {
           if (!e || !e.name || e.name.indexOf('http') !== 0) return;
           var h = hostOf(e.name);
-          if (!h || h === location.host) return;
+          if (!h) return;
+          if (h === location.host) {
+            /* نفس النطاق: ملفات التطبيق نفسها لا تُسجَّل؛ طلبات خادم زاد تُسجَّل مرة واحدة —
+               هنا إن لم يمرّ الطلب بالاعتراض، وفي الاعتراض إن مرّ. وكل مُدخَل طلبٌ مستقل،
+               فلا نُسقط المكرَّر كما نفعل مع موارد النطاقات الخارجية. */
+            if (sameOriginLabel(e.name) === SAME_ORIGIN) return;
+            if (coveredByWrapper(e)) return;
+            record(e.name, ownState(e));
+            return;
+          }
+          /* النطاقات الخارجية تُسجَّل هنا دائماً (كما كانت) حتى لو سجّلها الاعتراض أيضاً:
+             مكتبة التقطت fetch الأصلي قبل هذا الملف لا تمرّ بالاعتراض، وإسقاطها يُنقص السجل. */
           var key = h + safePath(e.name);
           if (seen[key]) return;
           seen[key] = 1;
@@ -341,6 +419,7 @@
           return res;
         }, function (err) { record(url, 'fail'); throw err; });
       };
+      fetchWrappedAt = perfNow();
     }
   } catch (e) {}
 
@@ -359,6 +438,7 @@
       record(url, 'net');
       return XS.apply(this, arguments);
     };
+    xhrWrappedAt = perfNow();
   } catch (e) {}
 
   var listeners = [];
@@ -508,7 +588,7 @@
       { k: 'quranExtras', t: 'تفسير خارجي', d: 'يطلب التفسير عند فتحه. النص والتلاوة يبقيان.' },
       { k: 'quranAudio', t: 'تلاوة خارجية', d: 'ملفات التلاوة عند التشغيل.' },
       { k: 'hadith', t: 'بحث في الأحاديث', d: 'جلب نص حديث غير محفوظ.' },
-      { k: 'groupSync', t: 'مزامنة العائلة', d: 'مشاركة عدّادات المجموعة.' },
+      { k: 'groupSync', t: 'مزامنة العائلة', d: 'يحجب طلبات fetch المباشرة إلى قاعدة Firebase فقط. لا يوقف الاتصال الحيّ للحساب السحابي في صفحة المجموعات — لإيقافه سجّل الخروج من بطاقته هناك.' },
       { k: 'forms', t: 'نماذج البلاغ', d: 'إرسال نموذج المشكلة إلى خادم زاد.' }
     ];
     return '<div class="nl-ctl">' + items.map(function (it) {

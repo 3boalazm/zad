@@ -146,12 +146,54 @@ function loadState() {
   } catch (e) { return defaultState(); }
 }
 let _saveTimer;
+/* ── سجلّ النسخ/الاسترجاع (zad_v2.sync) ليس ملكاً لصفحات التطبيق ───────────────
+   تكتبه sync.html وحدها (ZadSync.writeSyncMeta) داخل zad_v2 نفسها: آخر مزامنة / نسخ
+   احتياطي / استرجاع وصاحب الحساب. صفحة حُمّلت قبل ذلك تحمل STATE بلا هذا السجل، وكتابتها
+   كاملةً كانت تمحوه فتقول sync.html «لا يوجد نسخ احتياطي» بعد نسخ ناجح.
+   القاعدة: قبل كل كتابة نجعل STATE.sync مطابقاً للمخزَّن الآن — أي ما ستقرؤه
+   ZadSync.readSyncMeta: كائن sync المخزَّن إن وُجد، وإلا فلا سجل (مفتاح غير موجود بعد
+   «مسح كل البيانات»، أو قيمة تالفة، أو سجل حُذف) فيُحذف من الذاكرة أيضاً.
+   الكلفة: هذا المسار يعمل مع كل حفظ، فلا نحلّل JSON إلا إذا تغيّر المخزَّن عمّا رأيناه
+   آخر مرة وكان فيه مفتاح "sync" أصلاً. لا يرمي أبداً. (المنطق نفسه في ZadState.) */
+/* الكتابة الوحيدة لـSTATE إلى zad_v2 من هذا الملف (المؤقّت المؤجّل و flushState يمرّان من هنا) */
+const _zadPersistState = (function () {
+  var seenRaw;            /* آخر قيمة مخزَّنة وُفِّق معها السجل (undefined = لم نقرأ بعد) */
+  var seenState = null;   /* كائن STATE الذي جرى التوفيق عليه (STATE قد يُستبدل) */
+  function adoptStoredSync() {
+    var raw;
+    try { raw = localStorage.getItem(KEY); } catch (e) { return; }   /* التخزين معطّل: لن يُكتب شيء أصلاً */
+    if (raw === seenRaw && STATE === seenState) return;              /* لم يكتب أحد غيرنا منذ آخر توفيق */
+    try {
+      var stored = null;
+      if (raw && raw.indexOf('"sync"') !== -1) {
+        try {
+          var cur = JSON.parse(raw);
+          var s = (cur && typeof cur === 'object' && !Array.isArray(cur)) ? cur.sync : null;
+          if (s && typeof s === 'object' && !Array.isArray(s)) stored = s;
+        } catch (e) {}
+      }
+      if (stored) STATE.sync = stored;
+      else if ('sync' in STATE) delete STATE.sync;
+      seenRaw = raw;
+      seenState = STATE;
+    } catch (e) {}
+  }
+  return function () {
+    adoptStoredSync();
+    try {
+      var json = JSON.stringify(STATE);
+      localStorage.setItem(KEY, json);
+      seenRaw = json;
+      seenState = STATE;
+    } catch (e) {}
+  };
+})();
 function saveState() {
   if (window.ZadState && typeof window.ZadState.save === 'function') { window.ZadState.save(); return; }
   clearTimeout(_saveTimer);
   _saveTimer = setTimeout(() => {
     if (_zadRestoreGuard.stale()) return;
-    try { localStorage.setItem(KEY, JSON.stringify(STATE)); } catch (e) {}
+    _zadPersistState();
   }, 300);
 }
 function defaultState() {
@@ -203,7 +245,7 @@ if (window.ZadState && typeof window.ZadState.getState === 'function' && window.
 function flushState() {
   clearTimeout(_saveTimer);
   if (_zadRestoreGuard.stale()) return;   /* حالة أقدم من المخزَّنة (استرجاع بعد التحميل) — لا تُكتب */
-  try { localStorage.setItem(KEY, JSON.stringify(STATE)); } catch (e) {}
+  _zadPersistState();
 }
 if (typeof window !== 'undefined') {
   window.addEventListener('pagehide', flushState);

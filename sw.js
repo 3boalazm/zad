@@ -48,7 +48,7 @@
 //      و profile / qada / zakat / wird / groups-privacy (نصوص الخصوصية) و sync.html و net-ledger.js
 //      و i18n/content-pages.js و sync-manager / app / state-manager (.min)؛
 //      وحُذف js/sync-module.min.js من PRECACHE لأنه لم تعد تحمّله أي صفحة.
-const CACHE_STATIC = 'zad-20261231-sync-r51';
+const CACHE_STATIC = 'zad-20261231-sync-r52';
 const CACHE_AUDIO  = 'zad-quran-audio-v1'; /* تلاوة: تُحفظ كما هي (opaque مسموح) */
 const NET_TIMEOUT  = 3000; /* مهلة الشبكة قبل الرجوع للكاش (ms) */
 
