@@ -1,3 +1,5 @@
+> **وثيقة تاريخية (تنبيه أُضيف في 2026-12-31).** هذه الخطة كُتبت لنشر الواجهة الخلفية على خادم خاص (VPS: المسار `/opt/codeandcanvas/apps/zad/api` و Docker). وجهة النشر الحالية هي **Vercel + Neon PostgreSQL**، والمرجع المعتمد هو [`docs/VERCEL_BACKEND.md`](../VERCEL_BACKEND.md). المسارات والخطوات أدناه لا تصف طريقة التشغيل الحالية.
+
 # ZAD — Server Conversion Plan
 **النهج:** Strangler Fig — تحويل تدريجي بدون كسر الـ PWA الحالي  
 **مبدأ لا يُكسَر:** في كل لحظة، التطبيق يعمل بالكامل بدون Backend

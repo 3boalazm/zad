@@ -289,6 +289,8 @@
 
 </div>
 
+<!-- نفس النسخة المصغّرة التي يخزّنها sw.js مسبقاً -->
+<script src="js/api-client.min.js"></script>
 <script>
 (function () {
   'use strict';
@@ -369,53 +371,54 @@
     return ok;
   }
 
-  // ── Register call ─────────────────────────────────────────────────────
+  // ── Register call (عبر ZadAPI — نفس العميل المستخدم في صفحة المزامنة) ──
   async function doRegister() {
+    if (submitBtn.disabled) return;
     if (!validateForm()) return;
     hideError();
+
+    if (!window.ZadAPI || !window.ZadAPI.auth || typeof window.ZadAPI.auth.register !== 'function') {
+      showError('تعذّر تحميل ملفات الصفحة. تحقق من الاتصال ثم أعد تحميل الصفحة.');
+      return;
+    }
+
     setLoading(true);
 
     var email    = emailInput.value.trim().toLowerCase();
     var password = passInput.value;
 
+    var res;
     try {
-      var res = await fetch('/api/v1/auth/register', {
-        method:  'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        cache:       'no-store',
-        body: JSON.stringify({ email: email, password: password }),
-      });
-
-      var data = {};
-      try { data = await res.json(); } catch (_) {}
-
-      if (res.status === 201) {
-        await handleSuccess(data.userId, data.email);
-        return;
-      }
-
-      if (res.status === 409) {
-        showError('هذا البريد الإلكتروني مسجّل مسبقاً. يمكنك تسجيل الدخول من صفحة المزامنة.');
-        emailInput.classList.add('invalid');
-        setLoading(false);
-        return;
-      }
-
-      if (res.status === 422) {
-        var detail = data.detail || 'خطأ في البيانات المدخلة';
-        showError('خطأ: ' + detail);
-        setLoading(false);
-        return;
-      }
-
-      showError('حدث خطأ في السيرفر. الرجاء المحاولة لاحقاً.');
-      setLoading(false);
-
+      res = await window.ZadAPI.auth.register(email, password);
     } catch (err) {
-      showError('لا يوجد اتصال بالسيرفر. تحقق من الشبكة.');
-      setLoading(false);
+      res = { ok: false, code: 'NETWORK_ERROR' };
     }
+
+    if (res && res.ok) {
+      await handleSuccess(res.userId, res.email);
+      return;
+    }
+
+    var code   = (res && res.code) || 'SERVER_ERROR';
+    var status = (res && res.status) || 0;
+
+    if (code === 'EMAIL_EXISTS') {
+      showError('هذا البريد الإلكتروني مسجّل مسبقاً. يمكنك تسجيل الدخول من صفحة المزامنة.');
+      emailInput.classList.add('invalid');
+    } else if (code === 'VALIDATION_ERROR') {
+      showError('خطأ: ' + (res.detail || 'خطأ في البيانات المدخلة'));
+    } else if (code === 'RATE_LIMITED') {
+      /* 429 — محاولات كثيرة: ليست مشكلة في بياناتك ولا عطلاً في السيرفر */
+      showError(res.message || 'محاولات كثيرة خلال وقت قصير — انتظر قليلاً ثم حاول مرة أخرى.');
+    } else if (code === 'NETWORK_ERROR') {
+      showError('لا يوجد اتصال بالسيرفر. تحقق من الشبكة.');
+    } else if (status >= 500) {
+      /* 5xx — عطل مؤقت في السيرفر أو قاعدة البيانات */
+      showError('السيرفر غير متاح الآن (رمز ' + status + '). لم يُنشأ الحساب — الرجاء المحاولة بعد قليل.');
+    } else {
+      showError('حدث خطأ في السيرفر' + (status ? ' (رمز ' + status + ')' : '') + '. الرجاء المحاولة لاحقاً.');
+    }
+    setLoading(false);
   }
 
   // ── After successful register: verify session via auth/me ─────────────
@@ -423,22 +426,19 @@
     formPanel.style.display = 'none';
     successPnl.style.display = 'block';
 
+    var meRes;
     try {
-      var meRes = await fetch('/api/v1/auth/me', {
-        credentials: 'include',
-        cache: 'no-store',
-      });
-      var meData = {};
-      try { meData = await meRes.json(); } catch (_) {}
-
-      if (meRes.status === 200) {
-        var verifiedId = meData.userId || meData.data?.userId || userId;
-        sessionInfo.textContent = 'جلسة مفعّلة ✓ — userId: ' + verifiedId;
-      } else {
-        sessionInfo.textContent = 'تم الإنشاء — Cookie set — auth/me: ' + meRes.status;
-      }
+      meRes = await window.ZadAPI.auth.me();
     } catch (_) {
       sessionInfo.textContent = 'تم الإنشاء — Cookie set — (لا اتصال للتحقق)';
+      return;
+    }
+
+    if (meRes && meRes.status === 200) {
+      var meData = meRes.data || {};
+      sessionInfo.textContent = 'جلسة مفعّلة ✓ — ' + (meData.email || email || ('userId: ' + (meData.userId || userId)));
+    } else {
+      sessionInfo.textContent = 'تم الإنشاء — Cookie set — auth/me: ' + (meRes ? meRes.status : '—');
     }
   }
 

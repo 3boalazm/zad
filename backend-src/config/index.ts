@@ -1,15 +1,26 @@
 /**
  * ZAD API — Configuration
- * Sprint Z4: DATABASE_URL validated if present (must be postgresql:// or postgres://).
+ *
+ * Read once at import. On Vercel the values come from Project → Settings →
+ * Environment Variables; self-hosted they come from the process environment
+ * (server.ts loads .env.local / .env first).
  */
 
 export interface AppConfig {
   port: number;
   nodeEnv: string;
   apiPrefix: string;
-  /** Null when DATABASE_URL is not set — pool is not created */
+  /** Null when no database URL is set — pool is not created, DB routes answer 503 */
   databaseUrl: string | null;
   serviceName: string;
+  /** True on Vercel (any environment) */
+  isVercel: boolean;
+  /** True when responses must be production-safe (no stacks, Secure cookies) */
+  isProduction: boolean;
+  /** Groq key for the AI assistant proxy. Null = AI route answers 503 */
+  groqApiKey: string | null;
+  /** Shared secret Vercel Cron sends as `Authorization: Bearer <secret>` */
+  cronSecret: string | null;
 }
 
 function getEnv(key: string, fallback?: string): string {
@@ -40,9 +51,9 @@ function parseApiPrefix(raw: string): string {
 }
 
 /**
- * Validates DATABASE_URL format if provided.
+ * Validates the database URL format if provided.
  * Accepts postgresql:// and postgres:// schemes.
- * Does NOT test connectivity — that happens in server.ts via createPool().
+ * Does NOT test connectivity — that happens on first query.
  * Returns null if not set (pool will not be created).
  */
 function parseDatabaseUrl(raw: string | null): string | null {
@@ -55,13 +66,32 @@ function parseDatabaseUrl(raw: string | null): string | null {
   return raw;
 }
 
+/**
+ * Runtime database URL.
+ * DATABASE_URL is canonical. POSTGRES_URL is accepted as a fallback because
+ * the Vercel Marketplace Postgres integrations (Neon) inject both names; the
+ * pooled URL is the right one for request handling.
+ */
+function resolveDatabaseUrl(): string | null {
+  return getOptionalEnv('DATABASE_URL') ?? getOptionalEnv('POSTGRES_URL');
+}
+
 export function loadConfig(): AppConfig {
+  const nodeEnv = getEnv('NODE_ENV', 'development');
+  const isVercel = process.env['VERCEL'] === '1';
+  const vercelEnv = process.env['VERCEL_ENV'] ?? '';
   return {
     port: parsePort(getEnv('PORT', '4010')),
-    nodeEnv: getEnv('NODE_ENV', 'development'),
+    nodeEnv,
     apiPrefix: parseApiPrefix(getEnv('API_PREFIX', '/api/v1')),
-    databaseUrl: parseDatabaseUrl(getOptionalEnv('DATABASE_URL')),
+    databaseUrl: parseDatabaseUrl(resolveDatabaseUrl()),
     serviceName: 'zad-api',
+    isVercel,
+    // Deployed Vercel environments are always HTTPS and public, whatever
+    // NODE_ENV says. `vercel dev` reports VERCEL_ENV=development.
+    isProduction: nodeEnv === 'production' || (isVercel && vercelEnv !== 'development'),
+    groqApiKey: getOptionalEnv('GROQ_API_KEY'),
+    cronSecret: getOptionalEnv('CRON_SECRET'),
   };
 }
 

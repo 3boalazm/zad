@@ -80,9 +80,39 @@ const ZadState = (() => {
     }
   }
 
+  /* ── حارس الاسترجاع ───────────────────────────────────────────────────────
+     sync.html (ZadSync.restoreAll) تكتب علامة صغيرة غير متزامنة حين يغيّر الاسترجاع
+     بيانات الجهاز. نلتقط قيمتها عند التحميل؛ إن تغيّرت بعد ذلك فنسخة الحالة التي في
+     الذاكرة أقدم من المخزَّنة (صفحة أُعيدت من bfcache بزر الرجوع، أو استرجاع جرى في
+     تبويب آخر) وأي حفظ منها يمحو البيانات المسترجَعة — فنوقف كل مسارات الحفظ ثم نعيد
+     تحميل الصفحة. بلا تغيّر في العلامة لا يتغيّر أي سلوك (لا إعادة تحميل عند الرجوع). */
+  const RESTORE_MARKER_KEY = '__zad_restore_marker';
+  function readRestoreMarker() {
+    try { return localStorage.getItem(RESTORE_MARKER_KEY); } catch { return null; }
+  }
+  const _markerAtLoad = readRestoreMarker();
+  let _suspended = false;
+
+  /* العلامة كُتبت من جديد بعد تحميل هذه الصفحة؟ (حذفها — مسح البيانات — لا يُحسب) */
+  function restoredSinceLoad() {
+    const now = readRestoreMarker();
+    return now !== null && now !== _markerAtLoad;
+  }
+
+  /* true = الحالة التي في الذاكرة قديمة ولا يجوز كتابتها */
+  function isStale() { return _suspended || restoredSinceLoad(); }
+
+  /* أوقف كل مسارات الحفظ (المؤجّل والفوري) — يستدعيها app.js أيضاً قبل إعادة التحميل */
+  function suspendFlush() {
+    _suspended = true;
+    clearTimeout(_saveTimer);
+  }
+
   function save() {
     clearTimeout(_saveTimer);
+    if (_suspended) return;
     _saveTimer = setTimeout(() => {
+      if (isStale()) return;
       try { localStorage.setItem(STATE_KEY, JSON.stringify(_state)); } catch {}
     }, 200);
   }
@@ -90,7 +120,14 @@ const ZadState = (() => {
   /* حفظ فوري (يتخطّى الـ debounce) — للاستخدام عند إغلاق الصفحة */
   function flush() {
     clearTimeout(_saveTimer);
+    if (isStale()) return;
     try { if (_state) localStorage.setItem(STATE_KEY, JSON.stringify(_state)); } catch {}
+  }
+
+  function reloadIfRestored() {
+    if (_suspended || !restoredSinceLoad()) return;
+    suspendFlush();
+    try { window.location.reload(); } catch {}
   }
 
   /* CHAOS: لو المستخدم قفل الصفحة أثناء الحفظ المؤجّل — احفظ فوراً */
@@ -99,6 +136,9 @@ const ZadState = (() => {
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') flush();
     });
+    /* صفحة أُعيدت من bfcache بعد استرجاع، أو استرجاع جرى في تبويب آخر */
+    window.addEventListener('pageshow', (e) => { if (e.persisted) reloadIfRestored(); });
+    window.addEventListener('storage', (e) => { if (e.key === RESTORE_MARKER_KEY) reloadIfRestored(); });
   }
 
   function init() {
@@ -218,6 +258,7 @@ const ZadState = (() => {
   /* ── Export ─────────────────────────────────────────────────────────── */
   return {
     init, get, set, update, patch, transaction, subscribe, save, load, flush,
+    suspendFlush, isStale,
     markWorship, addNotification, markNotifRead,
     /* للتوافق مع app.js */
     getState: () => _state,

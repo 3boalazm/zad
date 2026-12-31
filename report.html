@@ -173,13 +173,13 @@ html[data-theme="dark"] .success-title,html[data-theme="oled"] .success-title{co
         <!-- 3. Specific content (optional) -->
         <div class="rp-group">
           <label class="rp-label" for="rp-specific">🔍 النص أو الذكر أو الآية المحددة (اختياري)</label>
-          <input class="rp-input" id="rp-specific" type="text" placeholder="مثلاً: ذكر أستغفر الله، أو حديث رقم 3" dir="rtl">
+          <input class="rp-input" id="rp-specific" type="text" maxlength="300" placeholder="مثلاً: ذكر أستغفر الله، أو حديث رقم 3" dir="rtl">
         </div>
 
         <!-- 4. Description -->
         <div class="rp-group">
           <label class="rp-label" for="rp-desc">📝 وصف المشكلة بالتفصيل *</label>
-          <textarea class="rp-textarea" id="rp-desc" required
+          <textarea class="rp-textarea" id="rp-desc" required maxlength="5000"
             placeholder="ما الذي كنت تحاول فعله؟ ماذا حدث بالضبط؟ هل تتكرر المشكلة؟"></textarea>
         </div>
 
@@ -201,13 +201,16 @@ html[data-theme="dark"] .success-title,html[data-theme="oled"] .success-title{co
         <!-- 7. Email -->
         <div class="rp-group">
           <label class="rp-label" for="rp-email">📧 بريدك الإلكتروني (اختياري — للرد عليك)</label>
-          <input class="rp-input" id="rp-email" type="email" placeholder="example@gmail.com" dir="ltr">
+          <input class="rp-input" id="rp-email" type="email" maxlength="200" placeholder="example@gmail.com" dir="ltr">
         </div>
 
         <!-- Privacy -->
         <div class="rp-privacy">
-          🔒 <strong>الأمانة الرقمية:</strong> هذه البيانات تُستخدم فقط لتحسين التطبيق — لا تُشارك مع أطراف ثالثة، ولا يُحفظ نشاطك الديني على خوادمنا.
+          🔒 <strong>الأمانة الرقمية:</strong> هذه البيانات تُستخدم فقط لتحسين التطبيق — لا تُشارك مع أطراف ثالثة، ولا يُرفق بالبلاغ أي شيء من نشاطك الديني.
         </div>
+
+        <!-- Error (يظهر فقط لو تعذّر الإرسال بكل الطرق) -->
+        <div class="rp-privacy" id="rp-error" role="alert" style="display:none;border-right-color:#c0392b;background:rgba(192,57,43,.08);color:var(--ink)"></div>
 
         <!-- Submit -->
         <div style="display:flex;gap:10px;flex-wrap:wrap">
@@ -228,8 +231,8 @@ html[data-theme="dark"] .success-title,html[data-theme="oled"] .success-title{co
 <div class="success-overlay" id="success-overlay" onclick="closeSuccess()">
   <div class="success-card" onclick="event.stopPropagation()">
     <div class="success-ico">✅</div>
-    <div class="success-title">شكراً على بلاغك!</div>
-    <div class="success-sub">تم إرسال بلاغك لفريق زاد وسيتم مراجعته في أقرب وقت.<br>📋 تم نسخ التقرير أيضاً على الحافظة كنسخة احتياطية.<br><br>جزاك الله خيراً على مساهمتك!</div>
+    <div class="success-title" id="success-title">شكراً على بلاغك!</div>
+    <div class="success-sub" id="success-sub">تم إرسال بلاغك لفريق زاد وسيتم مراجعته في أقرب وقت.<br><br>جزاك الله خيراً على مساهمتك!</div>
     <button class="btn btn-primary" onclick="closeSuccess()" style="width:100%;justify-content:center">حسناً 🌟</button>
   </div>
 </div>
@@ -258,6 +261,8 @@ html[data-theme="dark"] .success-title,html[data-theme="oled"] .success-title{co
 <script src="command-palette.min.js" defer></script>
 <script src="js/vendor/gsap.min.js" defer></script>
 <script src="animations.min.js" defer></script>
+<!-- عميل الـ API — نفس النسخة المصغّرة التي يخزّنها sw.js مسبقاً -->
+<script src="js/api-client.min.js" defer></script>
 <script>
 /* ── System Info ── */
 window.addEventListener('load', () => {
@@ -285,7 +290,8 @@ window.addEventListener('load', () => {
 function handleFile(input) {
   const lbl = document.getElementById('file-label');
   if (input.files[0]) {
-    lbl.textContent = '✅ ' + input.files[0].name + ' — جاهز للإرسال';
+    /* اللقطة لا تُرفع مع البلاغ (واجهة البلاغات نصية) — نذكر اسمها فقط ويرسلها المستخدم بالبريد إن لزم */
+    lbl.textContent = '✅ ' + input.files[0].name + ' — تم اختيارها';
     lbl.style.borderColor = 'var(--sys-green)';
     lbl.style.color = 'var(--sys-green)';
   }
@@ -314,87 +320,156 @@ ${'─'.repeat(40)}
 }
 
 /* ════════════════════════════════════════════════════════
-   FORMSPREE — Real email delivery
-   Steps to activate:
-   1. Go to formspree.io and sign up (free)
-   2. Create a form with email: zadulashr@gmail.com
-   3. Replace 'YOUR_FORM_ID' below with your form ID
+   إرسال البلاغ
+   1) POST /api/v1/reports  (خادم زاد — لا يتطلب حساباً)
+   2) لو تعذّر: فتح تطبيق البريد برسالة جاهزة (mailto)
+   رسالة النجاح تظهر فقط لو قبِل الخادم البلاغ أو فُتح تطبيق البريد.
    ════════════════════════════════════════════════════════ */
-const FORMSPREE_ID = 'YOUR_FORM_ID'; /* ← ضع هنا Form ID من Formspree */
+const REPORT_EMAIL   = 'zadulashr@gmail.com';
+const REPORT_VERSION = '2026.1';
+
+function rpValue(id) {
+  const el = document.getElementById(id);
+  return el ? String(el.value || '').trim() : '';
+}
+
+function rpShowError(msg) {
+  const el = document.getElementById('rp-error');
+  if (!el) return;
+  el.textContent = msg || '';
+  el.style.display = msg ? 'block' : 'none';
+}
+
+/* حقول واجهة البلاغات: message / kind / page / contact / details / appVersion */
+function buildReportPayload() {
+  const typeSel = document.getElementById('rp-type');
+  const shot    = document.getElementById('rp-screenshot');
+  const sysEl   = document.getElementById('sys-info');
+
+  const details = {
+    typeLabel: (typeSel.options[typeSel.selectedIndex]?.text || '').slice(0, 120),
+    specific:  rpValue('rp-specific').slice(0, 300),
+    sysInfo:   (sysEl ? sysEl.textContent : '').replace(/\s+/g, ' ').trim().slice(0, 400),
+    lang:      (document.documentElement.lang || 'ar').slice(0, 12),
+    theme:     (document.documentElement.getAttribute('data-theme') || '').slice(0, 20),
+    standalone: !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches),
+    online:    navigator.onLine !== false,
+  };
+  if (shot && shot.files && shot.files[0]) {
+    details.screenshotName = String(shot.files[0].name || '').slice(0, 120);
+  }
+  Object.keys(details).forEach(k => { if (details[k] === '') delete details[k]; });
+
+  const payload = {
+    message:    rpValue('rp-desc').slice(0, 5000),
+    kind:       (typeSel.value || 'problem').slice(0, 32),
+    details,
+    appVersion: REPORT_VERSION,
+  };
+  const page    = rpValue('rp-page').slice(0, 300);
+  const contact = rpValue('rp-email').slice(0, 200);
+  if (page)    payload.page = page;
+  if (contact) payload.contact = contact;
+  return payload;
+}
+
+/* يرجّع { ok:true, id } لو قبِل الخادم البلاغ (201)، وإلا { ok:false, status } */
+async function sendReportToApi(payload) {
+  try {
+    if (!window.ZadAPI || !window.ZadAPI.reports) return { ok: false, status: 0 };
+    const res = await window.ZadAPI.reports.send(payload);
+    if (res && res.status === 201 && res.data && res.data.status === 'ok') {
+      return { ok: true, id: res.data.id };
+    }
+    return { ok: false, status: res ? res.status : 0 };
+  } catch (err) {
+    /* شبكة مقطوعة / مهلة / أو مفتاح «نماذج البلاغ» موقوف من سجل الشبكة */
+    return { ok: false, status: 0 };
+  }
+}
+
+let rpSubmitting = false;
 
 async function submitReport(e) {
   e.preventDefault();
+  if (rpSubmitting) return;
 
-  const submitBtn = e.target.querySelector('[type="submit"]');
+  const form = e.target;
+  rpShowError('');
+
+  if (!rpValue('rp-desc')) {
+    rpShowError('اكتب وصف المشكلة أولاً.');
+    document.getElementById('rp-desc').focus();
+    return;
+  }
+
+  const submitBtn = form.querySelector('[type="submit"]');
   const origText  = submitBtn.innerHTML;
-  submitBtn.innerHTML  = '⏳ جارٍ الإرسال...';
-  submitBtn.disabled   = true;
+  rpSubmitting = true;
+  submitBtn.innerHTML = '⏳ جارٍ الإرسال...';
+  submitBtn.disabled  = true;
 
-  /* Build structured data */
-  const data = {
-    type:     document.getElementById('rp-type').options[document.getElementById('rp-type').selectedIndex]?.text || '—',
-    page:     document.getElementById('rp-page').value || '—',
-    specific: document.getElementById('rp-specific').value || '—',
-    desc:     document.getElementById('rp-desc').value,
-    email:    document.getElementById('rp-email').value || 'لم يُذكر',
-    sysInfo:  document.getElementById('sys-info').textContent,
-    date:     new Date().toLocaleDateString('ar-EG', { dateStyle:'full' }),
-    _subject: 'بلاغ مشكلة — زاد',
-    _replyto: document.getElementById('rp-email').value || '',
-  };
+  const report  = buildReportText();
+  const hasShot = !!document.getElementById('rp-screenshot')?.files?.[0];
 
-  let success = false;
+  let copied = false;
+  try { await navigator.clipboard.writeText(report); copied = true; } catch (err) {}
 
-  /* ── Method 1: Formspree API ─────────────────────────── */
-  if (FORMSPREE_ID && FORMSPREE_ID !== 'YOUR_FORM_ID') {
+  /* ── 1) خادم زاد ─────────────────────────────────────── */
+  const api = await sendReportToApi(buildReportPayload());
+
+  /* ── 2) البريد — فقط لو تعذّر الخادم ─────────────────── */
+  let mailOpened = false;
+  if (!api.ok) {
     try {
-      const res = await fetch(`https://formspree.io/f/${FORMSPREE_ID}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify(data),
-      });
-      if (res.ok) success = true;
-    } catch(err) {
-      console.warn('Formspree error:', err);
+      const subject = encodeURIComponent('بلاغ مشكلة — زاد');
+      const body    = encodeURIComponent(report);
+      window.location.href = `mailto:${REPORT_EMAIL}?subject=${subject}&body=${body}`;
+      mailOpened = true;
+    } catch (err) {
+      mailOpened = false;
     }
   }
 
-  /* ── Method 2: Web3Forms (backup, no signup needed) ──── */
-  if (!success) {
-    try {
-      const payload = {
-        access_key: 'YOUR_WEB3FORMS_KEY', /* ← web3forms.com — مجاني */
-        subject:    'بلاغ مشكلة — زاد',
-        from_name:  'زاد',
-        ...data
-      };
-      const res = await fetch('https://api.web3forms.com/submit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      if (res.ok) success = true;
-    } catch(err) {
-      console.warn('Web3Forms error:', err);
-    }
-  }
-
-  /* ── Method 3: mailto fallback (always works) ─────────── */
-  const report = buildReportText();
-  try { await navigator.clipboard.writeText(report); } catch(e) {}
-
-  if (!success) {
-    /* Open email client as last resort */
-    const subject = encodeURIComponent('بلاغ مشكلة — زاد');
-    const body    = encodeURIComponent(report);
-    window.location.href = `mailto:zadulashr@gmail.com?subject=${subject}&body=${body}`;
-  }
-
-  /* Reset button */
+  rpSubmitting = false;
   submitBtn.innerHTML = origText;
   submitBtn.disabled  = false;
 
-  /* Show success */
+  if (!api.ok && !mailOpened) {
+    rpShowError(
+      (api.status === 429
+        ? 'أرسلت بلاغات كثيرة خلال وقت قصير، ولم نتمكن من فتح تطبيق البريد. '
+        : 'تعذّر إرسال البلاغ الآن، ولم نتمكن من فتح تطبيق البريد. ') +
+      (copied ? 'نُسخ نص البلاغ إلى الحافظة — ' : 'اضغط «نسخ التقرير» ثم ') +
+      'أرسله إلى ' + REPORT_EMAIL + ' أو حاول لاحقاً.'
+    );
+    return;
+  }
+
+  /* ── نجاح: الخادم قبِل البلاغ، أو فُتح تطبيق البريد ──── */
+  const lines = [];
+  if (api.ok) {
+    lines.push('تم إرسال بلاغك لفريق زاد وسيتم مراجعته في أقرب وقت.');
+    if (hasShot) lines.push('📸 لقطة الشاشة لا تُرفع تلقائياً — إن لزمت أرسلها إلى ' + REPORT_EMAIL + '.');
+  } else {
+    lines.push('تعذّر الإرسال المباشر' + (api.status === 429 ? ' (بلاغات كثيرة خلال وقت قصير)' : '') +
+      '، ففتحنا تطبيق البريد برسالة جاهزة — اضغط «إرسال» هناك ليصلنا بلاغك.');
+    if (hasShot) lines.push('📸 أرفق لقطة الشاشة بالرسالة قبل الإرسال.');
+  }
+  if (copied) lines.push('📋 نُسخ نص البلاغ إلى الحافظة كنسخة احتياطية.');
+  lines.push('جزاك الله خيراً على مساهمتك!');
+
+  const titleEl = document.getElementById('success-title');
+  const subEl   = document.getElementById('success-sub');
+  if (titleEl) titleEl.textContent = api.ok ? 'شكراً على بلاغك!' : 'أكمل الإرسال من تطبيق البريد';
+  if (subEl) {
+    subEl.textContent = '';
+    lines.forEach((line, i) => {
+      if (i) subEl.appendChild(document.createElement('br'));
+      subEl.appendChild(document.createTextNode(line));
+    });
+  }
+  if (api.ok) form.reset();
   document.getElementById('success-overlay').classList.add('show');
 }
 

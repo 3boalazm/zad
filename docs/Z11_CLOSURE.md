@@ -1,3 +1,5 @@
+> **Historical (note added 2026-12-31).** This closure report describes the earlier VPS deployment (live API under `/opt/codeandcanvas/apps/zad/api`); the files in `docs/z11-live-backend/` are copies of that server's code, not the current source. The current deployment target is **Vercel + Neon PostgreSQL**, the code lives in `backend-src/`, and the reference is [`docs/VERCEL_BACKEND.md`](VERCEL_BACKEND.md).
+
 # ZAD Sprint Z11 Closure — Isolated Registration Flow
 
 ## Status

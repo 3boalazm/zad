@@ -241,7 +241,7 @@
     <div class="pf-section">
       <h2 class="pf-section-title">☁️ النسخ الاحتياطي والمزامنة</h2>
       <p style="font-size:13px;color:var(--muted);line-height:1.7;margin:0 0 14px">
-        بياناتك محفوظة على جهازك فقط. لنقلها لجهاز آخر أو الاحتفاظ بنسخة آمنة، صدّرها كملف ثم استوردها على الجهاز الآخر — كل ذلك بدون حساب وبدون إنترنت.
+        بياناتك محفوظة على جهازك. لنقلها لجهاز آخر أو الاحتفاظ بنسخة آمنة، صدّرها كملف ثم استوردها على الجهاز الآخر — كل ذلك بدون حساب وبدون إنترنت.
       </p>
       <div class="pf-btn-grid">
         <button class="pf-btn pf-btn-primary" onclick="doExport()">⬇️ تصدير نسخة احتياطية</button>
@@ -250,16 +250,16 @@
       <input type="file" id="pf-import-file" aria-label="استيراد نسخة من البيانات" accept="application/json,.json" style="display:none" onchange="doImport(this)">
       <div class="pf-note" id="pf-sync-status">آخر نسخة احتياطية: لم تُنشأ بعد.</div>
 
-      <!-- حساب سحابي مستقبلي -->
+      <!-- الحساب الاختياري (sync.html): نسخ احتياطي يدوي على خادم زاد — لا مزامنة تلقائية -->
       <div class="pf-row" style="margin-top:14px">
         <span class="pf-row-label">
-          <span><span class="pf-soon">قريباً</span>حساب سحابي للمزامنة التلقائية</span>
-          <small>مزامنة بياناتك تلقائياً بين أجهزتك — اختياري تماماً</small>
+          <span>حساب اختياري للنسخ الاحتياطي</span>
+          <small>نسخة على خادم زاد تُرفع وتُسترجع بضغطةٍ منك — بلا مزامنة تلقائية</small>
         </span>
-        <label class="pf-toggle"><input type="checkbox" id="acc-enable" aria-label="حساب سحابي للمزامنة التلقائية (قريباً)" disabled><span class="sl"></span></label>
+        <a class="pf-btn pf-btn-ghost" href="sync.html" style="width:auto;flex-shrink:0;padding:9px 14px;font-size:13px;white-space:nowrap;text-decoration:none">👤 حسابي</a>
       </div>
       <div class="pf-note">
-        🔒 المزامنة السحابية ميزة اختيارية قيد التطوير ولن تكون مطلوبة أبداً — التطبيق يعمل بالكامل بدون أي حساب.
+        🔒 الحساب ميزة اختيارية ولن يكون مطلوباً أبداً — التطبيق يعمل بالكامل بدون أي حساب. مدينتك وموقعك لا يُرفعان، وتفصيل ما يُحفظ على الخادم في صندوق الخصوصية.
       </div>
     </div>
 

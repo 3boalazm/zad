@@ -47,7 +47,10 @@ function runSidebarInit(source, file) {
   };
 
   const start = source.indexOf('function initSidebar()');
-  const end = source.indexOf('let toastTimer;', start);
+  /* في المصدر يلي الدالةَ `let toastTimer;`، أما الملف المصغَّر فيرفع التصريح قبلها
+     (`let toastTimer,qIdx=0;function initSidebar(){…}function showToast(…`) — فالحدّ هناك هو الدالة التالية */
+  let end = source.indexOf('let toastTimer;', start);
+  if (end === -1) end = source.indexOf('function showToast(', start);
   assert.notEqual(start, -1, `${file}: initSidebar exists`);
   assert.notEqual(end, -1, `${file}: initSidebar boundary exists`);
   const definition = source.slice(start, end);

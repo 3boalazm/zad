@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
   <title>ZAD — مزامنة العبادة</title>
-  <link rel="manifest" href="/manifest.json">
+  <link rel="manifest" href="manifest.json">
   <style>
     /* ── design tokens ──────────────────────────────────────────── */
     :root {
@@ -84,6 +84,13 @@
       margin-bottom: 14px;
     }
 
+    .card-sub {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
     /* ── status badge ───────────────────────────────────────────── */
     .badge {
       display: inline-flex;
@@ -100,6 +107,8 @@
     .badge.fail    { background: rgba(248,81,73,.15); color: var(--red); border: 1px solid rgba(248,81,73,.3); }
     .badge.info    { background: rgba(88,166,255,.12); color: var(--blue); border: 1px solid rgba(88,166,255,.25); }
     .badge.neutral { background: var(--surface2); color: var(--text-muted); border: 1px solid var(--border); }
+
+    #badge-user { direction: ltr; word-break: break-all; }
 
     /* ── form ───────────────────────────────────────────────────── */
     .field {
@@ -125,6 +134,8 @@
       direction: ltr;
     }
 
+    .field input.rtl { direction: rtl; }
+
     .field input:focus {
       outline: none;
       border-color: var(--blue);
@@ -143,6 +154,7 @@
       font-family: var(--font);
       cursor: pointer;
       border: none;
+      text-decoration: none;
       transition: opacity .15s, transform .1s;
     }
 
@@ -153,6 +165,7 @@
     .btn-green    { background: var(--green); color: #000; }
     .btn-danger   { background: rgba(248,81,73,.2); color: var(--red); border: 1px solid rgba(248,81,73,.3); }
     .btn-ghost    { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+    .btn-small    { padding: 6px 12px; font-size: .78rem; }
 
     .btn-row {
       display: flex;
@@ -192,6 +205,109 @@
       color: var(--text-muted);
       font-size: 0.75rem;
       margin-top: 8px;
+    }
+
+    .result-lines {
+      list-style: none;
+      margin-top: 10px;
+      color: var(--text);
+    }
+
+    .result-lines li {
+      padding: 4px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .result-lines li:last-child { border-bottom: none; }
+
+    /* ── notes / inline panels ──────────────────────────────────── */
+    .note {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      line-height: 1.7;
+    }
+
+    .panel-warn {
+      background: rgba(210,153,34,.1);
+      border: 1px solid rgba(210,153,34,.3);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-top: 14px;
+      font-size: .8rem;
+      color: var(--yellow);
+      line-height: 1.7;
+    }
+
+    .panel-danger {
+      background: rgba(248,81,73,.08);
+      border: 1px solid rgba(248,81,73,.3);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-top: 14px;
+      font-size: .8rem;
+      color: var(--text);
+      line-height: 1.7;
+    }
+
+    .panel-warn .btn-row,
+    .panel-danger .btn-row { margin-top: 10px; }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 10px;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .check-row input { margin-top: 4px; accent-color: var(--blue); }
+
+    .form-msg {
+      font-size: .8rem;
+      margin-top: 10px;
+      line-height: 1.6;
+    }
+
+    .form-msg.err { color: var(--red); }
+    .form-msg.ok  { color: var(--green); }
+
+    /* ── progress ───────────────────────────────────────────────── */
+    .progress-wrap { margin-top: 14px; }
+
+    .progress-text {
+      font-size: .8rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      height: 6px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0;
+      background: var(--blue);
+      transition: width .2s;
+    }
+
+    .progress-bar.indeterminate {
+      width: 35%;
+      animation: slide 1.1s ease-in-out infinite alternate;
+    }
+
+    @keyframes slide {
+      from { margin-inline-start: 0; }
+      to   { margin-inline-start: 65%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .progress-bar.indeterminate { animation: none; width: 100%; opacity: .5; }
     }
 
     /* ── verification table ─────────────────────────────────────── */
@@ -253,12 +369,12 @@
 
     <!-- header -->
     <div class="page-header">
-      <div class="sprint-badge">ZAD · Sprint Z10</div>
+      <div class="sprint-badge">ZAD · الحساب والمزامنة</div>
       <h1>🕌 مزامنة العبادة</h1>
       <p>حفظ سجلاتك اليومية على السيرفر — اختياري وآمن</p>
     </div>
 
-    <a class="back-link" href="/">← العودة للرئيسية</a>
+    <a class="back-link" href="index.html">← العودة للرئيسية</a>
 
     <!-- ══════════════════════════════════════════════════════════
          CARD 1 — AUTH STATUS
@@ -276,8 +392,8 @@
         <span class="badge neutral" id="badge-session">⏳ جاري الفحص</span>
       </div>
 
-      <div class="status-line" id="row-user" style="display:none">
-        <span class="status-label">المستخدم</span>
+      <div class="status-line hidden" id="row-user">
+        <span class="status-label">الحساب</span>
         <span class="badge info" id="badge-user">—</span>
       </div>
 
@@ -285,15 +401,16 @@
 
       <!-- LOGIN FORM — يظهر فقط لما مفيش session -->
       <div id="section-login">
-        <!-- stale cookie warning -->
-        <div id="cookie-warning" style="display:none;background:rgba(210,153,34,.1);border:1px solid rgba(210,153,34,.3);border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:.8rem;color:var(--yellow);line-height:1.5">
-          ⚠ لو بتظهر "بيانات غير صحيحة" وأنت متأكد من الـ credentials —
-          احذف الـ session cookie القديمة ثم حاول مرة تانية:<br>
-          <button class="btn btn-ghost" style="margin-top:8px;padding:6px 12px;font-size:.78rem" onclick="clearSessionCookie()">
-            🍪 مسح zad_sid Cookie
+        <!-- stale session hint -->
+        <div id="cookie-warning" class="panel-warn hidden" style="margin-top:0;margin-bottom:12px">
+          ⚠ لو بتظهر "بيانات غير صحيحة" وأنت متأكد من البريد وكلمة المرور —
+          امسح الجلسة القديمة ثم حاول مرة تانية:<br>
+          <button type="button" class="btn btn-ghost btn-small" id="btn-clear-session" style="margin-top:8px">
+            🍪 مسح الجلسة القديمة
           </button>
         </div>
-        <form id="login-form" onsubmit="doLogin(); return false;" autocomplete="on" novalidate>
+        <!-- method="post" + onsubmit: الإرسال الافتراضي (قبل تحميل السكربت أو بلا JS) لا يضع كلمة المرور في الرابط -->
+        <form id="login-form" method="post" autocomplete="on" novalidate onsubmit="return false">
           <div class="field">
             <label for="input-email">البريد الإلكتروني</label>
             <input type="email" id="input-email" name="email" autocomplete="username" placeholder="user@example.com" dir="ltr">
@@ -305,13 +422,14 @@
           <div class="btn-row">
             <button type="submit" class="btn btn-primary" id="btn-login">تسجيل الدخول</button>
           </div>
-          <div id="login-error" style="color:var(--red);font-size:.8rem;margin-top:10px;display:none"></div>
+          <div id="login-error" class="form-msg err hidden" role="alert"></div>
         </form>
       </div>
 
       <!-- LOGOUT BUTTON — يظهر فقط لما في session -->
       <div id="section-logout" class="hidden">
-        <button class="btn btn-danger" onclick="doLogout()">تسجيل الخروج</button>
+        <button type="button" class="btn btn-danger" id="btn-logout">تسجيل الخروج</button>
+        <div id="logout-msg" class="form-msg err hidden" role="alert"></div>
       </div>
     </div>
 
@@ -334,24 +452,176 @@
       <hr class="divider">
 
       <div class="btn-row">
-        <button class="btn btn-green" id="btn-sync" onclick="doSync()" disabled>
+        <button type="button" class="btn btn-green" id="btn-sync" disabled>
           ☁ مزامنة الآن
         </button>
-        <button class="btn btn-ghost" id="btn-preview" onclick="doPreview()">
+        <button type="button" class="btn btn-ghost" id="btn-preview">
           🔍 معاينة البيانات
         </button>
       </div>
 
-      <div id="sync-result" style="display:none;margin-top:14px">
+      <div id="sync-result" class="hidden" style="margin-top:14px">
         <div class="result-panel">
-          <div id="sync-result-summary"></div>
+          <div id="sync-result-summary" role="status"></div>
           <pre id="sync-result-raw"></pre>
         </div>
       </div>
     </div>
 
     <!-- ══════════════════════════════════════════════════════════
-         CARD 3 — VERIFICATION SUITE
+         CARD 3 — FULL BACKUP / RESTORE
+    ══════════════════════════════════════════════════════════ -->
+    <div class="card" id="card-backup">
+      <div class="card-title">النسخ الاحتياطي والاسترجاع</div>
+
+      <p class="note" style="margin-bottom:8px">
+        احفظ نسخة كاملة من بياناتك على حسابك (العبادات، الورد والختمة، العلامات، الأذكار، ركن الأطفال، إعداداتك…)
+        واسترجعها على أي جهاز. لا شيء يُرفع أو يُنزَّل إلا حين تضغط أنت.
+      </p>
+      <p class="note" id="backup-local-only-note" style="margin-bottom:8px">
+        يبقى على هذا الجهاز ولا يُرفع أبداً: موقعك، ومدينتك، واسم مسجدك، وصورة حسابك وصور بطاقات المشاركة، وسجلات الجهاز.
+      </p>
+
+      <div class="status-line">
+        <span class="status-label">على هذا الجهاز</span>
+        <span class="badge neutral" id="badge-backup-local">—</span>
+      </div>
+
+      <div class="status-line">
+        <span class="status-label">آخر نسخ احتياطي</span>
+        <span class="badge neutral" id="badge-last-backup">لا يوجد</span>
+      </div>
+
+      <div class="status-line">
+        <span class="status-label">آخر استرجاع</span>
+        <span class="badge neutral" id="badge-last-restore">لا يوجد</span>
+      </div>
+
+      <hr class="divider">
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-green" id="btn-backup" disabled>⬆ نسخ احتياطي كامل</button>
+        <button type="button" class="btn btn-primary" id="btn-restore" disabled>⬇ استرجاع بياناتي</button>
+      </div>
+
+      <div class="note hidden" id="backup-login-note" style="margin-top:10px">سجّل الدخول أولاً لاستخدام النسخ الاحتياطي والاسترجاع.</div>
+
+      <!-- تأكيد النسخ فوق نسخة موجودة من جهاز آخر -->
+      <div class="panel-warn hidden" id="backup-confirm" role="alertdialog" aria-labelledby="backup-confirm-title">
+        <strong id="backup-confirm-title">يوجد على حسابك نسخة محفوظة من قبل</strong><br>
+        لم يُسجَّل لهذا الحساب على هذا الجهاز نسخ احتياطي ولا استرجاع كامل. النسخ الآن سيستبدل نسخة الخادم ببيانات هذا الجهاز.
+        إن كانت بياناتك الأحدث على جهاز آخر فاختر «استرجاع بياناتي» أولاً.
+        <div class="btn-row">
+          <button type="button" class="btn btn-green btn-small" id="btn-backup-confirm">متابعة النسخ من هذا الجهاز</button>
+          <button type="button" class="btn btn-ghost btn-small" id="btn-backup-cancel">إلغاء</button>
+        </div>
+      </div>
+
+      <!-- تأكيد الاسترجاع -->
+      <div class="panel-warn hidden" id="restore-confirm" role="alertdialog" aria-labelledby="restore-confirm-title">
+        <strong id="restore-confirm-title">تأكيد استرجاع البيانات</strong><br>
+        سيتم تنزيل نسختك المحفوظة على الخادم وكتابتها على هذا الجهاز.
+        بيانات الأقسام المتزامنة الموجودة هنا (العبادات، الورد والختمة، العلامات، الأذكار، ركن الأطفال، الإعدادات…)
+        ستُستبدل بنسخة الخادم. ما ليس له نسخة على الخادم يبقى كما هو، ولا يُحذف شيء.
+        <label class="check-row" for="restore-fill">
+          <input type="checkbox" id="restore-fill">
+          <span>املأ الناقص فقط — لا تستبدل أي قسم موجود على هذا الجهاز</span>
+        </label>
+        <div class="note" style="margin-top:8px">أغلق أي تبويب آخر مفتوح لزاد قبل المتابعة حتى لا يكتب فوق البيانات المسترجَعة.</div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary btn-small" id="btn-restore-confirm">تأكيد الاسترجاع</button>
+          <button type="button" class="btn btn-ghost btn-small" id="btn-restore-cancel">إلغاء</button>
+        </div>
+      </div>
+
+      <!-- progress -->
+      <div class="progress-wrap hidden" id="backup-progress" role="status" aria-live="polite">
+        <div class="progress-text" id="backup-progress-text">…</div>
+        <div class="progress-track"><div class="progress-bar" id="backup-progress-bar"></div></div>
+      </div>
+
+      <!-- result -->
+      <div id="backup-result" class="hidden" style="margin-top:14px">
+        <div class="result-panel">
+          <div id="backup-result-summary" role="status"></div>
+          <ul class="result-lines" id="backup-result-lines"></ul>
+          <pre id="backup-result-raw" class="hidden"></pre>
+          <div class="btn-row hidden" id="backup-reload-row" style="margin-top:12px">
+            <button type="button" class="btn btn-green btn-small" id="btn-reload">🔄 إعادة التحميل لتطبيق البيانات</button>
+            <a class="btn btn-ghost btn-small" href="index.html">الذهاب للرئيسية</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════
+         CARD 4 — ACCOUNT MANAGEMENT (يظهر بعد تسجيل الدخول فقط)
+    ══════════════════════════════════════════════════════════ -->
+    <div class="card hidden" id="card-account">
+      <div class="card-title">إدارة الحساب</div>
+
+      <!-- change password -->
+      <div class="card-sub">تغيير كلمة المرور</div>
+      <form id="password-form" method="post" autocomplete="on" novalidate onsubmit="return false">
+        <div class="field">
+          <label for="pw-current">كلمة المرور الحالية</label>
+          <input type="password" id="pw-current" name="current-password" autocomplete="current-password" dir="ltr">
+        </div>
+        <div class="field">
+          <label for="pw-new">كلمة المرور الجديدة (8 أحرف على الأقل)</label>
+          <input type="password" id="pw-new" name="new-password" autocomplete="new-password" dir="ltr">
+        </div>
+        <div class="field">
+          <label for="pw-new2">تأكيد كلمة المرور الجديدة</label>
+          <input type="password" id="pw-new2" name="new-password-confirm" autocomplete="new-password" dir="ltr">
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="btn btn-primary" id="btn-password">تغيير كلمة المرور</button>
+        </div>
+        <div id="password-msg" class="form-msg hidden" role="status"></div>
+      </form>
+
+      <hr class="divider">
+
+      <!-- logout everywhere -->
+      <div class="card-sub">الأجهزة</div>
+      <p class="note">ينهي كل جلساتك المفتوحة على كل الأجهزة، ومنها هذا الجهاز. بياناتك المحلية لا تتأثر.</p>
+      <div class="btn-row" style="margin-top:10px">
+        <button type="button" class="btn btn-ghost" id="btn-logout-all">تسجيل الخروج من كل الأجهزة</button>
+      </div>
+      <div id="logout-all-msg" class="form-msg hidden" role="status"></div>
+
+      <hr class="divider">
+
+      <!-- delete account -->
+      <div class="card-sub" style="color:var(--red)">حذف الحساب</div>
+      <p class="note">يحذف حسابك وكل ما حفظته على الخادم نهائياً. بياناتك على هذا الجهاز تبقى كما هي.</p>
+      <div class="btn-row" style="margin-top:10px">
+        <button type="button" class="btn btn-danger" id="btn-delete-open">حذف حسابي…</button>
+      </div>
+
+      <form class="panel-danger hidden" id="delete-form" method="post" autocomplete="off" novalidate onsubmit="return false">
+        <strong style="color:var(--red)">هذا الإجراء لا يمكن التراجع عنه.</strong><br>
+        سيُحذف الحساب والنسخة الاحتياطية وسجلات المزامنة من الخادم. للتأكيد اكتب العبارة
+        «<span id="delete-phrase-text">حذف حسابي</span>» ثم أدخل كلمة المرور.
+        <div class="field" style="margin-top:10px">
+          <label for="delete-phrase">عبارة التأكيد</label>
+          <input type="text" id="delete-phrase" class="rtl" dir="rtl" autocomplete="off" placeholder="حذف حسابي">
+        </div>
+        <div class="field">
+          <label for="delete-password">كلمة المرور</label>
+          <input type="password" id="delete-password" name="password" autocomplete="current-password" dir="ltr">
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="btn btn-danger" id="btn-delete-confirm" disabled>حذف الحساب نهائياً</button>
+          <button type="button" class="btn btn-ghost" id="btn-delete-cancel">إلغاء</button>
+        </div>
+        <div id="delete-msg" class="form-msg err hidden" role="alert"></div>
+      </form>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════
+         CARD 5 — VERIFICATION SUITE
     ══════════════════════════════════════════════════════════ -->
     <div class="card" id="card-verify">
       <div class="card-title">التحقق — Z10 Verification <span id="verify-note" style="font-weight:400;font-size:.75rem;color:var(--yellow)"></span></div>
@@ -394,11 +664,12 @@
       <hr class="divider">
 
       <div class="btn-row">
-        <button class="btn btn-ghost" id="btn-verify" onclick="runVerificationSuite()">▶ تشغيل كل الاختبارات</button>
-        <button class="btn btn-ghost" onclick="resetVerification()">↺ إعادة تعيين</button>
+        <button type="button" class="btn btn-ghost" id="btn-verify">▶ تشغيل كل الاختبارات</button>
+        <button type="button" class="btn btn-ghost" id="btn-verify-reset">↺ إعادة تعيين</button>
       </div>
+      <p class="note" style="margin-top:8px">تنبيه: الاختبار الأخير يسجّل خروجك من هذا الجهاز للتأكد من رفض المزامنة بلا جلسة.</p>
 
-      <div id="verify-summary" style="margin-top:14px;display:none">
+      <div id="verify-summary" class="hidden" style="margin-top:14px">
         <div class="result-panel">
           <div id="verify-summary-text"></div>
         </div>
@@ -407,448 +678,892 @@
 
     <!-- footer -->
     <div class="page-footer">
-      ZAD · offline-first · لا حسابات · لا إعلانات<br>
-      sync.html — Sprint Z10 | <span id="footer-date"></span>
+      ZAD · offline-first · الحساب اختياري · لا إعلانات<br>
+      sync.html — Z17 | <span id="footer-date"></span>
     </div>
 
   </div><!-- /container -->
-
-  <!-- ── scripts ─────────────────────────────────────────────────────── -->
-  <script src="/js/api-client.js"></script>
-  <script src="/js/sync-manager.js"></script>
-  <script>
-  /* ── page init ──────────────────────────────────────────────────── */
-
-  (function init() {
-    /* footer date */
-    document.getElementById('footer-date').textContent = new Date().toLocaleDateString('ar-EG');
-
-    /* initial checks */
-    checkAPIAvailability();
-    checkSession();
-    refreshLocalStatus();
-    refreshLastSync();
-  })();
-
-  /* ── helpers ────────────────────────────────────────────────────── */
-
-  function setBadge(id, cls, text) {
-    var el = document.getElementById(id);
-    if (!el) return;
-    el.className = 'badge ' + cls;
-    el.textContent = text;
-  }
-
-  function setVerifyRow(id, cls, text) {
-    var el = document.getElementById(id);
-    if (!el) return;
-    el.innerHTML = '<span class="badge ' + cls + '">' + text + '</span>';
-  }
-
-  /* ── API availability ────────────────────────────────────────────── */
-
-  function checkAPIAvailability() {
-    if (window.ZadAPI && window.ZadAPI.health) {
-      window.ZadAPI.health()
-        .then(function (r) {
-          setBadge('badge-api', r && r.ok ? 'ok' : 'fail', r && r.ok ? '✅ متصل' : '❌ لا يستجيب');
-        })
-        .catch(function () {
-          setBadge('badge-api', 'fail', '❌ خطأ');
-        });
-    } else {
-      setBadge('badge-api', 'fail', '❌ ZadAPI مفقودة');
-    }
-  }
-
-  /* ── session check ───────────────────────────────────────────────── */
-
-  function checkSession() {
-    setBadge('badge-session', 'neutral', '⏳ جاري الفحص');
-
-    if (!window.ZadAPI || !window.ZadAPI.auth) {
-      setBadge('badge-session', 'fail', '❌ ZadAPI مفقودة');
-      return;
-    }
-
-    window.ZadAPI.auth.me()
-      .then(function (res) {
-        var user = normalizeAuthUser(res);
-        if (user) {
-          /* session active */
-          setBadge('badge-session', 'ok', '✅ جلسة نشطة');
-          var userRow = document.getElementById('row-user');
-          if (userRow) userRow.style.display = 'flex';
-          setBadge('badge-user', 'info', user.email || user.userId || user.id || 'مستخدم');
-          showLoggedIn();
-        } else {
-          setBadge('badge-session', 'warn', '⚠ لا توجد جلسة');
-          showLoggedOut();
-        }
-      })
-      .catch(function () {
-        setBadge('badge-session', 'fail', '❌ خطأ في الفحص');
-        showLoggedOut();
-      });
-  }
-
-  function showLoggedIn() {
-    document.getElementById('section-login').classList.add('hidden');
-    document.getElementById('section-logout').classList.remove('hidden');
-    document.getElementById('btn-sync').disabled = false;
-    var n = document.getElementById('verify-note');
-    if (n) n.textContent = '';
-  }
-
-  function showLoggedOut() {
-    document.getElementById('section-login').classList.remove('hidden');
-    document.getElementById('section-logout').classList.add('hidden');
-    document.getElementById('btn-sync').disabled = true;
-    var n = document.getElementById('verify-note');
-    if (n) n.textContent = '— سجّل الدخول أولاً للاختبار الكامل';
-  }
-
-  /* ── localStorage status ─────────────────────────────────────────── */
-
-  function refreshLocalStatus() {
-    if (!window.ZadSync) {
-      setBadge('badge-local', 'fail', '❌ ZadSync مفقودة');
-      return;
-    }
-    var info = ZadSync.previewPayload();
-    if (info.ok) {
-      setBadge('badge-local', 'ok', '✅ موجود — ' + info.log_date);
-    } else {
-      setBadge('badge-local', 'warn', '⚠ zad_v2 غير موجود');
-    }
-  }
-
-  function refreshLastSync() {
-    try {
-      var raw = localStorage.getItem('zad_v2');
-      if (!raw) return;
-      var state = JSON.parse(raw);
-      if (state && state.sync && state.sync.lastPushedAt) {
-        var dt = new Date(state.sync.lastPushedAt).toLocaleString('ar-EG');
-        setBadge('badge-last-sync', 'info', dt);
-      }
-    } catch (e) {}
-  }
-
-  /* ── login ───────────────────────────────────────────────────────── */
-
-  /* ── normalizeAuthUser ─────────────────────────────────────────────── */
-  function normalizeAuthUser(res) {
-    if (!res || !res.ok) return null;
-    if (res.user) return res.user;
-    if (res.data && (res.data.userId || res.data.email)) {
-      return {
-        id:               res.data.userId,
-        userId:           res.data.userId,
-        email:            res.data.email,
-        isAnonymous:      res.data.isAnonymous,
-        sessionExpiresAt: res.data.sessionExpiresAt
-      };
-    }
-    return null;
-  }
-
-  /* ── cookie helpers ─────────────────────────────────────────────── */
-
-  function clearSessionCookie() {
-    /* مسح zad_sid من الـ domain الحالي — بدون HttpOnly bypass */
-    document.cookie = 'zad_sid=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; SameSite=Lax';
-    document.cookie = 'zad_sid=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
-    /* ملاحظة: HttpOnly cookies لا يمكن حذفها من JS —
-     * لو لم يختفِ الـ cookie، احذفه يدوياً من DevTools →
-     * Application → Cookies → zad.codeandcanvas.net */
-    var btn = event && event.target;
-    if (btn) {
-      btn.textContent = '✅ تم المسح — حاول تسجيل الدخول مرة تانية';
-      btn.disabled = true;
-    }
-    checkSession();
-  }
-
-  function showCookieWarning() {
-    var el = document.getElementById('cookie-warning');
-    if (el) el.style.display = 'block';
-  }
-
-  function hideCookieWarning() {
-    var el = document.getElementById('cookie-warning');
-    if (el) el.style.display = 'none';
-  }
-
-  function doLogin() {
-    var email    = document.getElementById('input-email').value.trim();
-    var password = document.getElementById('input-password').value;
-    var errEl    = document.getElementById('login-error');
-    var btn      = document.getElementById('btn-login');
-
-    errEl.style.display = 'none';
-
-    if (!email || !password) {
-      errEl.textContent = 'أدخل البريد الإلكتروني وكلمة المرور';
-      errEl.style.display = 'block';
-      return;
-    }
-
-    btn.disabled = true;
-    btn.textContent = '⏳ جاري الدخول...';
-
-    window.ZadAPI.auth.login(email, password)
-      .then(function (res) {
-        btn.disabled = false;
-        btn.textContent = 'تسجيل الدخول';
-        if (res && res.ok) {
-          document.getElementById('input-password').value = '';
-          hideCookieWarning();
-          /* re-check session */
-          checkSession();
-        } else {
-          var msg = (res && res.error) || 'بيانات غير صحيحة';
-          errEl.textContent = msg;
-          errEl.style.display = 'block';
-          /* show stale-cookie hint on auth failure */
-          showCookieWarning();
-        }
-      })
-      .catch(function (err) {
-        btn.disabled = false;
-        btn.textContent = 'تسجيل الدخول';
-        errEl.textContent = 'خطأ في الاتصال: ' + String(err);
-        errEl.style.display = 'block';
-        showCookieWarning();
-      });
-  }
-
-  /* ── logout ──────────────────────────────────────────────────────── */
-
-  function doLogout() {
-    window.ZadAPI.auth.logout()
-      .then(function () {
-        document.getElementById('row-user').style.display = 'none';
-        checkSession();
-        document.getElementById('btn-sync').disabled = true;
-      })
-      .catch(function () {
-        checkSession();
-      });
-  }
-
-  /* ── sync now ────────────────────────────────────────────────────── */
-
-  function doSync() {
-    var btn    = document.getElementById('btn-sync');
-    var resDiv = document.getElementById('sync-result');
-    var sumEl  = document.getElementById('sync-result-summary');
-    var rawEl  = document.getElementById('sync-result-raw');
-
-    btn.disabled = true;
-    btn.textContent = '⏳ جاري المزامنة...';
-    resDiv.style.display = 'none';
-
-    ZadSync.syncNow()
-      .then(function (result) {
-        btn.disabled = false;
-        btn.textContent = '☁ مزامنة الآن';
-
-        var cls = result.ok ? 'ok' : (result.status === 'AUTH_REQUIRED' ? 'warn' : 'fail');
-        var icon = result.ok ? '✅' : (result.status === 'AUTH_REQUIRED' ? '⚠' : '❌');
-
-        sumEl.innerHTML =
-          '<span class="badge ' + cls + '">' + icon + ' ' + result.message + '</span>';
-
-        rawEl.textContent = JSON.stringify(result, null, 2);
-        resDiv.style.display = 'block';
-
-        /* update last sync badge */
-        refreshLastSync();
-
-        /* auto-update integrity row if available */
-        if (result.localIntegrity) {
-          var eq = result.localIntegrity.productDataEqual;
-          setVerifyRow('v-integrity', eq ? 'ok' : 'fail',
-            eq ? '✅ PASS' : '❌ FAIL');
-        }
-
-        if (result.ok) {
-          setVerifyRow('v-push', 'ok', '✅ PASS');
-          setVerifyRow('v-readback', result.readback ? 'ok' : 'warn',
-            result.readback ? '✅ PASS' : '⚠ لا بيانات');
-        } else if (result.status === 'AUTH_REQUIRED') {
-          setVerifyRow('v-push', 'warn', '⚠ AUTH_REQUIRED');
-        } else {
-          setVerifyRow('v-push', 'fail', '❌ FAIL');
-        }
-      })
-      .catch(function (err) {
-        btn.disabled = false;
-        btn.textContent = '☁ مزامنة الآن';
-        sumEl.innerHTML = '<span class="badge fail">❌ ' + String(err) + '</span>';
-        rawEl.textContent = '';
-        resDiv.style.display = 'block';
-      });
-  }
-
-  /* ── payload preview ─────────────────────────────────────────────── */
-
-  function doPreview() {
-    var resDiv = document.getElementById('sync-result');
-    var sumEl  = document.getElementById('sync-result-summary');
-    var rawEl  = document.getElementById('sync-result-raw');
-
-    var info = ZadSync.previewPayload();
-    sumEl.innerHTML =
-      '<span class="badge ' + (info.ok ? 'info' : 'warn') + '">🔍 معاينة — ' + (info.log_date || '—') + '</span>';
-    rawEl.textContent = JSON.stringify(info, null, 2);
-    resDiv.style.display = 'block';
-  }
-
-  /* ── verification suite ──────────────────────────────────────────── */
-
-  function resetVerification() {
-    ['v-api','v-sync','v-ls','v-session','v-push','v-integrity','v-readback','v-auth-guard'].forEach(function (id) {
-      setVerifyRow(id, 'neutral', '—');
-    });
-    document.getElementById('verify-summary').style.display = 'none';
-  }
-
-  function runVerificationSuite() {
-    resetVerification();
-    var results = [];
-    var summaryEl = document.getElementById('verify-summary');
-    var summaryText = document.getElementById('verify-summary-text');
-
-    /* V1 — ZadAPI */
-    var v1 = !!(window.ZadAPI && window.ZadAPI.auth && window.ZadAPI.worship);
-    setVerifyRow('v-api', v1 ? 'ok' : 'fail', v1 ? '✅ PASS' : '❌ FAIL');
-    results.push({ name: 'ZadAPI', pass: v1 });
-
-    /* V2 — ZadSync */
-    var v2 = !!(window.ZadSync && typeof window.ZadSync.syncNow === 'function');
-    setVerifyRow('v-sync', v2 ? 'ok' : 'fail', v2 ? '✅ PASS' : '❌ FAIL');
-    results.push({ name: 'ZadSync', pass: v2 });
-
-    /* V3 — localStorage */
-    var v3 = ZadSync ? ZadSync.getLocalIntegrity().found : false;
-    setVerifyRow('v-ls', v3 ? 'ok' : 'warn', v3 ? '✅ PASS' : '⚠ WARN (no zad_v2)');
-    results.push({ name: 'localStorage', pass: v3 });
-
-    if (!v1 || !v2) {
-      summaryEl.style.display = 'block';
-      summaryText.innerHTML = '<span class="badge fail">❌ توقّف — ZadAPI أو ZadSync مفقودة</span>';
-      return;
-    }
-
-    setVerifyRow('v-session', 'neutral', '⏳');
-
-    /* V4 — Session */
-    window.ZadAPI.auth.me()
-      .then(function (meRes) {
-        var sessionUser = normalizeAuthUser(meRes);
-        var v4 = !!sessionUser;
-        setVerifyRow('v-session', v4 ? 'ok' : 'warn', v4 ? '✅ PASS' : '⚠ لا توجد جلسة');
-        /* session absent = SKIP (null), not FAIL (false) — user simply not logged in */
-        results.push({ name: 'Session', pass: v4 ? true : null });
-
-        if (!v4) {
-          /* V5–V7 يحتاجون جلسة — SKIP مش FAIL */
-          ['v-push','v-integrity','v-readback'].forEach(function (id) {
-            setVerifyRow(id, 'warn', '⚠ SKIP (سجّل الدخول أولاً)');
-          });
-          results.push({ name: 'Push', pass: null });
-          results.push({ name: 'Integrity', pass: null });
-          results.push({ name: 'Readback', pass: null });
-
-          /* V8 — auth guard — نحن فعلاً مش logged in */
-          return ZadSync.syncNow().then(function (r) {
-            var v8 = !r.ok && r.status === 'AUTH_REQUIRED';
-            setVerifyRow('v-auth-guard', v8 ? 'ok' : 'fail', v8 ? '✅ PASS' : '❌ FAIL');
-            results.push({ name: 'Auth Guard', pass: v8 });
-            /* summary: WARN لأن الـ session tests اتخطّوا — مش FAIL */
-            renderSummary(results, '⚠ سجّل الدخول وشغّل الاختبارات مرة تانية للنتيجة الكاملة');
-          });
-        }
-
-        /* V5 — Push + V6 — Integrity */
-        setVerifyRow('v-push', 'neutral', '⏳');
-        setVerifyRow('v-integrity', 'neutral', '⏳');
-        setVerifyRow('v-readback', 'neutral', '⏳');
-
-        return ZadSync.syncNow().then(function (syncRes) {
-          var v5 = syncRes.ok;
-          setVerifyRow('v-push', v5 ? 'ok' : 'fail', v5 ? '✅ PASS' : '❌ FAIL');
-          results.push({ name: 'Push', pass: v5 });
-
-          var v6 = syncRes.localIntegrity && syncRes.localIntegrity.productDataEqual;
-          setVerifyRow('v-integrity', v6 ? 'ok' : 'fail', v6 ? '✅ PASS' : '❌ FAIL');
-          results.push({ name: 'Integrity', pass: !!v6 });
-
-          var v7 = !!(syncRes.readback && syncRes.readback.log_date);
-          setVerifyRow('v-readback', v7 ? 'ok' : 'warn', v7 ? '✅ PASS' : '⚠ WARN');
-          /* WARN = null (skip/inconclusive), not false (fail) — readback is best-effort */
-          results.push({ name: 'Readback', pass: v7 ? true : null });
-
-          /* V8 — auth guard: logout ثم حاول sync */
-          return window.ZadAPI.auth.logout().then(function () {
-            return ZadSync.syncNow().then(function (r) {
-              var v8 = !r.ok && r.status === 'AUTH_REQUIRED';
-              setVerifyRow('v-auth-guard', v8 ? 'ok' : 'fail', v8 ? '✅ PASS' : '❌ FAIL');
-              results.push({ name: 'Auth Guard', pass: v8 });
-            }).then(function () {
-              renderSummary(results, null);
-              /* refresh session UI بعد logout */
-              checkSession();
-            });
-          });
-        });
-      })
-      .catch(function (err) {
-        setVerifyRow('v-session', 'fail', '❌ ERROR');
-        results.push({ name: 'Session', pass: false });
-        renderSummary(results, null);
-      });
-  }
-
-  function renderSummary(results, hint) {
-    var summaryEl   = document.getElementById('verify-summary');
-    var summaryText = document.getElementById('verify-summary-text');
-
-    var pass  = results.filter(function (r) { return r.pass === true; }).length;
-    var fail  = results.filter(function (r) { return r.pass === false; }).length;
-    var skip  = results.filter(function (r) { return r.pass === null; }).length;
-
-    /* SKIP tests don't count as FAIL — treat as WARN */
-    var cls  = fail > 0 ? 'fail' : (skip > 0 ? 'warn' : 'ok');
-    var icon = fail > 0 ? '❌' : (skip > 0 ? '⚠' : '✅');
-    var label = fail > 0 ? 'FAIL' : (skip > 0 ? 'WARN' : 'PASS');
-
-    var html =
-      '<span class="badge ' + cls + '">' + icon + ' ' + label + ' — ' +
-      pass + ' نجح، ' + fail + ' فشل، ' + skip + ' تخطّى</span>';
-
-    if (hint) {
-      html += '<div style="margin-top:8px;font-size:.78rem;color:var(--text-muted)">' + hint + '</div>';
-    }
-
-    summaryText.innerHTML = html;
-    summaryEl.style.display = 'block';
-  }
-
-  /* ── keyboard support: Enter on email → focus password ─────────── */
-  document.getElementById('input-email').addEventListener('keydown', function (e) {
-    if (e.key === 'Enter') document.getElementById('input-password').focus();
-  });
-  /* password Enter → form submit (handled by form onsubmit) */
-  </script>
 
   <!-- Z11: register link — isolated, sync-adjacent only -->
   <div id="z11-register-link" style="text-align:center;margin-top:20px;font-size:13px;color:#8b8fa8;font-family:inherit;">
     ليس لديك حساب؟
     <a href="register.html" style="color:#4f8ef7;text-decoration:none;font-weight:600;">إنشاء حساب اختياري للمزامنة اليدوية</a>
   </div>
+
+  <!-- ── scripts ───────────────────────────────────────────────────────
+       نفس النسخ المصغّرة التي يخزّنها sw.js مسبقاً (PRECACHE) وبمسارات نسبية -->
+  <script src="js/api-client.min.js"></script>
+  <script src="js/sync-manager.min.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    var DELETE_PHRASE = 'حذف حسابي';
+    var currentUser   = null;     /* { userId, email, ... } أو null */
+    var bulkBusy      = false;    /* نسخ/استرجاع جارٍ */
+    var backupChecking   = false; /* فحص حالة الحساب قبل أول نسخ جارٍ */
+    var backupConfirmFor = '';    /* معرّف الحساب الذي عُرض له تأكيد النسخ ('' = لا تأكيد مفتوح) */
+
+    var LOGOUT_FAILED_MSG = 'تعذّر تسجيل الخروج — ما زلت مسجّلاً على هذا الجهاز. أعد المحاولة عند توفر الاتصال.';
+
+    function $(id) { return document.getElementById(id); }
+
+    /* ── helpers ──────────────────────────────────────────────────── */
+
+    function show(id, on) {
+      var el = typeof id === 'string' ? $(id) : id;
+      if (el) el.classList.toggle('hidden', on === false);
+    }
+
+    function hide(id) { show(id, false); }
+
+    function setBadge(id, cls, text) {
+      var el = $(id);
+      if (!el) return;
+      el.className = 'badge ' + cls;
+      el.textContent = text;
+    }
+
+    function badgeNode(cls, text) {
+      var span = document.createElement('span');
+      span.className = 'badge ' + cls;
+      span.textContent = text;
+      return span;
+    }
+
+    function setBadgeIn(id, cls, text) {
+      var el = $(id);
+      if (!el) return;
+      el.textContent = '';
+      el.appendChild(badgeNode(cls, text));
+    }
+
+    function setVerifyRow(id, cls, text) { setBadgeIn(id, cls, text); }
+
+    function setMsg(id, kind, text) {
+      var el = $(id);
+      if (!el) return;
+      if (!text) { el.classList.add('hidden'); el.textContent = ''; return; }
+      el.className = 'form-msg ' + (kind || 'err');
+      el.textContent = text;
+    }
+
+    function apiError(res, fallback) {
+      if (window.ZadAPI && typeof window.ZadAPI.errorMessage === 'function') {
+        return window.ZadAPI.errorMessage(res, fallback);
+      }
+      return fallback;
+    }
+
+    /** نداء ZadAPI لا يرفض: فشل الشبكة يصير { ok:false, status:0 } */
+    function call(promise) {
+      if (window.ZadAPI && typeof window.ZadAPI.safe === 'function') {
+        return window.ZadAPI.safe(promise);
+      }
+      return Promise.resolve(promise).then(null, function () {
+        return { ok: false, status: 0, data: null };
+      });
+    }
+
+    function fmtDate(iso) {
+      if (!iso) return '';
+      var d = new Date(iso);
+      if (isNaN(d.getTime())) return '';
+      try { return d.toLocaleString('ar-EG'); } catch (e) { return d.toISOString(); }
+    }
+
+    function fmtBytes(n) {
+      if (!n) return '0 ك.ب';
+      if (n < 1024 * 1024) return Math.max(1, Math.round(n / 1024)) + ' ك.ب';
+      return (n / (1024 * 1024)).toFixed(1) + ' م.ب';
+    }
+
+    function normalizeAuthUser(res) {
+      if (!res || !res.ok) return null;
+      if (res.user) return res.user;
+      if (res.data && (res.data.userId || res.data.email)) {
+        return {
+          id:               res.data.userId,
+          userId:           res.data.userId,
+          email:            res.data.email,
+          isAnonymous:      res.data.isAnonymous,
+          sessionExpiresAt: res.data.sessionExpiresAt
+        };
+      }
+      return null;
+    }
+
+    /* ── API availability — «متصل» فقط لو قاعدة البيانات تعمل ───────── */
+
+    function checkAPIAvailability() {
+      if (!window.ZadAPI || !window.ZadAPI.health) {
+        setBadge('badge-api', 'fail', '❌ ZadAPI مفقودة');
+        return;
+      }
+      call(window.ZadAPI.health()).then(function (r) {
+        var db = r && r.data ? r.data.db : undefined;
+        if (r && r.ok && db === 'ok') {
+          setBadge('badge-api', 'ok', '✅ متصل');
+        } else if (!r || !r.status) {
+          setBadge('badge-api', 'fail', '❌ لا يوجد اتصال بالخادم');
+        } else if (db && db !== 'ok') {
+          setBadge('badge-api', 'warn', '⚠ الخادم يعمل — قاعدة البيانات غير متاحة');
+        } else {
+          setBadge('badge-api', 'fail', '❌ لا يستجيب');
+        }
+      });
+    }
+
+    /* ── session ──────────────────────────────────────────────────── */
+
+    /**
+     * expect === 'signed-out': نُودي بعد خروج/حذف ناجح — أي نتيجة غير «جلسة نشطة» تعرض واجهة غير المسجَّل.
+     * بدونها: واجهة غير المسجَّل تُعرض فقط حين يؤكد الخادم (401) أنه لا توجد جلسة. لو تعذّر الفحص
+     * (شبكة/خادم/429) وكنا مسجَّلين تبقى واجهة المسجَّل، لأن كوكي الجلسة ما زال على الجهاز على الأرجح.
+     */
+    function checkSession(expect) {
+      setBadge('badge-session', 'neutral', '⏳ جاري الفحص');
+
+      if (!window.ZadAPI || !window.ZadAPI.auth) {
+        setBadge('badge-session', 'fail', '❌ ZadAPI مفقودة');
+        showLoggedOut();
+        return Promise.resolve(null);
+      }
+
+      return call(window.ZadAPI.auth.me()).then(function (res) {
+        var user = normalizeAuthUser(res);
+        if (user) {
+          setBadge('badge-session', 'ok', '✅ جلسة نشطة');
+          showLoggedIn(user);
+          return user;
+        }
+        var noSession = !!(res && res.status === 401);
+        if (noSession) {
+          setBadge('badge-session', 'warn', '⚠ لا توجد جلسة');
+        } else if (res && res.status === 429) {
+          setBadge('badge-session', 'warn', '⚠ محاولات كثيرة — انتظر قليلاً');
+        } else {
+          setBadge('badge-session', 'fail', '❌ تعذّر فحص الجلسة');
+        }
+        if (!noSession && currentUser && expect !== 'signed-out') return currentUser;
+        showLoggedOut();
+        return null;
+      });
+    }
+
+    /** معرّف الحساب كنص ('' لو غير معروف) */
+    function userIdOf(user) {
+      var id = user ? (user.userId || user.id) : null;
+      return (id === undefined || id === null) ? '' : String(id);
+    }
+
+    function showLoggedIn(user) {
+      /* حساب مختلف عمّا كان معروضاً: أي تأكيد نسخ/استرجاع مفتوح كان لحساب آخر */
+      if (!currentUser || userIdOf(currentUser) !== userIdOf(user)) {
+        hide('backup-confirm');
+        hide('restore-confirm');
+        backupConfirmFor = '';
+      }
+      currentUser = user;
+      setMsg('logout-msg', 'err', '');
+      show('row-user');
+      setBadge('badge-user', 'info', user.email || user.userId || user.id || 'مستخدم');
+      hide('section-login');
+      show('section-logout');
+      show('card-account');
+      hide('backup-login-note');
+      hide('z11-register-link');
+      $('btn-sync').disabled = !window.ZadSync;
+      setBulkButtons();
+      $('verify-note').textContent = '';
+      refreshLocalStatus();      /* تواريخ آخر نسخ/استرجاع تخص هذا الحساب فقط */
+    }
+
+    function showLoggedOut() {
+      currentUser = null;
+      backupConfirmFor = '';
+      setMsg('logout-msg', 'err', '');
+      hide('row-user');
+      show('section-login');
+      hide('section-logout');
+      hide('card-account');
+      show('backup-login-note');
+      show('z11-register-link');
+      hide('backup-confirm');
+      hide('restore-confirm');
+      closeDeleteForm();
+      $('btn-sync').disabled = true;
+      setBulkButtons();
+      $('verify-note').textContent = '— سجّل الدخول أولاً للاختبار الكامل';
+      refreshLocalStatus();
+    }
+
+    function setBulkButtons() {
+      var off = !currentUser || bulkBusy || !window.ZadSync;
+      $('btn-backup').disabled = off || backupChecking;
+      $('btn-restore').disabled = off;
+    }
+
+    /* ── local status ─────────────────────────────────────────────── */
+
+    function refreshLocalStatus() {
+      if (!window.ZadSync) {
+        setBadge('badge-local', 'fail', '❌ ZadSync مفقودة');
+        setBadge('badge-backup-local', 'fail', '❌ ZadSync مفقودة');
+        return;
+      }
+      var info = ZadSync.previewPayload();
+      if (info.ok) {
+        setBadge('badge-local', 'ok', '✅ موجود — ' + info.log_date);
+      } else {
+        setBadge('badge-local', 'warn', '⚠ zad_v2 غير موجود');
+      }
+
+      /* مع حساب مسجَّل: التواريخ المسجَّلة لحساب آخر على هذا الجهاز لا تُعرض كأنها له */
+      var local = ZadSync.localSummary(currentUser ? userIdOf(currentUser) : undefined);
+      if (local.keys > 0) {
+        setBadge('badge-backup-local', 'info',
+          'الأقسام: ' + local.keys + ' · الأيام: ' + local.days + ' · الحجم: ' + fmtBytes(local.bytes));
+      } else {
+        setBadge('badge-backup-local', 'neutral', 'لا توجد بيانات محفوظة بعد');
+      }
+
+      if (local.lastPushedAt && fmtDate(local.lastPushedAt)) {
+        setBadge('badge-last-sync', 'info', fmtDate(local.lastPushedAt));
+      } else {
+        setBadge('badge-last-sync', 'neutral', 'لا توجد');
+      }
+      if (local.lastBackupAt && fmtDate(local.lastBackupAt)) {
+        /* نسخ انتهى بأخطاء أو انقطع: التاريخ يظهر مع علامة «غير مكتمل» حتى لا يُظَن نسخة كاملة */
+        var partial = local.lastBackupStatus === 'partial';
+        setBadge('badge-last-backup', partial ? 'warn' : 'info', fmtDate(local.lastBackupAt));
+        if (partial) {
+          var mark = document.createElement('span');
+          mark.id = 'badge-last-backup-partial';
+          mark.textContent = '— غير مكتمل';
+          $('badge-last-backup').appendChild(document.createTextNode(' '));
+          $('badge-last-backup').appendChild(mark);
+        }
+      } else {
+        setBadge('badge-last-backup', 'neutral', 'لا يوجد');
+      }
+      if (local.lastRestoreAt && fmtDate(local.lastRestoreAt)) {
+        setBadge('badge-last-restore', 'info', fmtDate(local.lastRestoreAt));
+      } else {
+        setBadge('badge-last-restore', 'neutral', 'لا يوجد');
+      }
+    }
+
+    /* ── login / logout ───────────────────────────────────────────── */
+
+    function doLogin(e) {
+      if (e) e.preventDefault();
+      var email    = $('input-email').value.trim();
+      var password = $('input-password').value;
+      var btn      = $('btn-login');
+
+      setMsg('login-error', 'err', '');
+
+      if (!email || !password) {
+        setMsg('login-error', 'err', 'أدخل البريد الإلكتروني وكلمة المرور');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = '⏳ جاري الدخول...';
+
+      call(window.ZadAPI.auth.login(email, password)).then(function (res) {
+        btn.disabled = false;
+        btn.textContent = 'تسجيل الدخول';
+        if (res && res.ok) {
+          $('input-password').value = '';
+          hide('cookie-warning');
+          checkSession();
+          return;
+        }
+        setMsg('login-error', 'err', apiError(res, 'بيانات غير صحيحة'));
+        /* تلميح الجلسة القديمة يخص رفض البيانات فقط — لا يظهر مع 429 أو تعطل الخادم */
+        show('cookie-warning', !!(res && res.status === 401));
+      });
+    }
+
+    function clearStaleSession() {
+      var btn = $('btn-clear-session');
+      btn.disabled = true;
+      /* كوكي الجلسة HttpOnly: لا يُمسح من JS — السيرفر هو من يمسحه عند logout */
+      call(window.ZadAPI.auth.logout()).then(function (res) {
+        btn.disabled = false;
+        btn.textContent = (res && res.ok)
+          ? '✅ تم المسح — حاول تسجيل الدخول مرة تانية'
+          : '🍪 مسح الجلسة القديمة';
+        if (!res || !res.ok) setMsg('login-error', 'err', apiError(res, 'تعذّر مسح الجلسة'));
+        checkSession();
+      });
+    }
+
+    function doLogout() {
+      var btn = $('btn-logout');
+      btn.disabled = true;
+      setMsg('logout-msg', 'err', '');
+      /* كوكي الجلسة HttpOnly: لا يمسحه إلا الخادم. لو لم ينجح الطلب فالجلسة ما زالت صالحة على هذا
+         الجهاز — تبقى واجهة المسجَّل مع رسالة صريحة، ولا تظهر واجهة «غير مسجَّل» إلا بعد خروج ناجح
+         أو حين يؤكد الخادم (401) أنه لا توجد جلسة. */
+      call(window.ZadAPI.auth.logout()).then(function (res) {
+        var done = !!(res && res.ok);
+        return checkSession(done ? 'signed-out' : undefined).then(function () {
+          btn.disabled = false;
+          if (currentUser) setMsg('logout-msg', 'err', LOGOUT_FAILED_MSG);
+        });
+      });
+    }
+
+    /* ── sync now ─────────────────────────────────────────────────── */
+
+    function showSyncResult(cls, text, raw) {
+      var sumEl = $('sync-result-summary');
+      sumEl.textContent = '';
+      sumEl.appendChild(badgeNode(cls, text));
+      $('sync-result-raw').textContent = raw || '';
+      show('sync-result');
+    }
+
+    function doSync() {
+      var btn = $('btn-sync');
+      btn.disabled = true;
+      btn.textContent = '⏳ جاري المزامنة...';
+      hide('sync-result');
+
+      ZadSync.syncNow().then(function (result) {
+        btn.disabled = !currentUser;
+        btn.textContent = '☁ مزامنة الآن';
+
+        var soft = result.status === 'AUTH_REQUIRED' || result.status === 'RATE_LIMITED' || result.status === 'SKIP';
+        var cls  = result.ok ? 'ok' : (soft ? 'warn' : 'fail');
+        var icon = result.ok ? '✅' : (soft ? '⚠' : '❌');
+        showSyncResult(cls, icon + ' ' + (result.message || result.status), JSON.stringify(result, null, 2));
+
+        refreshLocalStatus();
+
+        if (result.localIntegrity) {
+          var eq = result.localIntegrity.productDataEqual;
+          setVerifyRow('v-integrity', eq ? 'ok' : 'fail', eq ? '✅ PASS' : '❌ FAIL');
+        }
+
+        if (result.ok) {
+          setVerifyRow('v-push', 'ok', '✅ PASS');
+          setVerifyRow('v-readback', result.readback ? 'ok' : 'warn', result.readback ? '✅ PASS' : '⚠ لا بيانات');
+        } else if (result.status === 'AUTH_REQUIRED') {
+          setVerifyRow('v-push', 'warn', '⚠ AUTH_REQUIRED');
+          checkSession();
+        } else {
+          setVerifyRow('v-push', 'fail', '❌ FAIL');
+        }
+      });
+    }
+
+    function doPreview() {
+      var info = ZadSync.previewPayload();
+      showSyncResult(info.ok ? 'info' : 'warn', '🔍 معاينة — ' + (info.log_date || '—'), JSON.stringify(info, null, 2));
+    }
+
+    /* ── backup / restore ─────────────────────────────────────────── */
+
+    function setProgress(info) {
+      show('backup-progress');
+      var bar = $('backup-progress-bar');
+      var text = (info && info.message) || '…';
+      if (info && info.total > 0) {
+        var pct = Math.max(0, Math.min(100, Math.round((info.done / info.total) * 100)));
+        bar.classList.remove('indeterminate');
+        bar.style.width = pct + '%';
+        text += ' ' + info.done + ' / ' + info.total;
+      } else {
+        bar.style.width = '';
+        bar.classList.add('indeterminate');
+        if (info && info.done > 0) text += ' ' + info.done;
+      }
+      $('backup-progress-text').textContent = text;
+    }
+
+    function beginBulk(message) {
+      bulkBusy = true;
+      setBulkButtons();
+      hide('backup-confirm');
+      hide('restore-confirm');
+      hide('backup-result');
+      hide('backup-reload-row');
+      setProgress({ message: message, done: 0, total: 0 });
+    }
+
+    function endBulk() {
+      bulkBusy = false;
+      hide('backup-progress');
+      setBulkButtons();
+      refreshLocalStatus();
+    }
+
+    function renderBulkResult(cls, title, lines, details) {
+      var sumEl = $('backup-result-summary');
+      sumEl.textContent = '';
+      sumEl.appendChild(badgeNode(cls, title));
+
+      var list = $('backup-result-lines');
+      list.textContent = '';
+      lines.forEach(function (line) {
+        var li = document.createElement('li');
+        li.textContent = line;
+        list.appendChild(li);
+      });
+
+      var raw = $('backup-result-raw');
+      if (details) { raw.textContent = details; show(raw); } else { raw.textContent = ''; hide(raw); }
+      show('backup-result');
+    }
+
+    function errorLines(errors) {
+      if (!errors || !errors.length) return '';
+      return errors.slice(0, 40).map(function (e) {
+        var where = e.key || e.log_date || (e.scope === 'days' ? 'days' : e.scope === 'keys' ? 'keys' : e.scope || '');
+        return (where ? where + ': ' : '') + (e.message || e.error || '') + (e.count ? ' (×' + e.count + ')' : '');
+      }).join('\n') + (errors.length > 40 ? '\n… +' + (errors.length - 40) : '');
+    }
+
+    function resultTone(r) {
+      if (r.ok) return 'ok';
+      return (r.status === 'PARTIAL' || r.status === 'AUTH_REQUIRED' || r.status === 'RATE_LIMITED' ||
+              r.status === 'BUSY' || r.status === 'ACCOUNT_CHANGED') ? 'warn' : 'fail';
+    }
+
+    /**
+     * حارس «أول نسخ»: كل طريق إلى runBackup يمر من هنا أو من confirmBackup.
+     * القرار نفسه في ZadSync.backupDecision (run / check / confirm / error):
+     *  - يُرفع مباشرة فقط لو لهذا الحساب على هذا الجهاز نسخ مسجَّل، أو آخر استرجاع كان كاملاً
+     *    (استبدال ونجح) — استرجاع «ملء الناقص» أو استرجاع ناقص لا يكفيان.
+     *  - غير ذلك نقرأ حالة الحساب: لو تعذّرت القراءة لا يُرفع شيء، ولو على الحساب نسخة
+     *    ليست من هذا الجهاز نطلب تأكيداً صريحاً.
+     */
+    function startBackup() {
+      if (!currentUser || bulkBusy || backupChecking) return;
+      hide('restore-confirm');
+      hide('backup-confirm');
+      backupConfirmFor = '';
+
+      var uid  = userIdOf(currentUser);
+      var meta = ZadSync.getSyncMeta();
+      if (ZadSync.backupDecision(meta, uid) === 'run') { runBackup(); return; }
+
+      backupChecking = true;
+      setBulkButtons();
+      ZadSync.remoteSummary().then(function (rs) {
+        backupChecking = false;
+        setBulkButtons();
+        /* خرج المستخدم أو تغيّر الحساب أثناء الانتظار: القرار لم يعد يخصه */
+        if (!currentUser || bulkBusy || userIdOf(currentUser) !== uid) return;
+
+        var decision = ZadSync.backupDecision(meta, uid, rs || { ok: false });
+        if (decision === 'error') {
+          hide('backup-reload-row');
+          renderBulkResult((rs && rs.status === 'AUTH_REQUIRED') ? 'warn' : 'fail',
+            '❌ ' + ((rs && rs.error) || 'تعذّر قراءة حالة الحساب'),
+            ['لم يُرفع شيء — تعذّر التأكد من أن حسابك لا يحمل نسخة من جهاز آخر. أعد المحاولة.'], '');
+          if (rs && rs.status === 'AUTH_REQUIRED') checkSession();
+          return;
+        }
+        if (decision === 'confirm') {
+          backupConfirmFor = uid;
+          hide('restore-confirm');
+          show('backup-confirm');
+          $('btn-backup-confirm').focus();
+          return;
+        }
+        runBackup();
+      });
+    }
+
+    /* زر «متابعة النسخ من هذا الجهاز»: صالح فقط للحساب الذي عُرض له التأكيد */
+    function confirmBackup() {
+      if (!currentUser || bulkBusy) return;
+      if (!backupConfirmFor || backupConfirmFor !== userIdOf(currentUser)) { startBackup(); return; }
+      runBackup();
+    }
+
+    function runBackup() {
+      if (!currentUser || bulkBusy) return;
+      backupConfirmFor = '';
+      beginBulk('جاري النسخ الاحتياطي…');
+      /* expectedUserId: لو صارت الجلسة لحساب آخر (تبويب ثانٍ) يتوقف قبل أي رفع */
+      ZadSync.backupAll({ onProgress: setProgress, expectedUserId: userIdOf(currentUser) }).then(function (r) {
+        endBulk();
+        var lines = [];
+        if (r.days) {
+          lines.push('سجلات الأيام: ' + r.days.sent + ' رُفعت · ' + r.days.unchanged + ' بلا تغيير' +
+            (r.days.failed ? ' · ' + r.days.failed + ' فشلت' : ''));
+        }
+        if (r.keys) {
+          lines.push('الأقسام: ' + r.keys.saved + ' حُفظت · ' + r.keys.unchanged + ' بلا تغيير' +
+            (r.keys.rejected ? ' · ' + r.keys.rejected + ' رُفضت' : '') +
+            (r.keys.failed ? ' · ' + r.keys.failed + ' لم تُرفع' : ''));
+        }
+        var title = r.ok
+          ? '✅ اكتمل النسخ الاحتياطي'
+          : (r.status === 'PARTIAL' ? '⚠ ' : '❌ ') + (r.error || 'تعذّر النسخ الاحتياطي');
+        renderBulkResult(resultTone(r), title, lines, errorLines(r.errors));
+        if (r.status === 'AUTH_REQUIRED' || r.status === 'ACCOUNT_CHANGED') checkSession();
+      });
+    }
+
+    function openRestoreConfirm() {
+      if (!currentUser || bulkBusy) return;
+      hide('backup-confirm');
+      backupConfirmFor = '';
+      $('restore-fill').checked = false;
+      show('restore-confirm');
+      $('btn-restore-confirm').focus();
+    }
+
+    function runRestore() {
+      if (!currentUser || bulkBusy) return;
+      var mode = $('restore-fill').checked ? 'fill' : 'replace';
+      beginBulk('جاري الاسترجاع…');
+      ZadSync.restoreAll({ mode: mode, onProgress: setProgress, expectedUserId: userIdOf(currentUser) }).then(function (r) {
+        endBulk();
+        var lines = [];
+        /* kept = أقسام موجودة على الجهاز وتختلف عن نسخة الخادم ولم تُستبدل (وضع «ملء الناقص» فقط) */
+        var kept = (r.keys && r.keys.kept) || 0;
+        if (r.keys && r.status !== 'AUTH_REQUIRED' && r.status !== 'BUSY' && r.status !== 'ACCOUNT_CHANGED') {
+          lines.push('الوضع: ' + (r.mode === 'fill' ? 'ملء الناقص فقط' : 'استبدال بنسخة الخادم'));
+          lines.push('الأقسام: ' + r.keys.restored + ' استُرجعت · ' + r.keys.skipped + ' بلا تغيير' +
+            (kept ? ' · ' + kept + ' موجودة على الجهاز ولم تُستبدل' : '') +
+            (r.keys.failed ? ' · ' + r.keys.failed + ' فشلت' : ''));
+          lines.push('سجل الأيام: ' + r.history.filled + ' يوم أُضيف من ' + r.history.rows + ' على الخادم');
+          if (kept) {
+            lines.push('الأقسام التي لم تُستبدل تختلف عن نسخة الخادم — وأي نسخ احتياطي من هذا الجهاز سيضعها مكان نسخة الخادم.');
+          }
+        }
+        var title;
+        var tone = resultTone(r);
+        if (r.ok) {
+          if (r.changed) {
+            title = '✅ اكتمل الاسترجاع';
+          } else if (kept) {
+            /* لا نقول «مطابقة» وعلى الجهاز أقسام تختلف عن الخادم تُركت كما هي */
+            title = '⚠ لم يُستبدل شيء — الأقسام المحفوظة على الخادم موجودة على هذا الجهاز وبقيت كما هي';
+            tone = 'warn';
+          } else {
+            title = '✅ بياناتك مطابقة لنسخة الخادم — لا شيء يحتاج استرجاعاً';
+          }
+          if (r.keys.total === 0 && r.history.rows === 0) {
+            title = '⚠ لا توجد نسخة محفوظة على حسابك بعد';
+            tone = 'warn';
+          }
+        } else {
+          title = (r.status === 'PARTIAL' ? '⚠ ' : '❌ ') + (r.error || 'تعذّر الاسترجاع');
+        }
+        renderBulkResult(tone, title, lines, errorLines(r.errors));
+        show('backup-reload-row', !!r.changed);
+        if (r.status === 'AUTH_REQUIRED' || r.status === 'ACCOUNT_CHANGED') checkSession();
+      });
+    }
+
+    /* ── account: change password ─────────────────────────────────── */
+
+    function doChangePassword(e) {
+      if (e) e.preventDefault();
+      var cur  = $('pw-current').value;
+      var next = $('pw-new').value;
+      var rep  = $('pw-new2').value;
+      var btn  = $('btn-password');
+
+      setMsg('password-msg', 'err', '');
+      if (!cur || !next) { setMsg('password-msg', 'err', 'أدخل كلمة المرور الحالية والجديدة'); return; }
+      if (next.length < 8) { setMsg('password-msg', 'err', 'كلمة المرور الجديدة يجب أن تكون 8 أحرف على الأقل'); return; }
+      if (next !== rep) { setMsg('password-msg', 'err', 'كلمتا المرور الجديدتان غير متطابقتين'); return; }
+      if (next === cur) { setMsg('password-msg', 'err', 'كلمة المرور الجديدة مطابقة للحالية'); return; }
+
+      btn.disabled = true;
+      btn.textContent = '⏳ جاري التغيير...';
+
+      call(window.ZadAPI.auth.changePassword(cur, next)).then(function (res) {
+        btn.disabled = false;
+        btn.textContent = 'تغيير كلمة المرور';
+        if (res && res.ok) {
+          $('pw-current').value = '';
+          $('pw-new').value = '';
+          $('pw-new2').value = '';
+          setMsg('password-msg', 'ok', '✅ تم تغيير كلمة المرور');
+          return;
+        }
+        var fallback = 'تعذّر تغيير كلمة المرور';
+        if (res && res.status === 401 && window.ZadAPI.errorCode(res) === 'INVALID_CREDENTIALS') {
+          setMsg('password-msg', 'err', 'كلمة المرور الحالية غير صحيحة');
+        } else {
+          setMsg('password-msg', 'err', apiError(res, fallback));
+        }
+        if (res && res.status === 401 && window.ZadAPI.errorCode(res) !== 'INVALID_CREDENTIALS') checkSession();
+      });
+    }
+
+    /* ── account: logout everywhere ───────────────────────────────── */
+
+    function doLogoutAll() {
+      if (!window.confirm('سيتم تسجيل خروجك من كل الأجهزة، ومنها هذا الجهاز. هل تريد المتابعة؟')) return;
+      var btn = $('btn-logout-all');
+      btn.disabled = true;
+      setMsg('logout-all-msg', 'err', '');
+
+      call(window.ZadAPI.auth.logoutAll()).then(function (res) {
+        btn.disabled = false;
+        if (res && res.ok) {
+          var n = res.data && typeof res.data.revoked === 'number' ? res.data.revoked : null;
+          checkSession('signed-out').then(function () {
+            setBadge('badge-session', 'warn', n !== null
+              ? '⚠ تم تسجيل الخروج من كل الأجهزة (' + n + ' جلسة)'
+              : '⚠ تم تسجيل الخروج من كل الأجهزة');
+          });
+          return;
+        }
+        setMsg('logout-all-msg', 'err', apiError(res, 'تعذّر تسجيل الخروج من كل الأجهزة'));
+        if (res && res.status === 401) checkSession();
+      });
+    }
+
+    /* ── account: delete ──────────────────────────────────────────── */
+
+    function deletePhraseOk() {
+      return $('delete-phrase').value.replace(/\s+/g, ' ').trim() === DELETE_PHRASE;
+    }
+
+    function updateDeleteButton() {
+      $('btn-delete-confirm').disabled = !(deletePhraseOk() && $('delete-password').value.length > 0);
+    }
+
+    function openDeleteForm() {
+      $('delete-phrase').value = '';
+      $('delete-password').value = '';
+      setMsg('delete-msg', 'err', '');
+      updateDeleteButton();
+      show('delete-form');
+      $('delete-phrase').focus();
+    }
+
+    function closeDeleteForm() {
+      $('delete-phrase').value = '';
+      $('delete-password').value = '';
+      setMsg('delete-msg', 'err', '');
+      hide('delete-form');
+    }
+
+    function doDeleteAccount(e) {
+      if (e) e.preventDefault();
+      if (!deletePhraseOk()) { setMsg('delete-msg', 'err', 'اكتب عبارة التأكيد «' + DELETE_PHRASE + '» كما هي'); return; }
+      var password = $('delete-password').value;
+      if (!password) { setMsg('delete-msg', 'err', 'أدخل كلمة المرور'); return; }
+
+      var btn = $('btn-delete-confirm');
+      btn.disabled = true;
+      btn.textContent = '⏳ جاري الحذف...';
+      setMsg('delete-msg', 'err', '');
+
+      call(window.ZadAPI.auth.deleteAccount(password)).then(function (res) {
+        btn.textContent = 'حذف الحساب نهائياً';
+        if (res && res.ok) {
+          closeDeleteForm();
+          checkSession('signed-out').then(function () {
+            setBadge('badge-session', 'warn', '⚠ تم حذف الحساب من الخادم — بياناتك على هذا الجهاز باقية');
+          });
+          return;
+        }
+        updateDeleteButton();
+        if (res && res.status === 401 && window.ZadAPI.errorCode(res) === 'INVALID_CREDENTIALS') {
+          setMsg('delete-msg', 'err', 'كلمة المرور غير صحيحة');
+        } else {
+          setMsg('delete-msg', 'err', apiError(res, 'تعذّر حذف الحساب'));
+        }
+      });
+    }
+
+    /* ── verification suite ───────────────────────────────────────── */
+
+    var VERIFY_IDS = ['v-api', 'v-sync', 'v-ls', 'v-session', 'v-push', 'v-integrity', 'v-readback', 'v-auth-guard'];
+
+    function resetVerification() {
+      VERIFY_IDS.forEach(function (id) { setVerifyRow(id, 'neutral', '—'); });
+      hide('verify-summary');
+    }
+
+    function renderSummary(results, hint) {
+      var summaryText = $('verify-summary-text');
+
+      var pass = results.filter(function (r) { return r.pass === true; }).length;
+      var fail = results.filter(function (r) { return r.pass === false; }).length;
+      var skip = results.filter(function (r) { return r.pass === null; }).length;
+
+      /* SKIP tests don't count as FAIL — treat as WARN */
+      var cls   = fail > 0 ? 'fail' : (skip > 0 ? 'warn' : 'ok');
+      var icon  = fail > 0 ? '❌' : (skip > 0 ? '⚠' : '✅');
+      var label = fail > 0 ? 'FAIL' : (skip > 0 ? 'WARN' : 'PASS');
+
+      summaryText.textContent = '';
+      summaryText.appendChild(badgeNode(cls,
+        icon + ' ' + label + ' — ' + pass + ' نجح، ' + fail + ' فشل، ' + skip + ' تخطّى'));
+
+      if (hint) {
+        var div = document.createElement('div');
+        div.className = 'note';
+        div.style.marginTop = '8px';
+        div.textContent = hint;
+        summaryText.appendChild(div);
+      }
+      show('verify-summary');
+    }
+
+    function runVerificationSuite() {
+      resetVerification();
+      var results = [];
+
+      /* V1 — ZadAPI */
+      var v1 = !!(window.ZadAPI && window.ZadAPI.auth && window.ZadAPI.worship);
+      setVerifyRow('v-api', v1 ? 'ok' : 'fail', v1 ? '✅ PASS' : '❌ FAIL');
+      results.push({ name: 'ZadAPI', pass: v1 });
+
+      /* V2 — ZadSync */
+      var v2 = !!(window.ZadSync && typeof window.ZadSync.syncNow === 'function');
+      setVerifyRow('v-sync', v2 ? 'ok' : 'fail', v2 ? '✅ PASS' : '❌ FAIL');
+      results.push({ name: 'ZadSync', pass: v2 });
+
+      /* V3 — localStorage */
+      var v3 = v2 ? window.ZadSync.getLocalIntegrity().found : false;
+      setVerifyRow('v-ls', v3 ? 'ok' : 'warn', v3 ? '✅ PASS' : '⚠ WARN (no zad_v2)');
+      results.push({ name: 'localStorage', pass: v3 });
+
+      if (!v1 || !v2) {
+        var st = $('verify-summary-text');
+        st.textContent = '';
+        st.appendChild(badgeNode('fail', '❌ توقّف — ZadAPI أو ZadSync مفقودة'));
+        show('verify-summary');
+        return;
+      }
+
+      setVerifyRow('v-session', 'neutral', '⏳');
+
+      /* V4 — Session */
+      call(window.ZadAPI.auth.me())
+        .then(function (meRes) {
+          var v4 = !!normalizeAuthUser(meRes);
+          setVerifyRow('v-session', v4 ? 'ok' : 'warn', v4 ? '✅ PASS' : '⚠ لا توجد جلسة');
+          /* session absent = SKIP (null), not FAIL (false) — user simply not logged in */
+          results.push({ name: 'Session', pass: v4 ? true : null });
+
+          if (!v4) {
+            /* V5–V7 يحتاجون جلسة — SKIP مش FAIL */
+            ['v-push', 'v-integrity', 'v-readback'].forEach(function (id) {
+              setVerifyRow(id, 'warn', '⚠ SKIP (سجّل الدخول أولاً)');
+            });
+            results.push({ name: 'Push', pass: null });
+            results.push({ name: 'Integrity', pass: null });
+            results.push({ name: 'Readback', pass: null });
+
+            /* V8 — auth guard — نحن فعلاً مش logged in */
+            return ZadSync.syncNow().then(function (r) {
+              var v8 = !r.ok && r.status === 'AUTH_REQUIRED';
+              setVerifyRow('v-auth-guard', v8 ? 'ok' : 'fail', v8 ? '✅ PASS' : '❌ FAIL');
+              results.push({ name: 'Auth Guard', pass: v8 });
+              renderSummary(results, '⚠ سجّل الدخول وشغّل الاختبارات مرة تانية للنتيجة الكاملة');
+            });
+          }
+
+          /* V5 — Push + V6 — Integrity + V7 — Readback */
+          setVerifyRow('v-push', 'neutral', '⏳');
+          setVerifyRow('v-integrity', 'neutral', '⏳');
+          setVerifyRow('v-readback', 'neutral', '⏳');
+
+          return ZadSync.syncNow().then(function (syncRes) {
+            var v5 = !!syncRes.ok;
+            setVerifyRow('v-push', v5 ? 'ok' : 'fail', v5 ? '✅ PASS' : '❌ FAIL');
+            results.push({ name: 'Push', pass: v5 });
+
+            var v6 = !!(syncRes.localIntegrity && syncRes.localIntegrity.productDataEqual);
+            setVerifyRow('v-integrity', v6 ? 'ok' : 'fail', v6 ? '✅ PASS' : '❌ FAIL');
+            results.push({ name: 'Integrity', pass: v6 });
+
+            var v7 = !!(syncRes.readback && syncRes.readback.log_date);
+            setVerifyRow('v-readback', v7 ? 'ok' : 'warn', v7 ? '✅ PASS' : '⚠ WARN');
+            /* WARN = null (skip/inconclusive), not false (fail) — readback is best-effort */
+            results.push({ name: 'Readback', pass: v7 ? true : null });
+
+            /* V8 — auth guard: logout ثم حاول sync */
+            return call(window.ZadAPI.auth.logout()).then(function () {
+              return ZadSync.syncNow().then(function (r) {
+                var v8 = !r.ok && r.status === 'AUTH_REQUIRED';
+                setVerifyRow('v-auth-guard', v8 ? 'ok' : 'fail', v8 ? '✅ PASS' : '❌ FAIL');
+                results.push({ name: 'Auth Guard', pass: v8 });
+              }).then(function () {
+                renderSummary(results, null);
+                refreshLocalStatus();
+                checkSession();   /* refresh session UI بعد logout */
+              });
+            });
+          });
+        })
+        .catch(function () {
+          setVerifyRow('v-session', 'fail', '❌ ERROR');
+          results.push({ name: 'Session', pass: false });
+          renderSummary(results, null);
+        });
+    }
+
+    /* ── wiring ───────────────────────────────────────────────────── */
+
+    function on(id, type, fn) {
+      var el = $(id);
+      if (el) el.addEventListener(type, fn);
+    }
+
+    on('login-form', 'submit', doLogin);
+    on('btn-clear-session', 'click', clearStaleSession);
+    on('btn-logout', 'click', doLogout);
+
+    on('btn-sync', 'click', doSync);
+    on('btn-preview', 'click', doPreview);
+
+    on('btn-backup', 'click', startBackup);
+    on('btn-backup-confirm', 'click', confirmBackup);
+    on('btn-backup-cancel', 'click', function () { backupConfirmFor = ''; hide('backup-confirm'); });
+    on('btn-restore', 'click', openRestoreConfirm);
+    on('btn-restore-confirm', 'click', runRestore);
+    on('btn-restore-cancel', 'click', function () { hide('restore-confirm'); });
+    on('btn-reload', 'click', function () { window.location.reload(); });
+
+    on('password-form', 'submit', doChangePassword);
+    on('btn-logout-all', 'click', doLogoutAll);
+    on('btn-delete-open', 'click', openDeleteForm);
+    on('btn-delete-cancel', 'click', closeDeleteForm);
+    on('delete-form', 'submit', doDeleteAccount);
+    on('delete-phrase', 'input', updateDeleteButton);
+    on('delete-password', 'input', updateDeleteButton);
+
+    on('btn-verify', 'click', runVerificationSuite);
+    on('btn-verify-reset', 'click', resetVerification);
+
+    /* Enter على البريد ← ينقل التركيز لكلمة المرور */
+    on('input-email', 'keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        $('input-password').focus();
+      }
+    });
+
+    /* ── page init ────────────────────────────────────────────────── */
+
+    try { $('footer-date').textContent = new Date().toLocaleDateString('ar-EG'); } catch (e) {}
+    $('delete-phrase-text').textContent = DELETE_PHRASE;
+    $('btn-preview').disabled = !window.ZadSync;
+
+    checkAPIAvailability();
+    checkSession();
+    refreshLocalStatus();
+  })();
+  </script>
 <script src="i18n/content-pages.js" defer></script>
 <script src="lang.min.js" defer></script>
 <script src="js/a11y-mode.js" defer></script>

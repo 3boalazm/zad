@@ -1,9 +1,27 @@
 # Vercel deployment ignore rules
-# Prevents test suites, documentation, and migration scripts from being bundled as serverless functions
+# Keep out of the upload everything the build and the API function do not need.
+# NOTE: api/db/** and backend-scripts/migrate.mjs are deliberately NOT ignored:
+# `npm run build` can apply migrations (MIGRATE_ON_BUILD=1).
 
-api/src/tests/**
-api/scripts/**
+# Secrets — never upload local env files
+.env
+.env.*
+!.env.example
+
+# Build output / local artefacts
+dist/**
+public/**
+node_modules/**
+.tmp/**
+
+# Tests, ops scripts and documentation
+backend-src/tests/**
+backend-scripts/**
+!backend-scripts/migrate.mjs
 api/docs/**
-api/db/**
+api/README.md
 docs/**
 scripts/**
+*.md
+a11y-automated-report.json
+.arena-dev-server.py

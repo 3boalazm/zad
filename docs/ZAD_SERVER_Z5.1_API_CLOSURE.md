@@ -1,3 +1,5 @@
+> **Historical (note added 2026-12-31).** This closure report describes the earlier VPS deployment (runtime under `/opt/codeandcanvas/apps/zad/api`). The current deployment target is **Vercel + Neon PostgreSQL**, and the reference is [`docs/VERCEL_BACKEND.md`](VERCEL_BACKEND.md). Paths and results below refer to the old server only.
+
 # ZAD Server API — Sprint Z5.1 Closure
 
 ## Status

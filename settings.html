@@ -124,7 +124,15 @@ localStorage.setItem('zad_vapid', 'BB1zUZMWooPF2AtSMAy2UwJf-fMFO8PbYlrHSJ6u5rm_H
   </aside>
   <main class="main">
     <h1 class="sr-only">الإعدادات</h1>
-<section class="card" style="margin:16px"><h2 class="section-title">☁️ المزامنة السحابية</h2><div id="sync-panel"></div></section>
+<section class="card" style="margin:16px"><h2 class="section-title">☁️ الحساب والنسخ الاحتياطي</h2>
+  <!-- Z17: المدخل الفعلي لصفحة الحساب والنسخ الاحتياطي (sync.html).
+       أُزيلت لوحة Dexie Cloud القديمة (#sync-panel + js/sync-module) لأنها كانت تعرض
+       «المزامنة معطّلة — بياناتك على هذا الجهاز فقط» بجوار حساب يعمل فعلاً. -->
+  <div id="sync-account-entry">
+    <p style="font-size:13px;line-height:1.8;color:var(--muted);margin:0 0 10px">الحساب الاختياري متاح الآن: سجّل الدخول لحفظ نسخة احتياطية من بياناتك على خادم زاد واسترجاعها على أي جهاز — يدوياً وبضغطة منك فقط. موقعك وصورة حسابك لا يُرفعان.</p>
+    <a class="btn btn-primary" href="sync.html" style="width:100%;justify-content:center;text-decoration:none;box-sizing:border-box">👤 حسابي · النسخ الاحتياطي والاسترجاع</a>
+  </div>
+</section>
 
     <div class="topbar">
       <!-- LEFT: Burger + Logo -->
@@ -424,7 +432,6 @@ localStorage.setItem('zad_vapid', 'BB1zUZMWooPF2AtSMAy2UwJf-fMFO8PbYlrHSJ6u5rm_H
   <script src="js/prayer-notifications.min.js" defer></script>
   <script src="js/design-system.min.js" defer></script>
   <script src="js/seasons-module.min.js" defer></script>
-  <script src="js/sync-module.min.js" defer></script>
   <script src="js/fixes-module.min.js" defer></script>
     <script src="js/share-button.min.js" defer></script>
   <script src="js/gps-fix.min.js" defer></script>

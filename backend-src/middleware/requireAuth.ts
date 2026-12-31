@@ -13,6 +13,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { getPool } from '../db/index.js';
 import { SESSION_COOKIE, getSession } from '../auth/session.js';
+import { config } from '../config/index.js';
 
 declare global {
   namespace Express {
@@ -45,12 +46,27 @@ export async function requireAuth(
   try {
     session = await getSession(pool, raw);
   } catch (err) {
+    process.stderr.write(
+      JSON.stringify({
+        ts: new Date().toISOString(),
+        level: 'error',
+        msg: 'session lookup failed',
+        reqId: req.requestId,
+        error: err instanceof Error ? err.message : String(err),
+        pgCode: (err as { code?: string } | null)?.code,
+      }) + '\n'
+    );
     res.status(503).json({ error: { code: 'DB_UNAVAILABLE', message: 'Database query failed' } });
     return;
   }
 
   if (session === null) {
-    res.clearCookie(SESSION_COOKIE, { path: '/' });
+    res.clearCookie(SESSION_COOKIE, {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: config.isProduction,
+      path: '/',
+    });
     res.status(401).json({ error: { code: 'SESSION_INVALID', message: 'Session expired or revoked' } });
     return;
   }

@@ -1,23 +1,28 @@
 /**
- * ZAD API — Server entry point
- * Sprint Z6: initialises DB pool (if DATABASE_URL set), then starts HTTP server.
+ * ZAD API — self-hosted / local entry point.
+ *
+ * NOT used on Vercel (there api/index.ts exports the app and the platform
+ * owns the HTTP listener). Run with `npm run dev` (compiles backend-src to
+ * dist/ with tsc, then starts dist/server.js — no file watching) or with
+ * `npm start` (starts an existing dist/ build).
  *
  * Startup sequence:
- *   1. Load config
- *   2. If DATABASE_URL present → createPool → smoke-test with getDbStatus()
- *   3. Create Express app
- *   4. Bind HTTP server to PORT
+ *   1. Load .env.local / .env (config/loadEnv)
+ *   2. Load config
+ *   3. If a database URL is present → create pool → ping it
+ *   4. Create Express app and bind PORT
  *   5. On SIGTERM/SIGINT → close HTTP server → close pool → exit 0
  */
 
-import { createApp } from './app.js';
+import './config/loadEnv.js';
+import { createApp, API_VERSION } from './app.js';
 import { config } from './config/index.js';
-import { createPool, getDbStatus, closePool } from './db/index.js';
+import { getPool, getDbStatus, closePool } from './db/index.js';
 
 async function main(): Promise<void> {
   // ── DB initialisation (optional) ─────────────────────────────────────────
   if (config.databaseUrl !== null) {
-    createPool(config.databaseUrl);
+    getPool();
 
     const dbStatus = await getDbStatus();
     process.stdout.write(
@@ -45,7 +50,7 @@ async function main(): Promise<void> {
         env: config.nodeEnv,
         apiPrefix: config.apiPrefix,
         db: config.databaseUrl ? 'pool_created' : 'not_configured',
-        sprint: 'Z6',
+        version: API_VERSION,
       }) + '\n'
     );
   });

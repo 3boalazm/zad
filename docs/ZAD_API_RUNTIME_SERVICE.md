@@ -1,3 +1,5 @@
+> **Superseded (note added 2026-12-31).** This document describes the earlier VPS deployment (a `systemd` service under `/opt/codeandcanvas/apps/zad/api`, API version 0.6.0). The current deployment target is **Vercel + Neon PostgreSQL**, and the reference is [`docs/VERCEL_BACKEND.md`](VERCEL_BACKEND.md). Kept for history only.
+
 # ZAD API Runtime Service
 
 ## Status

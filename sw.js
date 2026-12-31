@@ -41,7 +41,14 @@
    ════════════════════════════════════════════════════════════ */
 
 // R13: إعادة تصميم الهوم من الصفر — إبطال الكاش حتى يرى المستخدم العائد الواجهة الجديدة فورًا.
-const CACHE_STATIC = 'zad-20261103-i18n-r48';
+// Z17: الحساب والنسخ الاحتياطي — تغيّرت sync.html / register.html / settings.html و
+//      api-client.min.js / sync-manager.min.js / net-ledger.js (كلها في PRECACHE أدناه)،
+//      فنُبطل الكاش حتى لا تُقدَّم صفحة جديدة مع سكربت قديم أوفلاين.
+// r50: جولة إصلاحات المراجعة — تغيّرت settings.html (أُزيلت لوحة Dexie Cloud الميتة) و privacy.html
+//      و profile / qada / zakat / wird / groups-privacy (نصوص الخصوصية) و sync.html و net-ledger.js
+//      و i18n/content-pages.js و sync-manager / app / state-manager (.min)؛
+//      وحُذف js/sync-module.min.js من PRECACHE لأنه لم تعد تحمّله أي صفحة.
+const CACHE_STATIC = 'zad-20261231-sync-r51';
 const CACHE_AUDIO  = 'zad-quran-audio-v1'; /* تلاوة: تُحفظ كما هي (opaque مسموح) */
 const NET_TIMEOUT  = 3000; /* مهلة الشبكة قبل الرجوع للكاش (ms) */
 
@@ -89,7 +96,6 @@ const PRECACHE = [
   './i18n/content.js', './i18n/content-pages.js', './i18n/content-adhkar.js',
   './i18n/content-dua.js', './i18n/content-kids.js', './i18n/content-misc.js', './i18n/content-summaries.js',
   './js/seasons-module.min.js', './js/share-button.min.js', './js/gps-fix.min.js', './js/pwa-install-fab.min.js',
-  './js/sync-module.min.js',
 
   /* ── Z19: صفحات مُعلَن أنها تعمل أوفلاين بالكامل (محتواها مُضمَّن في الكود) ── */
   './qibla.html',                                   /* حساب اتجاه القبلة محلي بالكامل */

@@ -1,3 +1,5 @@
+> **Historical (note added 2026-12-31).** This report was produced for the earlier self-hosted backend layout (`cd api && npm test`, an Express service on port 4010). The current deployment target is **Vercel + Neon PostgreSQL**; the backend lives in `backend-src/`, every command runs from the project root, and the reference — including how to run the unit and integration suites and what has actually been verified — is [`docs/VERCEL_BACKEND.md`](VERCEL_BACKEND.md) (sections 9 and 11). The backend results below do not describe the current code.
+
 # ZAD — Testing, Verification & Validation Report
 **Test Run Date:** October 2026  
 **Environment:** Linux Sandboxed Runtime (Node.js v20+, TypeScript 5, Express 4)  

@@ -1,3 +1,5 @@
+> **Superseded (note added 2026-12-31).** This runbook describes the earlier self-hosted deployment (a long-running Node process started from `api/`, migrations applied by hand with `psql`). The current deployment target is **Vercel + Neon PostgreSQL**, and the reference is [`docs/VERCEL_BACKEND.md`](VERCEL_BACKEND.md). The commands, paths, variables and migration file names below no longer match the repository; the file is kept for history only.
+
 # ZAD — Operations, Deployment & Runbook
 **Version:** 1.0  
 **Target:** Production Operations & SRE Teams

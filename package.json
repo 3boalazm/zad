@@ -1,19 +1,26 @@
 {
   "name": "zad-api",
-  "version": "0.6.0",
-  "description": "ZAD backend API \u2014 Sprint Z6 Worship Sync",
+  "version": "0.8.0",
+  "description": "ZAD — static PWA + Express/PostgreSQL API (Vercel deployment)",
   "private": true,
+  "type": "commonjs",
   "engines": {
     "node": "24.x"
   },
   "scripts": {
-    "dev": "ts-node-dev --respawn --transpile-only backend-src/server.ts",
-    "build": "node build-static.mjs && tsc --project tsconfig.json",
+    "dev": "npm run build:api && node dist/server.js",
+    "build": "node build-static.mjs && node backend-scripts/migrate.mjs --on-build",
+    "build:static": "node build-static.mjs",
+    "build:api": "tsc --project tsconfig.build.json",
     "start": "node dist/server.js",
-    "typecheck": "tsc --noEmit",
-    "test": "node --test dist/tests/*.test.js"
+    "typecheck": "tsc --noEmit --project tsconfig.json",
+    "test": "npm run build:api && node --test \"dist/tests/*.test.js\"",
+    "migrate": "node backend-scripts/migrate.mjs",
+    "migrate:status": "node backend-scripts/migrate.mjs --status",
+    "smoke": "node backend-scripts/smoke_vercel.mjs"
   },
   "dependencies": {
+    "@vercel/functions": "^4.0.9",
     "argon2": "^0.44.0",
     "cookie-parser": "^1.4.7",
     "express": "^4.19.2",
@@ -22,9 +29,8 @@
   "devDependencies": {
     "@types/cookie-parser": "^1.4.10",
     "@types/express": "^4.17.21",
-    "@types/node": "^20.14.2",
+    "@types/node": "^24.0.0",
     "@types/pg": "^8.20.0",
-    "ts-node-dev": "^2.0.0",
     "typescript": "^5.4.5"
   }
 }

@@ -108,6 +108,37 @@
 })();
 
 const KEY = 'zad_v2';
+/* ── حارس الاسترجاع ─────────────────────────────────────────────────────────
+   sync.html (ZadSync.restoreAll) تكتب علامة صغيرة غير متزامنة حين يغيّر الاسترجاع
+   بيانات الجهاز. نلتقط قيمتها هنا عند التحميل؛ إن تغيّرت بعد ذلك فـSTATE التي في
+   الذاكرة أقدم من المخزَّنة (صفحة أُعيدت من bfcache بزر الرجوع، أو استرجاع جرى في
+   تبويب آخر) وأي حفظ منها يمحو البيانات المسترجَعة — فنوقف كل مسارات الحفظ
+   (pagehide / visibilitychange / المؤقّت المؤجّل، هنا وفي ZadState) ثم نعيد تحميل
+   الصفحة. بلا تغيّر في العلامة لا يتغيّر أي سلوك (لا إعادة تحميل عند الرجوع العادي). */
+const _zadRestoreGuard = (function () {
+  var MARKER_KEY = '__zad_restore_marker';
+  function read() { try { return localStorage.getItem(MARKER_KEY); } catch (e) { return null; } }
+  var atLoad = read();
+  var suspended = false;
+  /* العلامة كُتبت من جديد بعد تحميل هذه الصفحة؟ (حذفها — مسح البيانات — لا يُحسب) */
+  function restoredSinceLoad() { var now = read(); return now !== null && now !== atLoad; }
+  function suspend() {
+    suspended = true;
+    try { clearTimeout(_saveTimer); } catch (e) {}
+    try { if (window.ZadState && typeof window.ZadState.suspendFlush === 'function') window.ZadState.suspendFlush(); } catch (e) {}
+  }
+  return {
+    key: MARKER_KEY,
+    /* true = STATE التي في الذاكرة قديمة ولا يجوز كتابتها */
+    stale: function () { return suspended || restoredSinceLoad(); },
+    suspend: suspend,
+    reloadIfRestored: function () {
+      if (suspended || !restoredSinceLoad()) return;
+      suspend();
+      try { window.location.reload(); } catch (e) {}
+    }
+  };
+})();
 function loadState() {
   try {
     const raw = localStorage.getItem(KEY);
@@ -119,6 +150,7 @@ function saveState() {
   if (window.ZadState && typeof window.ZadState.save === 'function') { window.ZadState.save(); return; }
   clearTimeout(_saveTimer);
   _saveTimer = setTimeout(() => {
+    if (_zadRestoreGuard.stale()) return;
     try { localStorage.setItem(KEY, JSON.stringify(STATE)); } catch (e) {}
   }, 300);
 }
@@ -168,10 +200,17 @@ if (window.ZadState && typeof window.ZadState.getState === 'function' && window.
   STATE = checkDayReset(loadState());           /* fallback لو ZadState غير محمّل */
 }
 /* Phase 0/1: احفظ فوراً عند إغلاق/إخفاء الصفحة (طبقة أمان إضافية فوق flush الخاص بـ ZadState) */
-function flushState() { clearTimeout(_saveTimer); try { localStorage.setItem(KEY, JSON.stringify(STATE)); } catch (e) {} }
+function flushState() {
+  clearTimeout(_saveTimer);
+  if (_zadRestoreGuard.stale()) return;   /* حالة أقدم من المخزَّنة (استرجاع بعد التحميل) — لا تُكتب */
+  try { localStorage.setItem(KEY, JSON.stringify(STATE)); } catch (e) {}
+}
 if (typeof window !== 'undefined') {
   window.addEventListener('pagehide', flushState);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flushState(); });
+  /* صفحة أُعيدت من bfcache بعد استرجاع، أو استرجاع جرى في تبويب آخر: أوقف الحفظ ثم أعد التحميل */
+  window.addEventListener('pageshow', function (e) { if (e.persisted) _zadRestoreGuard.reloadIfRestored(); });
+  window.addEventListener('storage', function (e) { if (e.key === _zadRestoreGuard.key) _zadRestoreGuard.reloadIfRestored(); });
 }
 function applyTheme(theme) {
   if (!['light','dark','oled'].includes(theme)) theme = 'light';
