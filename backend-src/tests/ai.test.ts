@@ -537,10 +537,11 @@ describe('AI assistant — configured', () => {
     assert.equal(typeof (res.body as { text: unknown }).text, 'string');
     assert.equal(groqCalls().length, 3, 'at most 3 model rounds');
     assert.equal(mcpCalls().filter((c) => c.body['method'] === 'tools/call').length, 2);
-    // The last round may not call tools and is told to answer
-    const last = groqCalls()[2]!.body as { tool_choice: string; messages: Array<{ role: string }> };
-    assert.equal(last.tool_choice, 'none');
-    assert.equal(last.messages[last.messages.length - 1]!.role, 'system');
+    // The last round offers no tools and replays the results as plain text
+    const last = groqCalls()[2]!.body as { tools?: unknown; messages: Array<Record<string, unknown>> };
+    assert.equal(last.tools, undefined);
+    assert.ok(last.messages.every((m) => m['role'] !== 'tool' && !('tool_calls' in m)));
+    assert.equal(last.messages[last.messages.length - 1]!['role'], 'user');
   });
 
   // ── Upstream failures ──────────────────────────────────────────────────────
