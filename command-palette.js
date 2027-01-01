@@ -17,6 +17,7 @@
     {h:'ramadan.html',i:'🌙',t:'لوحة رمضان'},
     {h:'mushaf.html',i:'📖',t:'الورد القرآني'},
     {h:'mushaf-quran.html',i:'🕋',t:'المصحف الشريف'},
+    {h:'mushaf-pages.html',i:'📖',t:'مصحف الصفحات'},
     {h:'Quran-radio.HTML',i:'📻',t:'إذاعات القرآن'},
     {h:'takbeer.html',i:'📿',t:'المسبحة والتكبير'},
     {h:'adhkar.html',i:'🤲',t:'الأذكار'},

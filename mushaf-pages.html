@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e3b2e">
+<title>مصحف الصفحات — زاد</title>
+<meta name="description" content="مصحف المدينة طبعة 1405هـ ومصحف الشمرلي، بالتلاوة والتفسير والقراءات والمتشابهات والتسميع.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/mushaf-pages.css">
+</head>
+<body>
+<header class="bar">
+  <a class="btn" href="index.html" aria-label="الرئيسية">→</a>
+  <button type="button" class="title" id="btn-index" aria-haspopup="dialog">
+    <strong id="t-surah">المصحف</strong><span id="t-info"></span>
+  </button>
+  <select id="edition" aria-label="طبعة المصحف">
+    <option value="tajweed">ملوّن (تجويد)</option>
+    <option value="1405">1405هـ</option>
+    <option value="shamarly">شمرلي (تجريبي)</option>
+  </select>
+  <button type="button" class="btn" id="btn-colors" aria-pressed="false" title="تلوين الموضوعات">🎨</button>
+  <button type="button" class="btn" id="btn-theme" aria-label="تغيير المظهر">🌓</button>
+</header>
+
+<main id="stage">
+  <div id="page" class="page" aria-live="polite"></div>
+</main>
+
+<div id="player" class="player" hidden>
+  <button type="button" class="btn" id="p-prev" aria-label="الآية السابقة">⏭</button>
+  <button type="button" class="btn" id="p-toggle" aria-label="تشغيل أو إيقاف">⏸</button>
+  <button type="button" class="btn" id="p-next" aria-label="الآية التالية">⏮</button>
+  <span id="p-info"></span>
+  <button type="button" class="btn" id="p-stop" aria-label="إغلاق المشغّل">✕</button>
+</div>
+
+<div id="tasmee" class="player" hidden>
+  <span id="tm-status" role="status">جارٍ التجهيز…</span>
+  <progress id="tm-progress" max="1" value="0" hidden></progress>
+  <button type="button" class="btn" id="tm-peek">إظهار</button>
+  <button type="button" class="btn" id="tm-stop">إنهاء</button>
+</div>
+
+<footer class="bar">
+  <button type="button" class="btn" id="btn-prev" aria-label="الصفحة السابقة">› السابقة</button>
+  <input id="page-no" type="number" min="1" max="604" inputmode="numeric" aria-label="رقم الصفحة">
+  <button type="button" class="btn" id="btn-play">▶ تلاوة</button>
+  <button type="button" class="btn" id="btn-tasmee">🎙 تسميع</button>
+  <button type="button" class="btn" id="btn-next" aria-label="الصفحة التالية">التالية ‹</button>
+</footer>
+
+<dialog id="sheet">
+  <div class="sheet-head">
+    <h2 id="sheet-title"></h2>
+    <button type="button" class="btn" id="sheet-close" aria-label="إغلاق">✕</button>
+  </div>
+  <div id="sheet-tabs" class="tabs" role="tablist"></div>
+  <div id="sheet-body"></div>
+</dialog>
+
+<script src="js/net-ledger.js"></script>
+<script src="js/quran-store.js"></script>
+<script src="js/quran-audio.js"></script>
+<script src="js/mushaf-hifz.js"></script>
+<script src="js/mushaf-pages.js"></script>
+</body>
+</html>

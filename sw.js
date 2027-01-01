@@ -48,7 +48,9 @@
 //      و profile / qada / zakat / wird / groups-privacy (نصوص الخصوصية) و sync.html و net-ledger.js
 //      و i18n/content-pages.js و sync-manager / app / state-manager (.min)؛
 //      وحُذف js/sync-module.min.js من PRECACHE لأنه لم تعد تحمّله أي صفحة.
-const CACHE_STATIC = 'zad-20261231-sync-r53';
+const CACHE_STATIC = 'zad-20270101-tajweed-r55';
+const CACHE_MUSHAF = 'zad-mushaf-v1';  /* خطوط وصفحات المصحف: تبقى عبر التحديثات */
+const CACHE_TAJWID = 'tilawa-runtime';  /* ملفات تشغيل محرّك التسميع (مسارها يحمل رقم الإصدار) */
 const CACHE_AUDIO  = 'zad-quran-audio-v1'; /* تلاوة: تُحفظ كما هي (opaque مسموح) */
 const NET_TIMEOUT  = 3000; /* مهلة الشبكة قبل الرجوع للكاش (ms) */
 
@@ -100,7 +102,8 @@ const PRECACHE = [
   /* ── Z19: صفحات مُعلَن أنها تعمل أوفلاين بالكامل (محتواها مُضمَّن في الكود) ── */
   './qibla.html',                                   /* حساب اتجاه القبلة محلي بالكامل */
   './barnamaj.html',                                /* الوجهة الفعلية لاختصار "ورد اليوم" و redirect صفحة worship.html */
-  './mushaf-quran.html', './js/quran-module.min.js',    /* قارئ المصحف: الصفحة نفسها + رسائل الخطأ المدمجة فيها أفضل من fallback الـ SW العام */
+  './mushaf-pages.html', './css/mushaf-pages.css', './js/mushaf-pages.js', './js/mushaf-hifz.js', './js/quran-store.js', './js/quran-audio.js',
+'./mushaf-quran.html', './js/quran-module.min.js',    /* قارئ المصحف: الصفحة نفسها + رسائل الخطأ المدمجة فيها أفضل من fallback الـ SW العام */
   './zakat.html', './js/ui/zakat-engine.js', './zakat-ahkam.html', './zakat-anwa.html',
   /* ── T22: الفقه اللحظي (ميراث · وصية · جنازة · قضاء · سفر · مسلم جديد) ── */
   './css/fiqh.css', './js/mirath-engine.js',
@@ -177,7 +180,7 @@ self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
       .then(keys => Promise.all(
-        keys.filter(k => k !== CACHE_STATIC && k !== CACHE_AUDIO).map(k => caches.delete(k))  /* لا تمسح التلاوة المحمّلة */
+        keys.filter(k => k !== CACHE_STATIC && k !== CACHE_AUDIO && k !== CACHE_MUSHAF && k !== 'zad-mushaf-tajweed' && !k.startsWith('tilawa')).map(k => caches.delete(k))  /* لا تمسح التلاوة المحمّلة */
       ))
       .then(() => self.clients.claim())
       .then(() => self.clients.matchAll({ includeUncontrolled: true }))
@@ -257,11 +260,31 @@ self.addEventListener('notificationclick', event => {
   );
 });
 
+function cacheFirst(name, request) {
+  return caches.open(name).then(c => c.match(request).then(hit => hit || fetch(request).then(res => {
+    if (res && res.status === 200) c.put(request, res.clone()).catch(() => {});
+    return res;
+  })));
+}
+
 self.addEventListener('fetch', e => {
   const url = e.request.url;
   if (!url.startsWith('http')) return;
   if (e.request.method !== 'GET') return;   /* لا تتدخّل في POST */
   if (bypass(url)) return;
+
+  /* خطوط التجويد: الصفحة تحفظها بنفسها. */
+  if (url.startsWith('https://verses.quran.foundation/')) return;
+
+  /* محرّك التسميع: المكتبة تحفظ النماذج بنفسها، ونحفظ نحن ملفات التشغيل فقط. */
+  if (url.startsWith('https://tilawa.dev/')) {
+    if (url.includes('/runtime/')) e.respondWith(cacheFirst(CACHE_TAJWID, e.request));
+    return;
+  }
+  if (/\/(js\/data\/mushaf|fonts\/qpc1)\//.test(url)) {
+    e.respondWith(cacheFirst(CACHE_MUSHAF, e.request));
+    return;
+  }
 
   /* بيانات القرآن والتفسير → Cache First دائمًا.
      ملفات ثابتة لا تتغيّر أبدًا (نصّ عثماني + تفسير ميسّر)، وتكرار تحميلها

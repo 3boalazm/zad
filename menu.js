@@ -36,6 +36,7 @@
     { sep: 'القرآن الكريم', id: 'sec-quran' },
     { href: 'mushaf.html',       icon: '📖', label: 'الورد اليومي',      section: 'sec-quran' },
     { href: 'mushaf-quran.html', icon: '🕋', label: 'المصحف الشريف',   section: 'sec-quran' },
+    { href: 'mushaf-pages.html', icon: '📖', label: 'مصحف الصفحات',     section: 'sec-quran' },
     { href: 'tasmee.html',       icon: '🎙️', label: 'تسميع القرآن',     section: 'sec-quran' },
     { href: 'wird.html',         icon: '🤝', label: 'رفيق الورد',        section: 'sec-quran' },
     { href: 'Quran-radio.HTML',  icon: '📻', label: 'إذاعات القرآن',   section: 'sec-quran' },
