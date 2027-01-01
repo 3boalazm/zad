@@ -1027,6 +1027,7 @@ function startMidnightWatcher() {
   window.addEventListener('zad:state', repaint);
   window.addEventListener('zad:rollover', e => {
     repaint();
+    if (e.detail && e.detail.day) fetchAndCacheHijriDate();
     if (e.detail && e.detail.day && typeof window.renderWird === 'function') window.renderWird();
     const wrap = document.getElementById('tasbih-cards');
     if (e.detail && e.detail.day && wrap && STATE.tasbih) { wrap.innerHTML = ''; initTasbih(); if (typeof window.updateAllStats === 'function') window.updateAllStats(); }
@@ -1399,30 +1400,8 @@ async function zadNotify(title, body, opts) {
 }
 window.zadNotify = zadNotify;
 
-/* يجد التاريخ الميلادي المقابل ليوم هجري (شهر/يوم) خلال 400 يوم قادمة.
-   يُخزَّن 6 ساعات حتى لا يُعاد البحث في كل جدولة. يعتمد window.getHijriDate
-   من js/calendar.js، فيحترم إزاحة المستخدم اليدوية تلقائيًا. */
-function findHijriDateInGreg(hm, hd) {
-  if (typeof window.getHijriDate !== 'function') return null;
-  const cacheKey = 'zad_hijri_anchor_' + hm + '_' + hd;
-  try {
-    const c = JSON.parse(localStorage.getItem(cacheKey) || 'null');
-    if (c && c.greg && c.ts && (Date.now() - c.ts) < 6 * 3600 * 1000) return new Date(c.greg);
-  } catch (e) {}
-  const start = new Date();
-  start.setHours(0, 0, 0, 0);
-  for (let i = 0; i < 400; i++) {
-    const d = new Date(start);
-    d.setDate(start.getDate() + i);
-    let h = null;
-    try { h = window.getHijriDate(d); } catch (e) { break; }
-    if (h && h.month === hm && h.day === hd) {
-      try { localStorage.setItem(cacheKey, JSON.stringify({ greg: d.getTime(), ts: Date.now() })); } catch (e) {}
-      return d;
-    }
-  }
-  return null;
-}
+/* التاريخ الميلادي لأقرب مجيء ليوم هجري (شهر/يوم)، بإزاحة المستخدم */
+function findHijriDateInGreg(hm, hd) { return window.ZadHijri.next(hm, hd); }
 window.findHijriDateInGreg = findHijriDateInGreg;
 
 async function requestNotifPermission() {
@@ -1509,7 +1488,7 @@ const SEARCH_INDEX = [
   { ico:'📿', title:'الأذكار الكاملة', sub:'6 أقسام: صباح، مساء، صلاة، نوم...', url:'adhkar-categories.html' },
   { ico:'🤖', title:'تدبّر بالذكاء',      sub:'اسأل عن آيات وأحكام العشر',    url:'ai.html' },
   { ico:'🚩', title:'بلاغ مشكلة',      sub:'أرسل بلاغاً عن خطأ أو اقتراح',   url:'report.html' },
-  { ico:'🗓️', title:'التقويم السنوي', sub:'مواسم العبادة طوال العام', url:'taqweem.html' },
+  { ico:'🗓️', title:'التقويم الهجري', sub:'الشهور والمناسبات ومواسم العبادة', url:'hijri.html' },
   { ico:'⚙️', title:'الإعدادات',          sub:'المظهر والتنبيهات والخصوصية',  url:'settings.html' },
   { ico:'🌙', title:'الوضع الداكن',        sub:'تفعيل / إيقاف الوضع الليلي',   url:'settings.html' },
   { ico:'📅', title:'صيام يوم عرفة',       sub:'يكفر ذنوب سنتين ماضية وقادمة', url:'barnamaj.html' },
@@ -1709,41 +1688,9 @@ function updateAccuracyRing(pct) {
   ring.style.strokeDasharray = C;
   ring.style.strokeDashoffset = C - (C*pct/100);
 }
-const HIJRI_REF = {
-  greg:  new Date(2026, 4, 18, 0, 0, 0), 
-  year:  1447,
-  month: 12,   
-  day:   1
-};
-const HIJRI_MONTH_LEN = [30,29,30,29,30,29,30,29,30,29,30,29];
-/* ════════════════════════════════════════════════════════════════════════
-   مصدر التاريخ الموحّد — كل التطبيق يحسب الهجري من هذا المرجع الثابت فقط:
-   1 ذو الحجة 1447 = 18 مايو 2026  ⇒  اليوم (22 مايو) = 5 ذو الحجة.
-   ملاحظة: لا نعتمد على تاريخ الـ API الحي هنا حتى لا يحدث تعارض بين
-   العدّادات (المثبّتة على هذا المرجع) وبقية الصفحات. مصدر واحد للحقيقة.
-   ════════════════════════════════════════════════════════════════════════ */
-function getHijriDate(date = new Date()) {
-  /* نصفّر الوقت في التاريخين لتفادي خطأ يوم كامل بعد الظهر (Math.round) */
-  const dMid   = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-  const refMid = new Date(2026, 4, 18);
-  const diffDays = Math.round((dMid - refMid) / 86400000);
-  let { year, month, day } = HIJRI_REF;
-  let d = (day - 1) + diffDays;
-  if (d >= 0) {
-    while (d >= HIJRI_MONTH_LEN[month - 1]) {
-      d -= HIJRI_MONTH_LEN[month - 1];
-      month++;
-      if (month > 12) { month = 1; year++; }
-    }
-  } else {
-    while (d < 0) {
-      month--;
-      if (month < 1) { month = 12; year--; }
-      d += HIJRI_MONTH_LEN[month - 1];
-    }
-  }
-  return { year, month, day: d + 1 };
-}
+/* كان هنا حساب تقريبي (أشهر 30/29) يُلغي حساب أم القرى في js/calendar.js
+   لأنه يُحمَّل بعده، ويتجاهل إزاحة المستخدم. المصدر الآن js/hijri.js وحده. */
+function getHijriDate(date = new Date()) { return window.ZadHijri.of(date); }
 function getDhulHijjahDay() {
   const h = getHijriDate();
   return h.month === 12 ? h.day : null;

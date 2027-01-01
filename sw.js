@@ -49,7 +49,7 @@
 //      و i18n/content-pages.js و sync-manager / app / state-manager (.min)؛
 //      وحُذف js/sync-module.min.js من PRECACHE لأنه لم تعد تحمّله أي صفحة.
 // r56: إصلاحات الوصول والتنقل (القائمة، لوحة المفاتيح، التباين، إلغاء إعادة التحميل التلقائية).
-const CACHE_STATIC = 'zad-20270101-daily-r58';
+const CACHE_STATIC = 'zad-20270101-mushaf-r61';
 const CACHE_MUSHAF = 'zad-mushaf-v1';  /* خطوط وصفحات المصحف: تبقى عبر التحديثات */
 const CACHE_TAJWID = 'tilawa-runtime';  /* ملفات تشغيل محرّك التسميع (مسارها يحمل رقم الإصدار) */
 const CACHE_AUDIO  = 'zad-quran-audio-v1'; /* تلاوة: تُحفظ كما هي (opaque مسموح) */
@@ -70,7 +70,7 @@ const PRECACHE = [
   './js/quran-store.js', './js/quran-reader.js', './js/quran-audio.js',
   './js/data/quran/surahs.json', './js/data/quran/juz/01.json',
   './fonts/amiri-quran.woff2', './mushaf-quran.html',
-  './js/app.min.js', './js/adhkar-azkar.min.js', './js/ghars-stories.min.js', './js/diagnostics.min.js', './js/storage.min.js', './js/calendar.min.js',
+  './js/app.min.js', './js/adhkar-azkar.min.js', './js/ghars-stories.min.js', './js/diagnostics.min.js', './js/storage.min.js', './js/calendar.min.js', './js/hijri.js',
   /* P1-2: محرك المواقيت مُوطَّن محليًا بدل cdn.jsdelivr.net (المدرج في BYPASS
      أدناه، فكان يرفض تخزينه ويموت الحساب أوفلاين). 15 KB فقط.
      P1-7: وحدة إشعارات المواقيت.
@@ -103,7 +103,7 @@ const PRECACHE = [
   /* ── Z19: صفحات مُعلَن أنها تعمل أوفلاين بالكامل (محتواها مُضمَّن في الكود) ── */
   './qibla.html',                                   /* حساب اتجاه القبلة محلي بالكامل */
   './barnamaj.html',                                /* الوجهة الفعلية لاختصار "ورد اليوم" و redirect صفحة worship.html */
-  './mushaf-pages.html', './css/mushaf-pages.css', './js/mushaf-pages.js', './js/mushaf-hifz.js', './js/quran-store.js', './js/quran-audio.js',
+  './mushaf-pages.html', './css/mushaf-pages.css', './js/mushaf-pages.js', './js/mushaf-hifz.js', './js/mushaf-home.js', './js/quran-store.js', './js/quran-audio.js',
 './mushaf-quran.html', './js/quran-module.min.js',    /* قارئ المصحف: الصفحة نفسها + رسائل الخطأ المدمجة فيها أفضل من fallback الـ SW العام */
   './zakat.html', './js/ui/zakat-engine.js', './zakat-ahkam.html', './zakat-anwa.html',
   /* ── T22: الفقه اللحظي (ميراث · وصية · جنازة · قضاء · سفر · مسلم جديد) ── */

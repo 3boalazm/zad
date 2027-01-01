@@ -107,41 +107,32 @@ function getCurrentSeason() {
 
 /* ── الموسم القادم (للعد التنازلي) ───────────────────────────────────────── */
 function getNextSeason() {
-  const h = window.getHijriDate ? window.getHijriDate() : null;
-  if (!h) return null;
-
-  /* رتّب المواسم وابحث عن أقرب موسم قادم */
-  const upcoming = WORSHIP_SEASONS
+  if (!window.ZadHijri) return null;
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const current = getCurrentSeason();
+  return WORSHIP_SEASONS
+    .filter(s => !current || s.id !== current.id)
     .map(s => {
-      let monthsAway = s.month - h.month;
-      if (monthsAway < 0 || (monthsAway === 0 && h.day > s.range[1])) monthsAway += 12;
-      return { ...s, monthsAway };
+      const start = window.ZadHijri.next(s.month, s.range[0]);
+      return { ...s, start, daysAway: Math.round((start - today) / 864e5) };
     })
-    .filter(s => s.monthsAway > 0)
-    .sort((a, b) => a.monthsAway - b.monthsAway);
-
-  return upcoming[0] || null;
+    .sort((a, b) => a.daysAway - b.daysAway)[0] || null;
 }
 
 /* ── 3. عرض لوحة المواسم ─────────────────────────────────────────────────── */
 /* ── تسمية التاريخ الهجري بلغة الواجهة (Intl) بدل العربية الثابتة ───────── */
 function _zadLang(){ try { return localStorage.getItem('zad_lang') || 'ar'; } catch(e){ return 'ar'; } }
-function _zadHijriMonth(m, months){
-  const L = _zadLang();
-  if (L === 'ar') return months[m-1];
-  try { return new Intl.DateTimeFormat(L, {month:'long', calendar:'islamic-umalqura'}).format(new Date()); }
-  catch(e){ return months[m-1]; }
-}
-const _ZAD_TODAY = {ar:'📅 اليوم:', en:'📅 Today:', fr:"📅 Aujourd'hui :", id:'📅 Hari ini:', ur:'📅 آج:', bn:'📅 আজ:', tr:'📅 Bugün:'};
-const _ZAD_ERA   = {ar:'هـ', en:'AH', fr:'H', id:'H', ur:'ھ', bn:'হিজরি', tr:'H'};
-const _ZAD_UNIT  = {ar:['شهر','أشهر'], en:['month','months'], fr:['mois','mois'], id:['bulan','bulan'], ur:['ماہ','ماہ'], bn:['মাস','মাস'], tr:['ay','ay']};
-function _zadAway(n){
-  const L = _zadLang(); const u = (_ZAD_UNIT[L] || _ZAD_UNIT.ar)[n === 1 ? 0 : 1];
-  const T = {
-    ar: `بعد ${n} ${u} تقريباً`, en: `About ${n} ${u} away`, fr: `Dans environ ${n} ${u}`,
-    id: `Sekitar ${n} ${u} lagi`, ur: `تقریباً ${n} ${u} بعد`, bn: `প্রায় ${n} ${u} পরে`, tr: `Yaklaşık ${n} ${u} sonra`
-  };
-  return T[L] || T.ar;
+function _zadHijriMonth(m){ return window.ZadHijri.monthName(m, _zadLang()); }
+/* المدة بالأيام حتى شهر ونصف، ثم بالأشهر */
+function _zadAway(days){
+  const L = _zadLang(), months = days > 45, n = months ? Math.round(days / 29.5) : days;
+  if (L === 'ar') {
+    if (days === 1) return 'غدًا';
+    const u = months ? ['شهر','شهرين','أشهر','شهرًا'] : ['يوم','يومين','أيام','يومًا'];
+    return 'بعد ' + (n === 1 ? u[0] : n === 2 ? u[1] : n + ' ' + (n <= 10 ? u[2] : u[3]));
+  }
+  try { return new Intl.RelativeTimeFormat(L, { numeric: 'auto' }).format(n, months ? 'month' : 'day'); }
+  catch (e) { return String(n); }
 }
 
 function renderSeasonsHub() {
@@ -150,15 +141,8 @@ function renderSeasonsHub() {
 
   const current = getCurrentSeason();
   const next = getNextSeason();
-  const h = window.getHijriDate ? window.getHijriDate() : null;
-  const HIJRI_MONTHS = ['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
 
   let html = '';
-
-  /* التاريخ الحالي */
-  if (h) {
-    html += `<div class="season-today">${_ZAD_TODAY[_zadLang()]||_ZAD_TODAY.ar} ${h.day} ${_zadHijriMonth(h.month, HIJRI_MONTHS)} ${h.year} ${_ZAD_ERA[_zadLang()]||_ZAD_ERA.ar}</div>`;
-  }
 
   /* الموسم الحالي (إن وُجد) */
   if (current) {
@@ -183,7 +167,7 @@ function renderSeasonsHub() {
       <div class="season-next-card">
         <div class="season-next-label">الموسم القادم</div>
         <div class="season-next-name">${next.icon} ${next.name}</div>
-        <div class="season-next-away">${_zadAway(next.monthsAway)}</div>
+        <div class="season-next-away">${_zadAway(next.daysAway)}</div>
       </div>`;
   }
 
@@ -202,7 +186,7 @@ function renderSeasonsHub() {
   html += `</div>`;
 
   /* كل المواسم (تقويم سنوي) */
-  html += `<div class="recurring-title">التقويم الإسلامي السنوي</div>`;
+  html += `<div class="recurring-title">مواسم السنة</div>`;
   html += `<div class="all-seasons">`;
   WORSHIP_SEASONS.forEach(s => {
     const isCurrent = current && current.id === s.id;
@@ -210,7 +194,7 @@ function renderSeasonsHub() {
       <div class="year-season ${isCurrent ? 'is-current' : ''} ${s.isMajor ? 'is-major' : ''}" style="--sc:${s.color}">
         <span class="ys-icon">${s.icon}</span>
         <span class="ys-name">${s.name}</span>
-        <span class="ys-month">${_zadHijriMonth(s.month, HIJRI_MONTHS)}</span>
+        <span class="ys-month">${_zadHijriMonth(s.month)}</span>
       </div>`;
   });
   html += `</div>`;
@@ -225,7 +209,7 @@ function checkSeasonalNotifications() {
   if (typeof addNotif !== 'function') return;
 
   /* تنبيه قبل الموسم الكبير بشهر */
-  if (next && next.isMajor && next.monthsAway === 1) {
+  if (next && next.isMajor && next.daysAway <= 30) {
     const key = `zad_notif_${next.id}_${new Date().getFullYear()}`;
     if (!localStorage.getItem(key)) {
       addNotif(next.icon, `استعد لـ${next.name}`, 'اقترب موسم عظيم — جهّز نيتك وخطتك');
@@ -377,5 +361,6 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 window.WORSHIP_SEASONS = WORSHIP_SEASONS;
+window.addEventListener('zad:rollover', e => { if (e.detail && e.detail.day) renderSeasonsHub(); });
 window.getCurrentSeason = getCurrentSeason;
 window.getNextSeason = getNextSeason;

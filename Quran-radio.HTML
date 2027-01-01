@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;700&family=Amiri:wght@400;700&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;700&family=Amiri:wght@400;700&display=swap"></noscript>
 
+<script src="js/hijri.js"></script>
 <script>
 /* ── Instant theme restore ── */
 (function(){
@@ -129,7 +130,6 @@ body {
   display: none;
   position: fixed; inset: 0;
   background: rgba(0,0,0,.5);
-  backdrop-filter: blur(4px);
   z-index: 9999;
   transition: opacity .3s;
 }
@@ -747,12 +747,19 @@ html[data-theme="oled"] .bottom-bar {
   background: rgba(20,31,28,.97);
 }
 
+/* المشغّل بجوار القائمة لا تحتها، والأزرار العائمة فوقه لا عليه */
+@media (min-width: 769px) { .bottom-bar { right: 260px; } }
+#zad-pwa-fab, body .zad-tkbr-fab { bottom: calc(112px + env(safe-area-inset-bottom)) !important; }
+#zad-cmd-fab { bottom: calc(184px + env(safe-area-inset-bottom)) !important; }
+
 /* قبضة السحب */
 .bb-handle {
-  width: 40px; height: 4px; border-radius: 2px;
-  background: var(--border); margin: 8px auto 4px;
+  /* min-* تلغي حد الـ44px العام الذي كان يحوّل المقبض إلى مربّع */
+  width: 64px; height: 18px; min-width: 0; min-height: 0;
+  display: grid; place-items: center; margin: 0 auto;
   cursor: pointer; flex-shrink: 0;
 }
+.bb-handle::before { content: ''; width: 40px; height: 4px; border-radius: 2px; background: var(--border); }
 
 /* الصف المصغّر — أفقي */
 .bb-mini {
@@ -904,16 +911,17 @@ html[data-theme="oled"] .bb-ctrl-play { background: var(--sys-green); color: #00
    TOAST
 ════════════════════════════════════════════════ */
 .toast {
-  position: fixed; bottom: 72px; left: 50%;
-  transform: translateX(-50%) translateY(80px);
+  position: fixed; bottom: calc(112px + env(safe-area-inset-bottom)); left: 50%;
+  opacity: 0; visibility: hidden;
+  transform: translateX(-50%) translateY(20px);
   background: var(--green-deep); color: #fff;
   border-radius: 99px; padding: 10px 22px;
   font-size: 13px; font-weight: 700;
   box-shadow: 0 8px 32px rgba(14,59,46,.35);
-  z-index: 2000; transition: transform .3s cubic-bezier(.22,.68,0,1.2);
+  z-index: 2000; transition: transform .3s cubic-bezier(.22,.68,0,1.2), opacity .2s, visibility .2s;
   white-space: nowrap; pointer-events: none;
 }
-.toast.show { transform: translateX(-50%) translateY(0); }
+.toast.show { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
 html[data-theme="dark"] .toast,
 html[data-theme="oled"] .toast { background: var(--sys-green); color: #001a08; }
 
@@ -969,7 +977,6 @@ html[data-theme="oled"] .stream-error-banner { background: rgba(239,68,68,.12); 
   .radio-hero h1 { font-size: 20px; }
   .toolbar-row { flex-direction: column; align-items: stretch; }
   .search-wrap { min-width: unset; }
-  .bottom-bar { padding: 8px 14px; }
 }
 
 /* ── Lang dropdown: أول layer دايماً ── */
@@ -978,8 +985,8 @@ html[data-theme="oled"] .stream-error-banner { background: rgba(239,68,68,.12); 
   position: fixed !important;
   z-index: 10500 !important;
 }
-/* تأكد الـ sidebar مش بيحجب */
-.sidebar, aside { overflow: visible !important; }
+/* القائمة تتمرّر داخل نفسها (كانت overflow:visible فتُقطع على الشاشات العريضة) */
+.sidebar { overflow: hidden auto; overscroll-behavior: contain; }
 
 
 /* ════════════════ Mobile Responsive Fix ════════════════ */
@@ -989,7 +996,7 @@ html[data-theme="oled"] .stream-error-banner { background: rgba(239,68,68,.12); 
     position: fixed !important;
     top: 0; right: -100%; bottom: 0;
     width: 280px !important;
-    z-index: 9000;
+    z-index: 10000; /* فوق طبقة التعتيم (9999) وإلا غطّى البلور القائمة */
     transition: right .3s ease;
     overflow-y: auto;
   }
@@ -1069,7 +1076,6 @@ html[data-theme="oled"] .stream-error-banner { background: rgba(239,68,68,.12); 
       <a href="prayers.html"><span class="ico">🕌</span><span>مواقيت الصلاة</span></a>
       <a href="qibla.html"><span class="ico">🧭</span><span>اتجاه القبلة</span></a>
       <a href="hijri.html"><span class="ico">🗓️</span><span>التقويم الهجري</span></a>
-      <a href="taqweem.html"><span class="ico">🗓️</span><span>التقويم السنوي</span></a>
       <div class="nav-sep">القرآن والعبادة</div>
       <a href="mushaf.html"><span class="ico">📖</span><span>الورد القرآني</span></a>
       <a href="mushaf-quran.html"><span class="ico">🕋📖</span><span>المصحف الشريف</span></a>

@@ -17,17 +17,7 @@
 
   const DHUL = 12;
 
-  function hijriOf(date) {
-    try {
-      const f = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {
-        day: 'numeric', month: 'numeric', year: 'numeric',
-      });
-      const p = f.formatToParts(date || new Date());
-      const g = t => parseInt(p.find(x => x.type === t).value, 10);
-      const out = { y: g('year'), m: g('month'), d: g('day') };
-      return (out.y && out.m && out.d) ? out : null;
-    } catch (e) { return null; }
-  }
+  function hijriOf(date) { return window.ZadHijri.of(date || new Date()); }
 
   function startOfDay(d) {
     const x = new Date(d || new Date());

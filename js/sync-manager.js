@@ -64,7 +64,7 @@
     /* القرآن: الورد، الختمة، الحفظ، التسميع، القارئ، العلامات */
     'zad_wird_v1', 'zad_khatma_v1', 'zad_khatma_plan', 'zad_srs_v1', 'zad_tasmee_history',
     'zad_quran_prefs', 'zad_quran_last', 'zad_quran_bm', 'zad_quran_reciter',
-    'zad_mushaf_bm', 'zad_mfont', 'zad_custom_from', 'zad_custom_to',
+    'zad_mushaf_bm', 'zad_mushaf_pages', 'zad_mfont', 'zad_custom_from', 'zad_custom_to',
     /* الصلاة والتقويم */
     'zad_iqama_v1', 'zad_prayer_notif', 'zad_prayer_method', 'zad_prayer_method_id',
     'zad_prayer_madhab', 'zad_ten_days_method', 'zad_hijri_offset', 'zad_reminders',

@@ -8,10 +8,7 @@
 const HIJRI_SETTING_KEY = 'zad_hijri_offset';
 
 /* الإزاحة اليدوية: يختارها المستخدم من الإعدادات (+1/-1/0) */
-function getHijriOffset() {
-  const n = parseInt(localStorage.getItem(HIJRI_SETTING_KEY) || '0', 10);
-  return (isNaN(n) || n < -3 || n > 3) ? 0 : n;   /* P3-4: حدّ آمن ±3 أيام */
-}
+function getHijriOffset() { return window.ZadHijri.offset(); }
 function setHijriOffset(n) {
   const v = Math.max(-3, Math.min(3, parseInt(n, 10) || 0));   /* P3-4 */
   localStorage.setItem(HIJRI_SETTING_KEY, String(v));
@@ -29,50 +26,9 @@ function _toLatinDigits(v) {
 }
 window._toLatinDigits = _toLatinDigits;
 
-/* ── الطريقة الأساسية: islamic-umalqura (التقويم السعودي الرسمي) ─────────── */
+/* الحساب كله في js/hijri.js (أم القرى + إزاحة المستخدم) */
 function getHijriDateAccurate(date = new Date()) {
-  const offset = getHijriOffset();
-  const adjusted = new Date(date);
-  adjusted.setDate(adjusted.getDate() + offset);
-
-  try {
-    /* P0-5: 'ar-SA' تُخرج أرقاماً عربية مشرقية (١٤٤٨) و parseInt() عليها = NaN،
-       فكان التاريخ الهجري يظهر «NaN undefined NaN هـ» في لوحة التحكم والإعدادات
-       ويُخزَّن كذلك في zad_hijri_today. الحل: nu-latn + مُطبِّع أرقام احتياطي. */
-    const fmt = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn', {
-      day: 'numeric', month: 'numeric', year: 'numeric'
-    });
-    const parts = fmt.formatToParts(adjusted);
-    const get = type => {
-      const n = parseInt(_toLatinDigits(parts.find(p => p.type === type)?.value || '0'), 10);
-      return isNaN(n) ? 0 : n;
-    };
-    const h = { year: get('year'), month: get('month'), day: get('day'), source: 'umalqura' };
-    /* إن فشل التحليل لسبب ما نسقط إلى المرجع الثابت بدل عرض NaN */
-    if (!h.year || !h.month || !h.day) return getHijriDateFallback(adjusted);
-    return h;
-  } catch {
-    /* Fallback: المرجع الثابت المبرمج في app.js الأصلي */
-    return getHijriDateFallback(adjusted);
-  }
-}
-
-/* Fallback: نفس خوارزمية app.js الأصلية (تعمل بدون Intl) */
-function getHijriDateFallback(date) {
-  const HIJRI_REF = {
-    greg: new Date(2026, 4, 18, 0, 0, 0),
-    year: 1447, month: 12, day: 1
-  };
-  const MONTH_LEN = [30,29,30,29,30,29,30,29,30,29,30,29];
-  const diffDays = Math.round((date - HIJRI_REF.greg) / 86400000);
-  let { year, month, day } = HIJRI_REF;
-  let d = (day - 1) + diffDays;
-  if (d >= 0) {
-    while (d >= MONTH_LEN[month - 1]) { d -= MONTH_LEN[month - 1]; month++; if (month > 12) { month = 1; year++; } }
-  } else {
-    while (d < 0) { month--; if (month < 1) { month = 12; year--; } d += MONTH_LEN[month - 1]; }
-  }
-  return { year, month, day: d + 1, source: 'fallback' };
+  return Object.assign(window.ZadHijri.of(date), { source: 'umalqura' });
 }
 
 /* Override الدالة الأصلية في app.js */

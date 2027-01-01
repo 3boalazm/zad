@@ -10,6 +10,7 @@
 <meta name="theme-color" content="#0e3b2e">
 <link rel="manifest" href="manifest.json">
 
+<script src="js/hijri.js"></script>
 <script src="js/web-fonts.js" data-f="IBM+Plex+Sans+Arabic:wght@300;400;500;700"></script>
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;700&display=swap"></noscript>
 <link rel="stylesheet" href="css/style.min.css">
@@ -386,15 +387,7 @@ html[data-theme="dark"] .chart-fallback b,html[data-theme="oled"] .chart-fallbac
 /* كان المرجع مثبّتًا على 1 ذي الحجة 1447 → تبقى لوحة «حصاد العشر» تعرض
    عشرَ سنةٍ مضت مهما مرّ الزمن. الآن يُحسب مرجع السنة الهجرية الحالية. */
 const HASAD_HIJRI_REF = (function () {
-  function hp(d) {
-    try {
-      const f = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day:'numeric', month:'numeric', year:'numeric' });
-      const p = f.formatToParts(d);
-      const g = t => parseInt(p.find(x => x.type === t).value, 10);
-      const h = { y: g('year'), m: g('month'), d: g('day') };
-      return h.y ? h : null;
-    } catch (e) { return null; }
-  }
+  function hp(d) { return window.ZadHijri.of(d); }
   function dhulStart(y) {
     const est = Date.UTC(2026, 4, 18) + Math.round((y - 1447) * 354.367 * 86400000);
     for (let off = -20; off <= 20; off++) {

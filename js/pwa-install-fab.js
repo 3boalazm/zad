@@ -68,6 +68,7 @@
       '@media(max-width:768px){#zad-pwa-fab{bottom:calc(84px + env(safe-area-inset-bottom, 0px));left:16px;}}',
       /* entrada */
       '#zad-pwa-fab.visible{transform:translateY(0);opacity:1}',
+      'body.zad-menu-open #zad-pwa-fab{opacity:0;pointer-events:none}',
       /* hover */
       '#zad-pwa-fab:hover{',
         'transform:translateY(-3px) scale(1.02);',

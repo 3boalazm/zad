@@ -95,12 +95,7 @@ const ZadDay = (() => {
     return p ? k + ':' + p : add(k, -1) + ':isha';
   }
   /* السنة الهجرية — تتجدد بها علامات المواسم (العشر، عرفة) */
-  function hijriYear(d) {
-    try {
-      const p = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { year: 'numeric' }).formatToParts(d || new Date());
-      return parseInt(p.find(x => x.type === 'year').value, 10) || 0;
-    } catch { return 0; }
-  }
+  function hijriYear(d) { return window.ZadHijri.of(d || new Date()).y; }
   return { key, today, parse, add, times, period, prayer, hijriYear, yesterday: () => add(today(), -1) };
 })();
 window.ZadDay = ZadDay;
@@ -488,7 +483,7 @@ const ZadState = (() => {
     _state = load();
     _baseJson = JSON.stringify(_state);
     const r = rollover();
-    if (r.day || r.period || r.prayer) save();
+    if (r.day || r.period || r.prayer) flush();   /* فورًا: صفحات تقرأ التخزين مباشرة عند الفتح كانت ترى علامات الأمس */
     /* مزامنة مع window.STATE لو app.js بيستخدمه */
     window.STATE = _state;
     console.log(`[ZadState] v${STATE_VERSION} — streak: ${_state.streak}`);

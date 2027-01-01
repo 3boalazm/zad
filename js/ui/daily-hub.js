@@ -51,12 +51,7 @@ const ZadDailyHub = (() => {
   }
 
   /* التاريخ الهجري (Umm al-Qura) — نفس منطق barnamaj */
-  function hijri() {
-    try {
-      const p = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day:'numeric', month:'numeric' }).formatToParts(new Date());
-      return { d: +(p.find(x => x.type==='day').value), m: +(p.find(x => x.type==='month').value) };
-    } catch (e) { return null; }
-  }
+  function hijri() { return window.ZadHijri.of(new Date()); }
 
   /* مناسبات اليوم — نفس منطق barnamaj، لكن بصيغة خطوات قصيرة قابلة للنقر */
   function occasions(worship) {

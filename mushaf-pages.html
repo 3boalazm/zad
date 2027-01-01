@@ -4,57 +4,122 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0e3b2e">
-<title>مصحف الصفحات — زاد</title>
-<meta name="description" content="مصحف المدينة طبعة 1405هـ ومصحف الشمرلي، بالتلاوة والتفسير والقراءات والمتشابهات والتسميع.">
+<title>المصحف — زاد</title>
+<meta name="description" content="مصحف كامل: متابعة القراءة والفهرس والختمات والعلامات والملاحظات، بالتلاوة والتفسير والقراءات والمتشابهات والتسميع.">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/mushaf-pages.css">
 </head>
 <body>
-<a class="skip" href="#stage">انتقل إلى الصفحة</a>
-<h1 class="sr-only">مصحف الصفحات</h1>
-<header class="bar">
-  <a class="btn" href="index.html" aria-label="الرئيسية">→</a>
-  <button type="button" class="title" id="btn-index" aria-haspopup="dialog">
-    <strong id="t-surah">المصحف</strong><span id="t-info"></span>
-  </button>
-  <select id="edition" aria-label="طبعة المصحف">
-    <option value="tajweed">ملوّن (تجويد)</option>
-    <option value="1405">1405هـ</option>
-    <option value="shamarly">شمرلي (تجريبي)</option>
-  </select>
-  <button type="button" class="btn" id="btn-colors" aria-pressed="false" aria-label="تلوين الموضوعات" title="تلوين الموضوعات">🎨</button>
-  <button type="button" class="btn" id="btn-theme" aria-label="تغيير المظهر">🌓</button>
-</header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5V20h-5.5v-5h-5v5H4z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.6-4.6"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5C9.5 4.8 6.500 4.500 3.500 5v13c3-.5 6-.2 8.500 1.500 2.500-1.700 5.500-2 8.500-1.500V5c-3-.5-6-.2-8.500 1.500zM12 6.500v13"/></symbol>
+  <symbol id="i-mark" viewBox="0 0 24 24"><path d="M7 4h10v16l-5-4-5 4z"/></symbol>
+  <symbol id="i-khatma" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.600-5.900"/><path d="M20 4v4.500h-4.500M8.500 12.500l2.500 2.500 4.500-5"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M6 4h12v10l-5 6H6zM13 20v-6h5M9 8.500h6M9 11.500h4"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h10M18 17h2"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="16" cy="17" r="2"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7.500V12l3 2"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 4 2.400 5 5.600.7-4.100 3.800 1.100 5.500-5-2.800-5 2.800 1.100-5.500L4 9.700 9.600 9z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9.500 6 6 6-6"/></symbol>
+  <symbol id="i-down2" viewBox="0 0 24 24"><path d="M12 4v11m-4.500-4 4.500 4.500 4.500-4.500M5 20h14"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.500h4V7M7 7l1 13h8l1-13"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m14.500 6-6 6 6 6"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="m9.500 6 6 6-6 6"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="5.500" r="1.300"/><circle cx="12" cy="12" r="1.300"/><circle cx="12" cy="18.500" r="1.300"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.500v13l10.500-6.500z"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="4" width="6" height="10" rx="3"/><path d="M6 11.500a6 6 0 0 0 12 0M12 17.500V20"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M5 11V9.500A2.500 2.500 0 0 1 7.500 7H19m-3-3 3 3-3 3M19 13v1.500a2.500 2.500 0 0 1-2.500 2.500H5m3 3-3-3 3-3"/></symbol>
+  <symbol id="i-text" viewBox="0 0 24 24"><path d="M5 6h14M8 10.500h11M5 15h14M10 19.500h9"/></symbol>
+</defs></svg>
+<h1 class="sr-only">المصحف</h1>
 
-<main id="stage" tabindex="-1">
-  <div id="page" class="page" aria-hidden="true"></div>
-  <div id="ayat" class="sr-only" role="group" aria-label="آيات الصفحة"></div>
-</main>
-<p id="sr-status" class="sr-only" role="status"></p>
-
-<div id="player" class="player" hidden>
-  <button type="button" class="btn" id="p-prev" aria-label="الآية السابقة">⏭</button>
-  <button type="button" class="btn" id="p-toggle" aria-label="تشغيل أو إيقاف">⏸</button>
-  <button type="button" class="btn" id="p-next" aria-label="الآية التالية">⏮</button>
-  <span id="p-info"></span>
-  <button type="button" class="btn" id="p-stop" aria-label="إغلاق المشغّل">✕</button>
+<!-- ── الواجهة ─────────────────────────────────────────────── -->
+<div id="home" class="home" data-tab="index">
+  <a class="skip" href="#panel">انتقل إلى المحتوى</a>
+  <header class="hero">
+    <svg class="arch" viewBox="0 0 400 300" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+      <path d="M40 300V150C40 84 128 62 200 8c72 54 160 76 160 142v150"/>
+      <path d="M54 300V154C54 96 134 74 200 26c66 48 146 70 146 128v146"/>
+    </svg>
+    <div class="hero-bar">
+      <a class="ico" href="index.html" aria-label="الرئيسية"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg></a>
+      <form id="search" role="search">
+        <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+        <input type="search" id="q" enterkeyhint="search" autocomplete="off" placeholder="سورة أو آية أو رقم صفحة" aria-label="ابحث في المصحف">
+      </form>
+    </div>
+    <section class="resume" aria-label="متابعة القراءة">
+      <p id="resume-label">آخر ما قرأت</p>
+      <p id="resume-surah">…</p>
+      <p id="resume-page"></p>
+      <button type="button" class="cta" id="resume-go"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><span id="resume-text">متابعة القراءة</span></button>
+    </section>
+  </header>
+  <main id="panel" tabindex="-1"><p id="boot" class="muted pad" role="status">جارٍ فتح المصحف…</p></main>
+  <nav class="tabbar" aria-label="أقسام المصحف">
+    <button type="button" data-tab="index"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><span>الفهرس</span></button>
+    <button type="button" data-tab="marks"><svg class="ic" aria-hidden="true"><use href="#i-mark"/></svg><span>المرجعيات</span></button>
+    <button type="button" data-tab="khatmas"><svg class="ic" aria-hidden="true"><use href="#i-khatma"/></svg><span>الختمات</span></button>
+    <button type="button" data-tab="notes"><svg class="ic" aria-hidden="true"><use href="#i-note"/></svg><span>الملاحظات</span></button>
+    <button type="button" data-tab="settings"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span>الإعدادات</span></button>
+  </nav>
 </div>
 
-<div id="tasmee" class="player" hidden>
-  <span id="tm-status" role="status">جارٍ التجهيز…</span>
-  <progress id="tm-progress" max="1" value="0" hidden></progress>
-  <button type="button" class="btn" id="tm-peek">إظهار</button>
-  <button type="button" class="btn" id="tm-stop">إنهاء</button>
+<!-- ── القارئ ──────────────────────────────────────────────── -->
+<div id="reader" class="reader" hidden>
+  <a class="skip" href="#stage">انتقل إلى الصفحة</a>
+  <header class="bar">
+    <button type="button" class="ico" id="btn-back" aria-label="رجوع إلى واجهة المصحف"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button>
+    <button type="button" class="title" id="btn-title"><strong id="t-surah">المصحف</strong><span id="t-info"></span></button>
+    <button type="button" class="ico" id="btn-pin" aria-pressed="false" aria-label="علامة على الصفحة"><svg class="ic" aria-hidden="true"><use href="#i-mark"/></svg></button>
+    <button type="button" class="ico" id="btn-more" aria-haspopup="dialog" aria-label="العرض والصوت"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg></button>
+  </header>
+
+  <main id="stage" tabindex="-1">
+    <div id="track" aria-hidden="true"></div>
+    <div id="ayat" class="sr-only" role="group" aria-label="آيات الصفحة"></div>
+    <div id="fail" class="fail" hidden>
+      <p id="fail-text">تعذّر تحميل الصفحة. تأكّد من الاتصال.</p>
+      <button type="button" class="btn primary" id="fail-retry">إعادة المحاولة</button>
+      <button type="button" class="btn" id="fail-alt">افتحها بطبعة ١٤٠٥هـ</button>
+    </div>
+  </main>
+  <p id="sr-status" class="sr-only" role="status"></p>
+
+  <div id="player" class="player" hidden>
+    <button type="button" class="btn" id="p-prev" aria-label="الآية السابقة">⏭</button>
+    <button type="button" class="btn" id="p-toggle" aria-label="تشغيل أو إيقاف">⏸</button>
+    <button type="button" class="btn" id="p-next" aria-label="الآية التالية">⏮</button>
+    <span id="p-info"></span>
+    <button type="button" class="btn" id="p-stop" aria-label="إغلاق المشغّل">✕</button>
+  </div>
+
+  <div id="tasmee" class="player" hidden>
+    <span id="tm-status" role="status">جارٍ التجهيز…</span>
+    <progress id="tm-progress" max="1" value="0" hidden></progress>
+    <button type="button" class="btn" id="tm-peek">إظهار</button>
+    <button type="button" class="btn" id="tm-stop">إنهاء</button>
+  </div>
+
+  <footer class="bar">
+    <output id="seek-label" for="seek"></output>
+    <div class="seek">
+      <button type="button" class="ico" id="btn-prev" aria-label="الصفحة السابقة"><svg class="ic" aria-hidden="true"><use href="#i-prev"/></svg></button>
+      <input id="seek" type="range" min="1" max="604" value="1" aria-label="الصفحة">
+      <button type="button" class="ico" id="btn-next" aria-label="الصفحة التالية"><svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></button>
+    </div>
+    <div class="tools">
+      <button type="button" id="btn-play"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span>تلاوة</span></button>
+      <button type="button" id="btn-tafsir" aria-haspopup="dialog"><svg class="ic" aria-hidden="true"><use href="#i-text"/></svg><span>تفسير</span></button>
+      <button type="button" id="btn-hifz" aria-haspopup="dialog"><svg class="ic" aria-hidden="true"><use href="#i-repeat"/></svg><span>حفظ</span></button>
+      <button type="button" id="btn-tasmee" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg><span>تسميع</span></button>
+    </div>
+  </footer>
 </div>
 
-<footer class="bar">
-  <button type="button" class="btn" id="btn-prev" aria-label="الصفحة السابقة">› السابقة</button>
-  <input id="page-no" type="number" min="1" max="604" inputmode="numeric" aria-label="رقم الصفحة">
-  <button type="button" class="btn" id="btn-play">▶ تلاوة</button>
-  <button type="button" class="btn" id="btn-tasmee">🎙 تسميع</button>
-  <button type="button" class="btn" id="btn-next" aria-label="الصفحة التالية">التالية ‹</button>
-</footer>
+<div id="toast" class="toast" role="status"></div>
 
 <dialog id="sheet" aria-labelledby="sheet-title">
   <div class="sheet-head">
@@ -69,6 +134,7 @@
 <script src="js/quran-store.js"></script>
 <script src="js/quran-audio.js"></script>
 <script src="js/mushaf-hifz.js"></script>
+<script src="js/mushaf-home.js"></script>
 <script src="js/mushaf-pages.js"></script>
 </body>
 </html>

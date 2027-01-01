@@ -605,15 +605,7 @@
     try { return Number(n).toLocaleString('ar-EG'); } catch (e) { return String(n); }
   }
 
-  function hijriToday() {
-    try {
-      var s = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', {
-        day: 'numeric', month: 'long', year: 'numeric'
-      }).format(new Date());
-      /* بعض إصدارات ICU بتضيف «هـ» بنفسها — منع التكرار */
-      return /ه(\u0640)?\s*$/.test(s) ? s : s + ' هـ';
-    } catch (e) { return ''; }
-  }
+  function hijriToday() { return window.ZadHijri.label(); }
 
   /* ══ ٦ · المحرّك: يرسم البطاقة ══════════════════════════════════════════ */
   function resolveTemplate(o, p) {

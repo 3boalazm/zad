@@ -30,7 +30,6 @@
     { href: 'prayers.html',      icon: '🕌', label: 'مواقيت الصلاة',   section: 'sec-prayer' },
     { href: 'qibla.html',        icon: '🧭', label: 'اتجاه القبلة',    section: 'sec-prayer' },
     { href: 'hijri.html',        icon: '🗓️', label: 'التقويم الهجري',  section: 'sec-prayer' },
-    { href: 'taqweem.html',      icon: '📆', label: 'التقويم السنوي',   section: 'sec-prayer' },
     { href: 'barnamaj.html',     icon: '📅', label: 'برنامج اليوم',     section: 'sec-prayer' },
 
     { sep: 'القرآن الكريم', id: 'sec-quran' },
@@ -436,20 +435,32 @@
     /* إخفاء زر fab-ai القديم لو موجود (ليبقى شريط واحد فقط) */
     .fab-ai{ display:none !important; }
 
-    /* الإشعارات تفتح أسفل الهيدر */
-    .main .topbar .notif-wrap{ position:relative !important; }
+    /* الإشعارات تفتح أسفل الهيدر وبمحاذاته هو لا بمحاذاة الجرس: الجرس على يسار
+       الشاشة في العربية، فكانت اللوحة تمتد منه إلى خارجها */
+    .main .topbar .tb-right,
+    .main .topbar .notif-wrap{ position:static !important; }
     .main .topbar .notif-dropdown{
       position:absolute !important;
       top:calc(100% + 12px) !important;
       bottom:auto !important;
-      left:auto !important;
-      right:0 !important;
-      transform:translateY(0) !important;
-      transform-origin:top right !important;
+      inset-inline-start:auto !important;
+      inset-inline-end:0 !important;
+      width:min(380px, 100%) !important;
+      transform:none !important;
       max-height:60vh !important;
-      max-width:calc(100vw - 32px) !important;
       overflow-y:auto !important;
       z-index:var(--z-popup,800) !important;
+    }
+  }
+  /* التابلت والشاشات الأكبر: تحت الجرس مباشرة، وفوق محتوى الصفحة لا خلفه */
+  @media(min-width:769px){
+    .main .topbar{ position:relative !important; z-index:var(--z-topbar,60) !important; }
+    .main .topbar .tb-right,
+    .main .topbar .notif-wrap{ position:static !important; }
+    .main .topbar .notif-dropdown{
+      position:absolute; top:calc(100% + 8px); left:auto; right:auto;
+      inset-inline-start:auto; inset-inline-end:0;
+      width:min(360px, 100%); transform:none !important; max-height:60vh;
     }
   }`;
 

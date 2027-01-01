@@ -3308,12 +3308,14 @@ function ZadFmtHijri(day, month, year, date) {
   const suffix = { ar:'هـ', ur:'ہجری', bn:'হিজরি', en:'AH', fr:'H', id:'H', tr:'H' }[L] || 'AH';
   if (L === 'ar') return `${day} ${ZAD_HIJRI_MONTHS[month - 1]} ${year} ${suffix}`;
   try {
+    /* التاريخ بعد إزاحة المستخدم، كي لا يختلف اليوم بين العربية وغيرها */
+    const at = new Date(d.getFullYear(), d.getMonth(), d.getDate() + window.ZadHijri.offset(), 12);
     const parts = new Intl.DateTimeFormat(ZAD_LOCALES[L] + '-u-ca-islamic-umalqura',
-      { day:'numeric', month:'long', year:'numeric' }).formatToParts(d);
+      { day:'numeric', month:'long', year:'numeric' }).formatToParts(at);
     const pick = t => (parts.find(p => p.type === t) || {}).value || '';
     if (pick('day') && pick('month') && pick('year')) return `${pick('day')} ${pick('month')} ${pick('year')} ${suffix}`;
   } catch (e) {}
-  return `${day} ${ZAD_HIJRI_MONTHS[month - 1]} ${year} ${suffix}`;
+  return `${day} ${window.ZadHijri.monthName(month, L)} ${year} ${suffix}`;
 }
 function ZadFmtGreg(date) {
   const L = zadLangNow();
