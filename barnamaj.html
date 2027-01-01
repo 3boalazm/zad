@@ -19,41 +19,72 @@
 html,body{font-family:'IBM Plex Sans Arabic','Tajawal',system-ui,sans-serif}
 h1,h2,h3,.page-title,.brand-name{font-family:'ThmanyahSans','IBM Plex Sans Arabic',sans-serif}
 
-.bz-hero{background:linear-gradient(135deg,#1a5d47,#2a7a5f 60%,#8a6a1f 150%);border-radius:22px;padding:26px 22px;color:#fff;margin-bottom:16px;position:relative;overflow:hidden}
-.bz-hero::after{content:'🕌';position:absolute;top:14px;left:18px;font-size:54px;opacity:.15}
-.bz-hero h1{font-size:23px;font-weight:900;margin-bottom:8px}
-.bz-hero p{font-size:13px;color:rgba(255,255,255,.85);line-height:1.9;max-width:560px}
-.bz-now{background:var(--gold-pale);border:1.5px solid rgba(201,161,74,.4);border-radius:14px;padding:13px 16px;margin-bottom:14px;font-size:13.5px;font-weight:700;color:var(--gold-dark);display:flex;align-items:center;gap:9px}
-html[data-theme="dark"] .bz-now,html[data-theme="oled"] .bz-now{color:var(--sys-yellow)}
-.bz-win{background:var(--card);border:1.5px solid var(--border);border-radius:16px;padding:16px 18px;margin-bottom:11px;box-shadow:var(--shadow-sm);transition:all .25s;position:relative;overflow:hidden}
-.bz-win.active{border-color:var(--gold);box-shadow:0 8px 26px -10px rgba(201,161,74,.5)}
-.bz-win.active::before{content:'';position:absolute;top:0;right:0;width:5px;height:100%;background:linear-gradient(180deg,var(--gold),var(--green-soft))}
-.bz-win .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
-.bz-win .nm{font-size:15px;font-weight:800;color:var(--green-deep);display:flex;align-items:center;gap:8px}
-html[data-theme="dark"] .bz-win .nm,html[data-theme="oled"] .bz-win .nm{color:var(--sys-green)}
-.bz-win .dur{font-size:10.5px;font-weight:700;color:var(--muted);background:var(--sand);border-radius:99px;padding:4px 10px;white-space:nowrap}
-.bz-win .now-tag{font-size:10px;font-weight:800;color:#2b2108;background:var(--gold);border-radius:99px;padding:3px 9px}
-.bz-win .tasks{font-size:12.5px;color:var(--ink);line-height:1.9;margin-bottom:8px}
-.bz-win .scr{font-size:11px;color:var(--muted);background:var(--green-pale);border-radius:9px;padding:7px 10px;line-height:1.7;margin-bottom:9px}
-html[data-theme="dark"] .bz-win .scr,html[data-theme="oled"] .bz-win .scr{background:rgba(77,216,102,.07)}
-.bz-links{display:flex;gap:7px;flex-wrap:wrap}
-.bz-links a{font-size:11.5px;font-weight:700;text-decoration:none;color:var(--green-deep);background:var(--sand);border:1px solid var(--border);border-radius:10px;padding:6px 11px;transition:all .2s}
-.bz-links a:hover{border-color:var(--green-soft);background:var(--green-pale)}
-html[data-theme="dark"] .bz-links a,html[data-theme="oled"] .bz-links a{color:var(--sys-green)}
-
-/* أعمال العشر المفصّلة */
-.bz-section{margin:22px 0 10px}
-.bz-section-title{font-size:14px;font-weight:800;color:var(--green-deep);display:flex;align-items:center;gap:8px;margin-bottom:10px;padding-bottom:8px;border-bottom:1.5px solid var(--border)}
-html[data-theme="dark"] .bz-section-title,html[data-theme="oled"] .bz-section-title{color:var(--sys-green)}
-.bz-act{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:13px 15px;margin-bottom:8px;transition:border-color .2s}
-.bz-act:hover{border-color:rgba(201,161,74,.4)}
-.bz-act-head{font-size:13.5px;font-weight:800;color:var(--ink);margin-bottom:5px;display:flex;align-items:center;gap:8px}
-.bz-act-body{font-size:12.5px;color:var(--muted);line-height:1.8}
-.bz-act-hadith{font-family:'Amiri',serif;font-size:15px;color:var(--green-deep);line-height:2;margin:6px 0;direction:rtl}
+/* البرنامج: الآن، ثم أربعة أقسام. كل مجموعة قائمة واحدة بصفوف لا بطاقات منفصلة */
+.bz-now{display:grid;grid-template-columns:1fr auto;gap:14px 18px;align-items:center;padding:20px;margin-bottom:12px;border-radius:20px;color:#fff;background:linear-gradient(135deg,#0e3b2e,#1f5e4b)}
+.bz-now-lbl{font-size:12px;color:rgba(255,255,255,.78)}
+.bz-now strong{display:block;margin:4px 0 6px;font:900 20px/1.5 'ThmanyahSans','Tajawal',sans-serif}
+.bz-now p{margin:0 0 12px;font-size:13.5px;line-height:1.8;color:rgba(255,255,255,.9)}
+.bz-now .bz-links a{background:rgba(255,255,255,.14);border-color:transparent;color:#fff}
+.bz-now .prog-ring{position:relative;width:84px;height:84px}
+.bz-now .prog-ring svg{width:84px;height:84px}
+.bz-now .prog-ring circle:first-child{stroke:rgba(255,255,255,.18)}
+.bz-now .ring-pct{position:absolute;inset:0;display:grid;place-items:center;font-size:18px;font-weight:800;color:#fff}
+.bz-now .ring-pct span{color:#fff}
+#ring-circle{stroke:#e6c97a}
+.bz-now-foot{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding-top:12px;border-top:1px solid rgba(255,255,255,.16);font-size:13px}
+.bz-now-foot button{min-height:40px;padding:0 4px;border:0;background:none;color:#f0dca3;font:700 13px inherit;font-family:inherit;cursor:pointer}
+.bz-now-foot button:first-of-type{margin-inline-start:auto}
+.bz-tabs{position:sticky;top:74px;z-index:5;display:flex;gap:4px;padding:4px;margin:16px 0;border-radius:14px;background:var(--sand-2);scroll-margin-top:84px}
+.bz-tabs button{flex:1;min-width:0;min-height:44px;padding:0 6px;border:0;border-radius:11px;background:none;color:var(--muted);font:700 13.5px inherit;font-family:inherit;cursor:pointer}
+.bz-tabs [aria-selected="true"]{background:var(--card);color:var(--green-deep);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+html[data-theme="dark"] .bz-tabs [aria-selected="true"],html[data-theme="oled"] .bz-tabs [aria-selected="true"]{color:var(--sys-green)}
+.bz-panel[hidden]{display:none}
+.bz-group{margin-bottom:22px;break-inside:avoid}
+.bz-group h2{margin:0 4px 10px;font-size:15px;color:var(--green-deep)}
+html[data-theme="dark"] .bz-group h2,html[data-theme="oled"] .bz-group h2{color:var(--sys-green)}
+.bz-list{border:1px solid var(--border);border-radius:16px;background:var(--card);overflow:hidden}
+.bz-list>*+*{border-top:1px solid var(--border)}
+.bz-row{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 16px;border:0;background:none;color:var(--ink);font-family:inherit;text-align:start;cursor:pointer}
+.bz-row b{display:block;font-size:14px}.bz-row small{display:block;margin-top:2px;font-size:12px;color:var(--muted)}
+.bz-row i{width:26px;height:26px;flex:none;margin-inline-start:auto;display:grid;place-items:center;border:2px solid var(--border);border-radius:8px;font-style:normal;color:transparent}
+[aria-pressed="true"]>i{background:var(--primitive-green-700);border-color:var(--primitive-green-700);color:#fff}
+.bz-win{padding:14px 16px}
+.bz-win.active{background:var(--gold-pale);box-shadow:inset 4px 0 0 var(--gold)}
+[dir="rtl"] .bz-win.active{box-shadow:inset -4px 0 0 var(--gold)}
+html[data-theme="dark"] .bz-win.active,html[data-theme="oled"] .bz-win.active{background:rgba(201,161,74,.12)}
+.bz-win .top{display:flex;align-items:center;gap:8px}
+.bz-win .nm{font-size:14.5px;font-weight:800;color:var(--ink)}
+.bz-win .dur{margin-inline-start:auto;font-size:12px;color:var(--muted);white-space:nowrap}
+.bz-win .now-tag{font-size:11px;font-weight:800;color:#2b2108;background:var(--gold);border-radius:99px;padding:2px 9px}
+.bz-win .tasks{margin:6px 0 10px;font-size:13px;line-height:1.8;color:var(--ink)}
+.bz-links{display:flex;gap:8px;flex-wrap:wrap}
+.bz-links a{display:inline-flex;align-items:center;min-height:36px;padding:0 13px;border:1px solid var(--border);border-radius:99px;background:var(--sand);color:var(--green-deep);font-size:12.5px;font-weight:700;text-decoration:none}
+html[data-theme="dark"] .bz-win .bz-links a,html[data-theme="oled"] .bz-win .bz-links a{color:var(--sys-green)}
+.bz-hint{margin:12px 4px;font-size:12.5px;line-height:1.8;color:var(--muted)}
+.bz-fold{margin-bottom:22px}
+.bz-fold summary{display:flex;align-items:center;min-height:54px;padding:0 16px;font-size:14px;font-weight:800;color:var(--ink);cursor:pointer;list-style:none}
+.bz-fold summary::-webkit-details-marker{display:none}
+.bz-fold summary::after{content:'';width:8px;height:8px;margin-inline-start:auto;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
+.bz-fold [open] summary::after{transform:rotate(225deg)}
+.bz-fold details>:not(summary){margin:0 16px 14px}
+.bz-fold p,.bz-fold li{font-size:13.5px;line-height:1.9;color:var(--muted)}
+.bz-fold ol{padding-inline-start:20px}
+.bz-quote{padding:12px 14px;border-radius:12px;background:var(--sand)}
+.bz-count{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.bz-count span{margin-inline-end:auto}
+.bz-count b{min-width:36px;text-align:center;font-size:20px;color:var(--ink)}
+.bz-count button{width:44px;height:44px;border:1.5px solid var(--border);border-radius:12px;background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
+#sunnah-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+#sunnah-cards .bz-row{border:1px solid var(--border);border-radius:14px;background:var(--card);padding:10px 12px}
+.bz-act{padding:14px 16px}
+.bz-act-head{font-size:14px;font-weight:800;color:var(--ink);margin-bottom:5px}
+.bz-act-body{font-size:13px;color:var(--muted);line-height:1.9;margin-bottom:8px}
+.bz-act-hadith{font-family:'Amiri',serif;font-size:16px;color:var(--green-deep);line-height:2}
 html[data-theme="dark"] .bz-act-hadith,html[data-theme="oled"] .bz-act-hadith{color:var(--sys-yellow)}
-.bz-tag{display:inline-block;font-size:10px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--sand);color:var(--muted);margin-top:4px}
-.bz-arafah-badge{background:linear-gradient(135deg,#c9a14a,#e6c97a);color:#3a2a08;border-radius:99px;padding:3px 12px;font-size:11px;font-weight:800;display:inline-block;margin-bottom:10px}
-
+.bz-tag{font-size:12px;color:var(--muted)}
+@media(min-width:1000px){.bz-cols{columns:2;column-gap:20px}.bz-tabs{max-width:560px}.bz-day{display:grid;grid-template-columns:1fr 1fr}.bz-day>*+*{border-top:0}.bz-day>*{border-bottom:1px solid var(--border)}}
+@media(max-width:600px){.bz-now-foot{display:grid;grid-template-columns:1fr 1fr}.bz-now-foot button,.bz-now-foot button:first-of-type{margin:0;text-align:start;padding:0}}
+@media(max-width:380px){.bz-tabs button{font-size:12.5px}.bz-now{padding:16px}}
 
 /* ── جدول العبادات (مدموج من worship) ── */
 
@@ -72,6 +103,12 @@ html[data-theme="dark"] .bz-act-hadith,html[data-theme="oled"] .bz-act-hadith{co
 .check .box{width:30px;height:30px;flex-shrink:0;border:2px solid var(--border);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:transparent;background:var(--sand);transition:all .25s cubic-bezier(.34,1.56,.64,1)}
 .check .label{flex:1;font-size:14px;font-weight:700;color:var(--ink);transition:all .2s}
 .check .meta{font-size:11px;font-weight:700;color:var(--muted);background:var(--sand);padding:3px 10px;border-radius:99px;flex-shrink:0}
+/* داخل القائمة: صف بلا إطار */
+.bz-list .check{margin:0;border:0;border-radius:0;box-shadow:none;padding:12px 16px;min-height:54px}
+.bz-list .check+.check{border-top:1px solid var(--border)}
+.bz-list .check:hover{transform:none}
+.bz-list .check .box{width:26px;height:26px;border-radius:8px}
+.bz-list .check .meta{background:none;padding:0;font-weight:500;font-size:12px;max-width:45%;text-align:end}
 /* الحالة المكتملة */
 .check.done{background:linear-gradient(135deg,var(--green-pale),var(--card));border-color:var(--green-soft);animation:checkDone .45s cubic-bezier(.34,1.56,.64,1)}
 .check.done .box{background:var(--primitive-green-700);border-color:var(--green-deep);color:#fff;animation:boxPop .4s cubic-bezier(.34,1.56,.64,1)}
@@ -122,30 +159,6 @@ html[data-theme="dark"] .occasion-banner .occ-row,html[data-theme="oled"] .occas
       <div class="tb-left"><button class="hamburger" id="hamburger" aria-label="القائمة">☰</button><a href="index.html" class="tb-logo"><img fetchpriority="high" src="icons/icon-192.svg" alt="زاد"></a></div>
       <div class="tb-center"><div class="page-title">برنامج <span>اليوم</span></div></div>
       <div class="tb-right">
-      </div>
-    </div>
-<div class="bz-hero"><h1>🕌 برنامج اليوم — نوافذ الإنتاجية</h1><p>بدلاً من التقويم التقليدي، نُعيد هيكلة يومك حول الصلوات الخمس كـ«نوافذ إنتاجية» — كلُّ فترةٍ بين صلاتين نافذةٌ تُحدِّد فيها مهامَّك الدنيوية والروحية.</p></div><div class="bz-now" id="bz-now">🕒 جارٍ تحديد نافذتك الحالية…</div>
-<div class="occasion-banner" id="occasion-banner" style="display:none"></div>    <div class="bz-win" id="bz-fajr" data-w="fajr"><div class="top"><span class="nm">🌅 الفجر ← الشروق</span><span class="dur">~90 دقيقة</span></div><div class="tasks">📋 وردٌ قرآنيٌّ للصباح · أذكار الصباح · تهجّد</div><div class="scr">🖥️ بطاقة «وقت الخلوة» بخلفيةٍ فجريةٍ هادئة</div><div class="bz-links"><a href="adhkar.html">أذكار الصباح ←</a><a href="mushaf.html">ورد القرآن ←</a></div></div>
-    <div class="bz-win" id="bz-shuruq" data-w="shuruq"><div class="top"><span class="nm">☀️ الشروق ← الظهر</span><span class="dur">~5–6 ساعات</span></div><div class="tasks">📋 العمل · الدراسة · المهام الدنيوية الكبرى</div><div class="scr">🖥️ قائمةُ مهامٍ دنيوية مع مؤشّر «الوقت المتبقّي للظهر»</div><div class="bz-links"><a href="#worship-tracker">جدول العبادات ←</a></div></div>
-    <div class="bz-win" id="bz-dhuhr" data-w="dhuhr"><div class="top"><span class="nm">🌤️ الظهر ← العصر</span><span class="dur">~3–4 ساعات</span></div><div class="tasks">📋 استراحةُ قيلولة · مهامٌ متوسطة · صدقة</div><div class="scr">🖥️ بطاقةُ «نافذة الظهيرة» مع تذكير القيلولة</div><div class="bz-links"><a href="sadaqah.html">سجّل صدقة ←</a></div></div>
-    <div class="bz-win" id="bz-asr" data-w="asr"><div class="top"><span class="nm">🌇 العصر ← المغرب</span><span class="dur">~3 ساعات</span></div><div class="tasks">📋 أذكار المساء · وردٌ قرآنيٌّ مسائي · تواصلٌ اجتماعي</div><div class="scr">🖥️ بطاقةُ «الذهب الأصفر» — أفضلُ وقتٍ للذكر</div><div class="bz-links"><a href="adhkar.html">أذكار المساء ←</a><a href="takbeer.html">المسبحة ←</a></div></div>
-    <div class="bz-win" id="bz-maghrib" data-w="maghrib"><div class="top"><span class="nm">🌆 المغرب ← العشاء</span><span class="dur">~90 دقيقة</span></div><div class="tasks">📋 أذكار المساء · قراءةٌ علمية · تعليمُ الأسرة</div><div class="scr">🖥️ بطاقةُ «ساعة الأسرة» مع اقتراح نشاطٍ عائليٍّ ديني</div><div class="bz-links"><a href="kids-heroes.html">ركن الأطفال ←</a><a href="fadael.html">فضائل العشر ←</a></div></div>
-    <div class="bz-win" id="bz-isha" data-w="isha"><div class="top"><span class="nm">🌙 العشاء ← الفجر</span><span class="dur">ليل</span></div><div class="tasks">📋 قيامُ الليل · استردادُ الورد الفائت</div><div class="scr">🖥️ وضع OLED Black تلقائي · عدّاد قيام الليل</div><div class="bz-links"><a href="mushaf.html">ورد القرآن ←</a><a href="settings.html">الإعدادات ←</a></div></div>
-<div class="card" style="margin-top:6px;font-size:12px;color:var(--muted);line-height:1.8">⏱️ النافذةُ الحالية تُحدَّد تقريبياً بالساعة، وتدقّ أكثر عند تفعيل موقعك لحساب مواقيت الصلاة.</div>
-
-
-<div id="worship-tracker"></div>
-
-    <!-- Topbar -->
-    <div class="topbar">
-      <div class="tb-left">
-        <button class="hamburger" id="hamburger-2" aria-label="القائمة">☰</button>
-        <a href="index.html" class="tb-logo"><img fetchpriority="high" src="icons/icon-192.svg" alt="زاد"></a>
-      </div>
-      <div class="tb-center">
-        <div class="page-title">جدول <span>العبادات</span></div>
-      </div>
-      <div class="tb-right">
         <div class="notif-wrap">
           <button class="notif-btn" id="notif-btn" onclick="toggleNotifDropdown()" aria-label="الإشعارات">🔔<span class="notif-dot" id="notif-dot"></span></button>
           <div class="notif-dropdown" id="notif-dropdown"></div>
@@ -153,156 +166,163 @@ html[data-theme="dark"] .occasion-banner .occ-row,html[data-theme="oled"] .occas
       </div>
     </div>
 
-    <!-- ══ 1. HERO: ترحيب يومي ══════════════ -->
-    <div style="background:linear-gradient(135deg,#0e3b2e,#1a5d47,#8a6a1f 180%);border-radius:20px;padding:22px;color:#fff;margin-bottom:16px;position:relative;overflow:hidden">
-      <div style="position:absolute;top:-20px;left:-20px;font-size:120px;opacity:.06;line-height:1">✅</div>
-      <div style="font-size:12px;font-weight:700;color:rgba(255,255,255,.7);margin-bottom:4px">وردك اليومي</div>
-      <div style="font-size:18px;font-weight:900;font-family:'ThmanyahSans',sans-serif;margin-bottom:10px" id="w-hero-label">جدول العبادات اليومي</div>
-      <div style="background:rgba(255,255,255,.1);border-radius:10px;padding:10px;font-size:12px;line-height:1.7">
-        💡 قال ﷺ: <strong>أحب الأعمال إلى الله أدومها وإن قلّ</strong> — رواه البخاري ومسلم
+    <!-- الآن: النافذة الحالية والتقدّم -->
+    <section class="bz-now" id="bz-now-card">
+      <div class="bz-now-main">
+        <span class="bz-now-lbl">نافذتُك الآن</span>
+        <strong id="bz-now">…</strong>
+        <p id="bz-now-tasks"></p>
+        <div class="bz-links" id="bz-now-links"></div>
       </div>
-    </div>
-
-    <!-- ══ 2. مؤشر الالتزام الروحاني ═══════════════════════ -->
-    <div class="card" style="margin-bottom:16px">
-      <div class="prog-ring-wrap">
-        <div class="prog-ring">
-          <svg viewBox="0 0 100 100" width="90" height="90">
+      <div class="prog-ring" aria-hidden="true">
+        <svg viewBox="0 0 100 100" width="90" height="90">
             <circle cx="50" cy="50" r="44" fill="none" stroke="var(--sand-2)" stroke-width="8"/>
             <circle id="ring-circle" cx="50" cy="50" r="44" fill="none" stroke="url(#ringGrad2)" stroke-width="8" stroke-linecap="round" style="stroke-dasharray:276.5;stroke-dashoffset:276.5;transition:stroke-dashoffset .8s ease"/>
             <defs><linearGradient id="ringGrad2" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#2a7a5f"/><stop offset="100%" stop-color="#c9a14a"/></linearGradient></defs>
           </svg>
-          <div class="ring-pct"><span id="ring-pct" style="font-size:18px">0%</span></div>
-        </div>
-        <div style="flex:1">
-          <div style="font-size:14px;font-weight:800;color:var(--ink);margin-bottom:6px">مؤشر الالتزام الروحاني</div>
-          <div class="progress"><span id="prog-bar" style="width:0%"></span></div>
-          <div style="margin-top:8px;font-size:13px;color:var(--muted)" id="prog-txt">0 من 16 عبادة</div>
-          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
-            <button onclick="shareProgress()" style="padding:7px 14px;border-radius:10px;border:1.5px solid var(--border);background:none;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;color:var(--green-deep)">📊 شارك تقدمك</button>
-            <button onclick="requestNotifPermission()" style="padding:7px 14px;border-radius:10px;border:1.5px solid var(--border);background:none;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;color:var(--muted)">🔔 تذكيرات</button>
+        <div class="ring-pct"><span id="ring-pct">0%</span></div>
+      </div>
+      <div class="bz-now-foot">
+        <span id="prog-txt">0 من 12 عبادة</span>
+        <span>🔥 <b id="stat-streak">0</b> <span>يوم متتالي</span></span>
+        <button type="button" onclick="shareProgress()">شارك تقدمك</button>
+        <button type="button" onclick="requestNotifPermission()">تذكيرات</button>
+      </div>
+    </section>
+
+    <div class="occasion-banner" id="occasion-banner" style="display:none"></div>
+
+    <div class="bz-tabs" role="tablist" aria-label="أقسام برنامج اليوم" id="worship-tracker">
+      <button type="button" role="tab" id="tab-worship" aria-controls="p-worship">العبادات</button>
+      <button type="button" role="tab" id="tab-windows" aria-controls="p-windows">نوافذ اليوم</button>
+      <button type="button" role="tab" id="tab-khatma" aria-controls="p-khatma">الختمة</button>
+      <button type="button" role="tab" id="tab-more" aria-controls="p-more">أعمال أخرى</button>
+    </div>
+
+    <div class="bz-panel" role="tabpanel" id="p-worship" aria-labelledby="tab-worship">
+      <div class="bz-cols">
+        <section class="bz-group">
+          <h2>🕌 الفرائض</h2>
+          <div class="bz-list">
+            <div class="check" data-key="fajr"><div class="box">✓</div><div class="label">صلاة الفجر في جماعة</div><div class="meta">فجر</div></div>
+            <div class="check" data-key="zuhr"><div class="box">✓</div><div class="label">صلاة الظهر في جماعة</div><div class="meta">ظهر</div></div>
+            <div class="check" data-key="asr"><div class="box">✓</div><div class="label">صلاة العصر في جماعة</div><div class="meta">عصر</div></div>
+            <div class="check" data-key="maghrib"><div class="box">✓</div><div class="label">صلاة المغرب في جماعة</div><div class="meta">مغرب</div></div>
+            <div class="check" data-key="isha"><div class="box">✓</div><div class="label">صلاة العشاء في جماعة</div><div class="meta">عشاء</div></div>
           </div>
-        </div>
+        </section>
+        <section class="bz-group">
+          <h2>⭐ السنن والنوافل</h2>
+          <div class="bz-list">
+            <div class="check" data-key="rawatib"><div class="box">✓</div><div class="label">السنن الرواتب — 12 ركعة</div><div class="meta">بيت في الجنة ✨</div></div>
+            <div class="check" data-key="duha"><div class="box">✓</div><div class="label">صلاة الضحى</div><div class="meta">صدقة عن 360 مفصل</div></div>
+            <div class="check" data-key="qiyam"><div class="box">✓</div><div class="label">قيام الليل</div><div class="meta">يعدل قيام ليلة القدر</div></div>
+          </div>
+        </section>
+        <section class="bz-group">
+          <h2>📿 الذكر والاستغفار</h2>
+          <div class="bz-list">
+            <div class="check" data-key="morning_dhikr"><div class="box">✓</div><div class="label">أذكار الصباح</div><div class="meta">3 دقائق</div></div>
+            <div class="check" data-key="evening_dhikr"><div class="box">✓</div><div class="label">أذكار المساء</div><div class="meta">3 دقائق</div></div>
+            <div class="check" data-key="takbeer_100"><div class="box">✓</div><div class="label">تكبير + تسبيح + تهليل</div><div class="meta">100 مرة لكل منها</div></div>
+            <div class="check" data-key="tawbah"><div class="box">✓</div><div class="label">استغفار + تجديد التوبة</div></div>
+            <div class="check" data-key="salah_nabi"><div class="box">✓</div><div class="label">الصلاة على النبي ﷺ</div><div class="meta">100 مرة</div></div>
+          </div>
+        </section>
+        <section class="bz-group">
+          <h2>🌙 الصيام والعطاء</h2>
+          <div class="bz-list">
+            <div class="check" data-key="fasting"><div class="box">✓</div><div class="label">صيام اليوم</div><div class="meta">صيام التطوع والأيام الفاضلة</div></div>
+            <div class="check" data-key="sadaqah"><div class="box">✓</div><div class="label">الصدقة اليومية</div><div class="meta">ولو قليل</div></div>
+            <div class="check" data-key="silah"><div class="box">✓</div><div class="label">صلة رحم — مكالمة أو رسالة</div></div>
+            <div class="check" data-key="sunnah_daily"><div class="box">✓</div><div class="label">إحياء سنة مهجورة</div><div class="meta">البسملة · التيامن · الوضوء</div></div>
+          </div>
+        </section>
       </div>
     </div>
 
-    <!-- ══ 3. ركن الاستعداد ══════════════════════════════════ -->
-    <div class="section-title">🚀 ركن الاستعداد — ابدأ رحلتك</div>
-    <div class="card" style="margin-bottom:12px;border-right:4px solid var(--green-deep)">
-      <div style="font-size:14px;font-weight:800;color:var(--ink);margin-bottom:10px;display:flex;align-items:center;gap:8px">🤍 تجديد النية</div>
-      <div style="font-size:13px;color:var(--muted);line-height:1.75;margin-bottom:12px">استقبل هذه الأيام بنية <strong>"التعرض لنفحات الله"</strong> — استحضر يقين "من صدق الله صدقه الله"</div>
-      <div id="niyya-check" onclick="toggleNiyya()" style="display:flex;align-items:center;gap:10px;padding:11px 14px;background:var(--sand);border:2px solid var(--border);border-radius:12px;cursor:pointer;transition:all .2s">
+    <div class="bz-panel" role="tabpanel" id="p-windows" aria-labelledby="tab-windows" hidden>
+      <div class="bz-list bz-day">
+        <article class="bz-win" id="bz-fajr" data-w="fajr">
+          <div class="top"><span class="nm">🌅 الفجر ← الشروق</span><span class="dur">~90 دقيقة</span></div>
+          <div class="tasks">📋 وردٌ قرآنيٌّ للصباح · أذكار الصباح · تهجّد</div>
+          <div class="bz-links"><a href="adhkar.html">أذكار الصباح ←</a><a href="mushaf.html">ورد القرآن ←</a></div>
+        </article>
+        <article class="bz-win" id="bz-shuruq" data-w="shuruq">
+          <div class="top"><span class="nm">☀️ الشروق ← الظهر</span><span class="dur">~5–6 ساعات</span></div>
+          <div class="tasks">📋 العمل · الدراسة · المهام الدنيوية الكبرى</div>
+          <div class="bz-links"><a href="#worship-tracker">جدول العبادات ←</a></div>
+        </article>
+        <article class="bz-win" id="bz-dhuhr" data-w="dhuhr">
+          <div class="top"><span class="nm">🌤️ الظهر ← العصر</span><span class="dur">~3–4 ساعات</span></div>
+          <div class="tasks">📋 استراحةُ قيلولة · مهامٌ متوسطة · صدقة</div>
+          <div class="bz-links"><a href="sadaqah.html">سجّل صدقة ←</a></div>
+        </article>
+        <article class="bz-win" id="bz-asr" data-w="asr">
+          <div class="top"><span class="nm">🌇 العصر ← المغرب</span><span class="dur">~3 ساعات</span></div>
+          <div class="tasks">📋 أذكار المساء · وردٌ قرآنيٌّ مسائي · تواصلٌ اجتماعي</div>
+          <div class="bz-links"><a href="adhkar.html">أذكار المساء ←</a><a href="takbeer.html">المسبحة ←</a></div>
+        </article>
+        <article class="bz-win" id="bz-maghrib" data-w="maghrib">
+          <div class="top"><span class="nm">🌆 المغرب ← العشاء</span><span class="dur">~90 دقيقة</span></div>
+          <div class="tasks">📋 أذكار المساء · قراءةٌ علمية · تعليمُ الأسرة</div>
+          <div class="bz-links"><a href="kids-heroes.html">ركن الأطفال ←</a><a href="fadael.html">فضائل العشر ←</a></div>
+        </article>
+        <article class="bz-win" id="bz-isha" data-w="isha">
+          <div class="top"><span class="nm">🌙 العشاء ← الفجر</span><span class="dur">ليل</span></div>
+          <div class="tasks">📋 قيامُ الليل · استردادُ الورد الفائت</div>
+          <div class="bz-links"><a href="mushaf.html">ورد القرآن ←</a><a href="settings.html">الإعدادات ←</a></div>
+        </article>
+      </div>
+      <p class="bz-hint">⏱️ النافذةُ الحالية تُحدَّد تقريبياً بالساعة، وتدقّ أكثر عند تفعيل موقعك لحساب مواقيت الصلاة.</p>
+    </div>
+
+    <div class="bz-panel" role="tabpanel" id="p-khatma" aria-labelledby="tab-khatma" hidden>
+      <section class="bz-group">
+        <h2>📖 خطة الختمة — 10 أيام</h2>
+        <div class="bz-list" id="khatma-grid"></div>
+      </section>
+    </div>
+
+    <div class="bz-panel" role="tabpanel" id="p-more" aria-labelledby="tab-more" hidden>
+      <div class="bz-list bz-fold">
+        <details>
+          <summary>🤍 تجديد النية</summary>
+          <p>استقبل هذه الأيام بنية <strong>"التعرض لنفحات الله"</strong> — استحضر يقين "من صدق الله صدقه الله"</p>
+          <div id="niyya-check" onclick="toggleNiyya()" style="display:flex;align-items:center;gap:10px;padding:11px 14px;background:var(--sand);border:2px solid var(--border);border-radius:12px;cursor:pointer;transition:all .2s">
         <div id="niyya-box" style="width:24px;height:24px;border-radius:6px;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:14px;transition:all .2s;flex-shrink:0"></div>
         <span style="font-size:13px;font-weight:700;color:var(--ink)">نويت اليوم العمل لله وحده خالصاً</span>
       </div>
-    </div>
-
-    <div class="card" style="margin-bottom:16px;border-right:4px solid var(--gold)">
-      <div style="font-size:14px;font-weight:800;color:var(--ink);margin-bottom:10px">🌿 التوبة الجراحية</div>
-      <div style="font-size:13px;color:var(--muted);line-height:1.75;margin-bottom:12px">لا تسمح لذنوبك أن تعيق انطلاقتك — طبّق شروط التوبة الثلاثة:</div>
-      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px">
-        <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink)"><span style="width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--primitive-green-900),var(--primitive-green-700));color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">1</span>الإقلاع الفوري عن الذنب</div>
-        <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink)"><span style="width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--primitive-green-900),var(--primitive-green-700));color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">2</span>الندم القلبي الصادق على ما فات</div>
-        <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink)"><span style="width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--primitive-green-900),var(--primitive-green-700));color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">3</span>العزم الجازم على عدم العودة</div>
-      </div>
-      <div id="tawbah-check" onclick="toggleTawbah()" style="display:flex;align-items:center;gap:10px;padding:11px 14px;background:var(--sand);border:2px solid var(--border);border-radius:12px;cursor:pointer;transition:all .2s">
+        </details>
+        <details>
+          <summary>🌿 التوبة الجراحية</summary>
+          <p>لا تسمح لذنوبك أن تعيق انطلاقتك — طبّق شروط التوبة الثلاثة:</p>
+          <ol><li>الإقلاع الفوري عن الذنب</li><li>الندم القلبي الصادق على ما فات</li><li>العزم الجازم على عدم العودة</li></ol>
+          <div id="tawbah-check" onclick="toggleTawbah()" style="display:flex;align-items:center;gap:10px;padding:11px 14px;background:var(--sand);border:2px solid var(--border);border-radius:12px;cursor:pointer;transition:all .2s">
         <div id="tawbah-box" style="width:24px;height:24px;border-radius:6px;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:14px;transition:all .2s;flex-shrink:0"></div>
         <span style="font-size:13px;font-weight:700;color:var(--ink)">تبت إلى الله وجددت العهد اليوم</span>
       </div>
-    </div>
-
-    <!-- ══ 4. الورد اليومي — الفرائض والسنن ════════════════ -->
-    <div class="section-title">🕌 الفرائض</div>
-    <div class="check" data-key="fajr"><div class="box">✓</div><div class="label">صلاة الفجر في جماعة</div><div class="meta">فجر</div></div>
-    <div class="check" data-key="zuhr"><div class="box">✓</div><div class="label">صلاة الظهر في جماعة</div><div class="meta">ظهر</div></div>
-    <div class="check" data-key="asr"><div class="box">✓</div><div class="label">صلاة العصر في جماعة</div><div class="meta">عصر</div></div>
-    <div class="check" data-key="maghrib"><div class="box">✓</div><div class="label">صلاة المغرب في جماعة</div><div class="meta">مغرب</div></div>
-    <div class="check" data-key="isha"><div class="box">✓</div><div class="label">صلاة العشاء في جماعة</div><div class="meta">عشاء</div></div>
-
-    <div class="section-title">⭐ السنن والنوافل</div>
-    <div class="check" data-key="rawatib"><div class="box">✓</div><div class="label">السنن الرواتب — 12 ركعة</div><div class="meta">بيت في الجنة ✨</div></div>
-    <div class="check" data-key="duha"><div class="box">✓</div><div class="label">صلاة الضحى</div><div class="meta">صدقة عن 360 مفصل</div></div>
-    <div class="check" data-key="qiyam"><div class="box">✓</div><div class="label">قيام الليل</div><div class="meta">يعدل قيام ليلة القدر</div></div>
-
-    <div class="section-title">📿 الذكر والاستغفار</div>
-    <div class="check" data-key="morning_dhikr"><div class="box">✓</div><div class="label">أذكار الصباح</div><div class="meta">3 دقائق</div></div>
-    <div class="check" data-key="evening_dhikr"><div class="box">✓</div><div class="label">أذكار المساء</div><div class="meta">3 دقائق</div></div>
-    <div class="check" data-key="takbeer_100"><div class="box">✓</div><div class="label">تكبير + تسبيح + تهليل</div><div class="meta">100 مرة لكل منها</div></div>
-    <div class="check" data-key="tawbah"><div class="box">✓</div><div class="label">استغفار + تجديد التوبة</div></div>
-    <div class="check" data-key="salah_nabi"><div class="box">✓</div><div class="label">الصلاة على النبي ﷺ</div><div class="meta">100 مرة</div></div>
-
-    <div class="section-title">🌙 الصيام والعطاء</div>
-    <div class="check" data-key="fasting"><div class="box">✓</div><div class="label">صيام اليوم</div><div class="meta">صيام التطوع والأيام الفاضلة</div></div>
-    <div class="check" data-key="sadaqah"><div class="box">✓</div><div class="label">الصدقة اليومية</div><div class="meta">ولو قليل</div></div>
-    <div class="check" data-key="silah"><div class="box">✓</div><div class="label">صلة رحم — مكالمة أو رسالة</div></div>
-    <div class="check" data-key="sunnah_daily"><div class="box">✓</div><div class="label">إحياء سنة مهجورة</div><div class="meta">البسملة · التيامن · الوضوء</div></div>
-
-    <!-- ══ 6. خطة الختمة القرآنية ═══════════════════════════ -->
-    <div class="section-title">📖 خطة الختمة — 10 أيام</div>
-    <div class="card" style="padding:0;overflow:hidden;margin-bottom:16px">
-      <div style="background:linear-gradient(135deg,var(--primitive-green-900),var(--primitive-green-700));padding:14px 18px;color:#fff;display:flex;align-items:center;gap:10px">
-        <span style="font-size:24px">📖</span>
-        <div>
-          <div style="font-size:14px;font-weight:800;font-family:'ThmanyahSans',sans-serif">خطة ختمة القرآن</div>
-          <div style="font-size:11px;opacity:.8;margin-top:2px">جزء تقريباً كل يوم — وتختم القرآن في 10 أيام!</div>
-        </div>
+        </details>
+        <details>
+          <summary>🎯 تحدي الدعاء لـ 100 شخص</summary>
+          <p>ادعُ لـ <strong>10 أشخاص يومياً</strong> — أهل · أصدقاء · معلمين · جيران</p>
+          <p class="bz-quote">"اللهم اغفر للمؤمنين والمؤمنات والمسلمين والمسلمات الأحياء منهم والأموات"</p>
+          <div class="bz-count"><span>أشخاص دعوت لهم اليوم</span>
+            <button type="button" onclick="adjustDua(-1)" aria-label="إنقاص">−</button><b id="dua-count">0</b><button type="button" onclick="adjustDua(1)" aria-label="زيادة">+</button></div>
+        </details>
+        <details>
+          <summary>📞 صلة الرحم اليومية</summary>
+          <p>مكالمة أو رسالة لأحد أقاربك اليوم — نموذج مقترح:</p>
+          <p class="bz-quote">"إزيك يا [الاسم].. يارب تكون بخير.. حبيت أقولك إن كان ليك نصيب كبير من دعائي النهاردة" 💛</p>
+        </details>
       </div>
-      <div id="khatma-grid" style="display:flex;flex-direction:column"></div>
-    </div>
-
-    <!-- ══ 7. ركن التواصل والدعاء ════════════════════════════ -->
-    <div class="section-title">🤲 تحدي الدعاء والعطاء</div>
-    <div class="card" style="margin-bottom:12px">
-      <div style="font-size:14px;font-weight:800;color:var(--ink);margin-bottom:10px">🎯 تحدي الدعاء لـ 100 شخص</div>
-      <div style="font-size:13px;color:var(--muted);line-height:1.75;margin-bottom:12px">ادعُ لـ <strong>10 أشخاص يومياً</strong> — أهل · أصدقاء · معلمين · جيران</div>
-      <div style="background:var(--sand);border-radius:12px;padding:14px;font-family:'Amiri',serif;font-size:14px;color:var(--ink);direction:rtl;line-height:2;margin-bottom:12px">
-        "اللهم اغفر للمؤمنين والمؤمنات والمسلمين والمسلمات الأحياء منهم والأموات"
-      </div>
-      <div style="display:flex;align-items:center;justify-content:space-between">
-        <span style="font-size:13px;color:var(--muted)">أشخاص دعوت لهم اليوم</span>
-        <div style="display:flex;align-items:center;gap:8px">
-          <button onclick="adjustDua(-1)" style="width:28px;height:28px;border-radius:8px;border:1.5px solid var(--border);background:none;cursor:pointer;font-size:16px;font-weight:700;color:var(--muted)">−</button>
-          <span id="dua-count" style="font-size:20px;font-weight:900;font-family:'ThmanyahSans',monospace;color:var(--green-deep);min-width:30px;text-align:center">0</span>
-          <button onclick="adjustDua(1)" style="width:28px;height:28px;border-radius:8px;border:1.5px solid var(--green-deep);background:var(--primitive-green-700);cursor:pointer;font-size:16px;font-weight:700;color:#fff">+</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="card" style="margin-bottom:12px">
-      <div style="font-size:14px;font-weight:800;color:var(--ink);margin-bottom:10px">📞 صلة الرحم اليومية</div>
-      <div style="font-size:13px;color:var(--muted);line-height:1.75;margin-bottom:12px">مكالمة أو رسالة لأحد أقاربك اليوم — نموذج مقترح:</div>
-      <div style="background:var(--sand);border-radius:12px;padding:12px;font-size:13px;color:var(--muted);direction:rtl;line-height:1.7;margin-bottom:12px">
-        "إزيك يا [الاسم].. يارب تكون بخير.. حبيت أقولك إن كان ليك نصيب كبير من دعائي النهاردة" 💛
-      </div>
-      <div class="check" data-key="silah" style="margin:0"><div class="box">✓</div><div class="label">تممت صلة الرحم اليوم</div></div>
-    </div>
-
-    <!-- ══ 8. إحياء السنن ════════════════════════════════════ -->
-    <div class="section-title">✨ إحياء السنن اليومية</div>
-    <div id="sunnah-cards" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px"></div>
-
-    <!-- ══ 9. قائمة الممنوعات ════════════════════════════════ -->
-    <div class="section-title">📊 إحصائيات اليوم</div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px">
-      <div class="card" style="text-align:center;padding:16px">
-        <div style="font-size:28px;font-weight:900;color:var(--green-deep);font-family:'ThmanyahSans',monospace" id="stat-done-count">0</div>
-        <div style="font-size:11px;color:var(--muted);margin-top:4px">عبادة مكتملة</div>
-      </div>
-      <div class="card" style="text-align:center;padding:16px">
-        <div style="font-size:28px;font-weight:900;color:var(--gold-dark);font-family:'ThmanyahSans',monospace" id="stat-streak">0</div>
-        <div style="font-size:11px;color:var(--muted);margin-top:4px">يوم متتالي 🔥</div>
-      </div>
-    </div>
-
-    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px">
-      <button class="btn btn-primary" onclick="shareProgress()">📊 شارك تقدمك</button>
-      <button class="btn btn-ghost" onclick="requestNotifPermission()">🔔 تذكيرات الورد</button>
-    </div>
-  
-
-<!-- ══ أعمال على مدار العام ══ -->
-<div class="bz-section">
-  <div class="bz-section-title">🌿 أعمالٌ مستحبّة على مدار العام</div>
+      <section class="bz-group">
+        <h2>✨ إحياء السنن اليومية</h2>
+        <div id="sunnah-cards"></div>
+      </section>
+      <section class="bz-group">
+        <h2>🌿 أعمالٌ مستحبّة على مدار العام</h2>
+        <div class="bz-list">
   <div class="bz-act">
     <div class="bz-act-head">🌙 صيام الاثنين والخميس</div>
     <div class="bz-act-hadith">«تُعرَضُ الأعمالُ يومَ الاثنينِ والخميسِ، فأُحِبُّ أن يُعرَضَ عملي وأنا صائم»</div>
@@ -323,18 +343,9 @@ html[data-theme="dark"] .occasion-banner .occ-row,html[data-theme="oled"] .occas
     </div>
     <div class="bz-links"><a href="adhkar.html">أذكار ←</a><a href="du'a.html">أدعية ←</a></div>
   </div>
-</div>
-
-<!-- ══ روابط سريعة ══ -->
-<div class="bz-section">
-  <div class="bz-section-title">⚡ روابط سريعة</div>
-  <div class="bz-links" style="display:flex;gap:10px;flex-wrap:wrap">
-    <a class="btn btn-primary" href="adhkar.html">📿 الأذكار</a>
-    <a class="btn btn-ghost" href="du'a.html">🤲 الأدعية</a>
-    <a class="btn btn-ghost" href="mushaf.html">📖 الورد اليومي</a>
-    <a class="btn btn-ghost" href="takbeer.html">🕋 المسبحة</a>
-  </div>
-</div>
+        </div>
+      </section>
+    </div>
 
   </main>
 </div>
@@ -353,6 +364,7 @@ html[data-theme="dark"] .occasion-banner .occ-row,html[data-theme="oled"] .occas
     if(h>=18.5 && h<20.5) return 'maghrib';
     return 'isha';
   }
+  var shown='';
   function paint(){
     var w=currentWin();
     ORDER.forEach(function(id){var el=document.getElementById('bz-'+id);if(!el)return;el.classList.toggle('active',id===w);
@@ -360,12 +372,27 @@ html[data-theme="dark"] .occasion-banner .occ-row,html[data-theme="oled"] .occas
       if(id===w && !tag){var t=document.createElement('span');t.className='now-tag';t.textContent='الآن';el.querySelector('.top').insertBefore(t,el.querySelector('.dur'));}
       if(id!==w && tag) tag.remove();
     });
-    var now=document.getElementById('bz-now');
-    if(now) now.innerHTML='🕒 نافذتُك الآن: <b style="margin-inline-start:4px">'+NAMES[w]+'</b>';
-    var act=document.getElementById('bz-'+w); if(act) act.scrollIntoView({behavior:'smooth',block:'center'});
+    var act=document.getElementById('bz-'+w);
+    if(w===shown||!act) return; shown=w;   /* لا نعيد الرسم ولا نحرّك الصفحة كل دقيقة */
+    document.getElementById('bz-now').textContent=NAMES[w];
+    document.getElementById('bz-now-tasks').textContent=act.querySelector('.tasks').textContent.replace(/^\S+\s/,'');
+    document.getElementById('bz-now-links').innerHTML=act.querySelector('.bz-links').innerHTML;
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',paint);else paint();
   setInterval(paint,60000);
+
+  /* الأقسام */
+  var tabs=[].slice.call(document.querySelectorAll('.bz-tabs [role="tab"]'));
+  function open(t,focus){
+    tabs.forEach(function(x){var on=x===t;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;document.getElementById(x.getAttribute('aria-controls')).hidden=!on;});
+    if(focus) t.focus();
+  }
+  tabs.forEach(function(t,i){
+    t.addEventListener('click',function(){open(t);});
+    t.addEventListener('keydown',function(e){var d=e.key==='ArrowLeft'?1:e.key==='ArrowRight'?-1:0;if(!d)return;if(document.documentElement.dir!=='rtl')d=-d;e.preventDefault();open(tabs[(i+d+tabs.length)%tabs.length],true);});
+  });
+  open(tabs[0]);
+  document.addEventListener('click',function(e){if(e.target.closest('a[href="#worship-tracker"]'))open(tabs[0]);});
 })();
 </script>
 <script>
@@ -491,13 +518,7 @@ function renderKhatma(){
   const s=getState();
   const done=s.khatma||{};
   el.innerHTML=KHATMA.map(k=>`
-    <div onclick="toggleKhatmaDay(${k.d})" style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s;background:${done[k.d]?'rgba(14,59,46,.05)':'transparent'}">
-      <div>
-        <div style="font-size:12px;font-weight:800;color:${done[k.d]?'var(--green-deep)':'var(--ink)'}">${k.label} — الجزء ${k.ajza}</div>
-        <div style="font-size:11px;color:var(--muted);margin-top:2px">${k.surahs}</div>
-      </div>
-      <div style="width:28px;height:28px;border-radius:8px;border:2px solid ${done[k.d]?'var(--green-deep)':'var(--border)'};background:${done[k.d]?'var(--green-deep)':'transparent'};display:flex;align-items:center;justify-content:center;color:${done[k.d]?'#fff':'transparent'};font-size:14px;flex-shrink:0;transition:all .2s">✓</div>
-    </div>`).join('');
+    <button type="button" class="bz-row" aria-pressed="${!!done[k.d]}" onclick="toggleKhatmaDay(${k.d})"><span><b>${k.label} — الجزء ${k.ajza}</b><small>${k.surahs}</small></span><i>✓</i></button>`).join('');
 }
 
 function toggleKhatmaDay(d){
@@ -506,12 +527,17 @@ function toggleKhatmaDay(d){
   state.khatma[d]=!state.khatma[d];
   bzSave(state);
   renderKhatma();
+  document.querySelectorAll('#khatma-grid .bz-row')[d-1]?.focus();
 }
 
 /* ── Dua counter ────────────────────────────────────────── */
+/* يُحفظ لليوم نفسه، ويبدأ من صفر في اليوم التالي */
+const duaDay=()=>window.ZadDay?ZadDay.today():new Date().toDateString();
 let duaCount=0;
 function adjustDua(n){
-  duaCount=Math.max(0,Math.min(100,duaCount+n));
+  let saved={};try{saved=JSON.parse(localStorage.getItem('zad_dua_today')||'{}');}catch(e){}
+  duaCount=Math.max(0,Math.min(100,(saved.day===duaDay()?saved.n:0)+n));
+  if(n)try{localStorage.setItem('zad_dua_today',JSON.stringify({day:duaDay(),n:duaCount}));}catch(e){}
   const el=document.getElementById('dua-count');
   if(el){el.textContent=duaCount;el.style.color=duaCount>=10?'var(--gold-dark)':'var(--green-deep)';}
 }
@@ -532,12 +558,7 @@ function renderSunnahs(){
   const s=getState();
   const done=s.sunnahDone||{};
   el.innerHTML=SUNNAHS.map((sn,i)=>`
-    <div onclick="toggleSunnah(${i})" style="background:var(--card);border:1.5px solid ${done[i]?'var(--gold)':'var(--border)'};border-radius:14px;padding:14px;cursor:pointer;transition:all .2s;background:${done[i]?'rgba(201,161,74,.08)':'var(--card)'}">
-      <div style="font-size:24px;margin-bottom:6px">${sn.ico}</div>
-      <div style="font-size:13px;font-weight:800;color:var(--ink);margin-bottom:2px">${sn.title}</div>
-      <div style="font-size:11px;color:var(--muted)">${sn.desc}</div>
-      ${done[i]?'<div style="font-size:10px;color:var(--gold-dark);font-weight:700;margin-top:6px">✅ مكتمل</div>':''}
-    </div>`).join('');
+    <button type="button" class="bz-row" aria-pressed="${!!done[i]}" onclick="toggleSunnah(${i})"><span aria-hidden="true">${sn.ico}</span><span><b>${sn.title}</b><small>${sn.desc}</small></span><i>✓</i></button>`).join('');
 }
 
 function toggleSunnah(i){
@@ -546,6 +567,7 @@ function toggleSunnah(i){
   state.sunnahDone[i]=!state.sunnahDone[i];
   bzSave(state);
   renderSunnahs();
+  document.querySelectorAll('#sunnah-cards .bz-row')[i]?.focus();
 }
 
 /* ── Forbidden list ─────────────────────────────────────── */
@@ -617,12 +639,13 @@ document.addEventListener('DOMContentLoaded',()=>{
   renderSunnahs();
   renderForbidden();
   refreshProgress();
+  adjustDua(0);
   /* يوم جديد، أو تعليم من الجدول/تبويب آخر: طابِق كل البطاقات مع السجل */
   const resync=()=>{
     if(window.ZadState) ZadState.flush();
     const w=getState().worship||{};
     niyyaDone=!!w.niyyah; tawbahDone=!!w.tawbah;
-    paintNiyya(); paintTawbah(); renderSunnahs(); renderKhatma(); refreshProgress();
+    paintNiyya(); paintTawbah(); renderSunnahs(); renderKhatma(); refreshProgress(); adjustDua(0);
   };
   ['zad:rollover','zad:state','zad:checklist'].forEach(n=>window.addEventListener(n,resync));
 });

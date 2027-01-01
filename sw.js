@@ -49,7 +49,7 @@
 //      و i18n/content-pages.js و sync-manager / app / state-manager (.min)؛
 //      وحُذف js/sync-module.min.js من PRECACHE لأنه لم تعد تحمّله أي صفحة.
 // r56: إصلاحات الوصول والتنقل (القائمة، لوحة المفاتيح، التباين، إلغاء إعادة التحميل التلقائية).
-const CACHE_STATIC = 'zad-20270101-mushaf-r61';
+const CACHE_STATIC = 'zad-20270101-mushaf-r62';
 const CACHE_MUSHAF = 'zad-mushaf-v1';  /* خطوط وصفحات المصحف: تبقى عبر التحديثات */
 const CACHE_TAJWID = 'tilawa-runtime';  /* ملفات تشغيل محرّك التسميع (مسارها يحمل رقم الإصدار) */
 const CACHE_AUDIO  = 'zad-quran-audio-v1'; /* تلاوة: تُحفظ كما هي (opaque مسموح) */
@@ -152,7 +152,7 @@ const BYPASS = [
   'nominatim.openstreetmap.org',
 
   /* ── Media streams ── */
-  'radiojar.com', 'zeno.fm',
+  'radiojar.com', 'zeno.fm', 'qurango.net',
 
   /* ── Z19: Firebase (Auth + Realtime DB) — بيانات خاصة بالمستخدم.
      لم تكن مُستثناة من قبل: عادةً تمر عبر WebSocket (لا تراه الـ SW أصلاً)،

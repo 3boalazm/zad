@@ -133,7 +133,8 @@ body {
   z-index: 9999;
   transition: opacity .3s;
 }
-.sidebar-overlay.open { display: block; }
+/* القائمة المشتركة تستخدم active وهذه الصفحة open */
+.sidebar-overlay.open, .sidebar-overlay.active { display: block; }
 
 /* ════════════════════════════════════════════════
    SIDEBAR BRAND & NAV
@@ -1139,8 +1140,8 @@ html[data-theme="oled"] .stream-error-banner { background: rgba(239,68,68,.12); 
           <div class="hero-stat-lbl">إذاعة</div>
         </div>
         <div class="hero-stat">
-          <div class="hero-stat-num">6</div>
-          <div class="hero-stat-lbl">دولة</div>
+          <div class="hero-stat-num">3</div>
+          <div class="hero-stat-lbl">دول</div>
         </div>
         <div class="hero-stat">
           <div class="hero-stat-num">24/7</div>
@@ -1247,10 +1248,8 @@ html[data-theme="oled"] .stream-error-banner { background: rgba(239,68,68,.12); 
       <button class="ftab active" onclick="setTab(this,'all')">🌍 الكل</button>
       <button class="ftab" onclick="setTab(this,'egypt')">🇪🇬 مصر</button>
       <button class="ftab" onclick="setTab(this,'saudi')">🇸🇦 السعودية</button>
-      <button class="ftab" onclick="setTab(this,'uae')">🇦🇪 الإمارات</button>
-      <button class="ftab" onclick="setTab(this,'kuwait')">🇰🇼 الكويت</button>
-      <button class="ftab" onclick="setTab(this,'morocco')">🇲🇦 المغرب</button>
-      <button class="ftab" onclick="setTab(this,'intl')">📡 عالمية</button>
+      <button class="ftab" onclick="setTab(this,'quran')">🎙️ القرّاء</button>
+      <button class="ftab" onclick="setTab(this,'official')">📚 تفسير ورقية</button>
       <button class="ftab" onclick="setTab(this,'favorites')">⭐ المفضلة</button>
     </div>
 
@@ -1375,12 +1374,12 @@ html[data-theme="oled"] .stream-error-banner { background: rgba(239,68,68,.12); 
 ════════════════════════════════════════ */
 /*
  * كل إذاعة لها مصفوفة urls[] — يجرب المشغّل الأول فإن فشل ينتقل للتالي تلقائياً
- * المصادر المعتمدة: radiojar.com · zeno.fm · snrtlive.ma · islamicity.org
+ * المصادر: qurango.net · radiojar.com · zeno.fm
  */
-/* رابطا احتياط عامّان تحقّقنا من عملهما فعلياً (2026-08-23) — تُستخدَمان في
-   نهاية كل محطة كخط دفاع أخير بدل معرّفات radiojar/zeno.fm قديمة كانت
-   تُرجع 404 دائماً (لم تكن تعمل من الأساس، لا في هذا الفحص ولا قبله). */
-const GENERIC_BACKUPS = ['https://stream.zeno.fm/0r0xa792kwzuv', 'https://stream.radiojar.com/8s5u5tpdtwzuv'];
+/* فُحصت كل الروابط بالتشغيل الفعلي في 2027-01-01.
+   إذاعة القاهرة هي الاحتياط العام، ولكل قارئ خادم ثانٍ بالتلاوة نفسها قبلها. */
+const CAIRO = 'https://stream.radiojar.com/8s5u5tpdtwzuv';
+const qurango = id => ['https://backup.qurango.net/radio/' + id, 'https://qurango.net/radio/' + id, CAIRO];
 
 const STATIONS = [
   // ═══ من الوثيقة الجديدة + backups قوية ═══
@@ -1388,158 +1387,116 @@ const STATIONS = [
     id:1, name:'إذاعة القرآن الكريم من القاهرة', country:'مصر', flag:'🇪🇬', cat:'egypt', icon:'🕌',
     desc:'البث المباشر الرسمي لإذاعة القرآن الكريم من جمهورية مصر العربية منذ 1964.',
     quality:'HQ',
-    urls:[
-      'https://stream.zeno.fm/fkdfw6296g0uv',
-      ...GENERIC_BACKUPS,
-    ], logoBg:'linear-gradient(135deg,#0e3b2e,#1f5e4b)'
+    urls:[CAIRO, 'https://stream.zeno.fm/0r0xa792kwzuv'], logoBg:'linear-gradient(135deg,#0e3b2e,#1f5e4b)'
   },
   {
     id:2, name:'المصحف المرتل — عبد الباسط عبد الصمد', country:'مصر', flag:'🇪🇬', cat:'quran', icon:'📜',
     desc:'تلاوة عطرة مرتلة لجميع سور القرآن الكريم بصوت الشيخ عبد الباسط.',
     quality:'HQ',
-    urls:[
-      'https://backup.qurango.net/radio/abdulbasit_abdulsamad',
-      ...GENERIC_BACKUPS,
-    ], logoBg:'linear-gradient(135deg,#1f5e4b,#2a7a5e)'
+    urls:qurango('abdulbasit_abdulsamad'), logoBg:'linear-gradient(135deg,#1f5e4b,#2a7a5e)'
   },
   {
     id:3, name:'المصحف المرتل — محمد صديق المنشاوي', country:'مصر', flag:'🇪🇬', cat:'quran', icon:'🎙️',
     desc:'القرآن الكريم كاملاً برواية حفص عن عاصم بصوت الشيخ المنشاوي.',
     quality:'HQ',
-    urls:[
-      'https://backup.qurango.net/radio/mohammed_siddiq_alminshawi',
-      ...GENERIC_BACKUPS,
-    ], logoBg:'linear-gradient(135deg,#2a1a0a,#4a3010)'
+    urls:qurango('mohammed_siddiq_alminshawi'), logoBg:'linear-gradient(135deg,#2a1a0a,#4a3010)'
   },
   {
     id:4, name:'المصحف المرتل — محمود خليل الحصري', country:'مصر', flag:'🇪🇬', cat:'quran', icon:'📖',
     desc:'التلاوة المتقنة المجودة لشيخ عموم المقارئ المصرية — الحصري.',
     quality:'HQ',
-    urls:[
-      'https://backup.qurango.net/radio/mahmoud_khalil_alhussary',
-      ...GENERIC_BACKUPS,
-    ], logoBg:'linear-gradient(135deg,#0a2a20,#1a5e47)'
+    urls:qurango('mahmoud_khalil_alhussary'), logoBg:'linear-gradient(135deg,#0a2a20,#1a5e47)'
   },
   {
     id:5, name:'المصحف المجود — عبد الباسط عبد الصمد', country:'مصر', flag:'🇪🇬', cat:'quran', icon:'📜',
     desc:'التلاوة المجودة الكاملة بصوت الشيخ عبد الباسط عبد الصمد.',
     quality:'HQ',
-    urls:[
-      'https://backup.qurango.net/radio/abdulbasit_abdulsamad_mojawwad',
-      ...GENERIC_BACKUPS,
-    ], logoBg:'linear-gradient(135deg,#1a1a2e,#16213e)'
+    urls:qurango('abdulbasit_abdulsamad_mojawwad'), logoBg:'linear-gradient(135deg,#1a1a2e,#16213e)'
   },
   {
     id:6, name:'المصحف المجود — محمد صديق المنشاوي', country:'مصر', flag:'🇪🇬', cat:'quran', icon:'🎙️',
     desc:'تلاوات مجودة خاشعة بصوت الشيخ محمد صديق المنشاوي.',
     quality:'HQ',
-    urls:[
-      'https://backup.qurango.net/radio/mohammed_siddiq_alminshawi_mojawwad',
-      ...GENERIC_BACKUPS,
-    ], logoBg:'linear-gradient(135deg,#1a2a1a,#2e5e2e)'
+    urls:qurango('mohammed_siddiq_alminshawi_mojawwad'), logoBg:'linear-gradient(135deg,#1a2a1a,#2e5e2e)'
   },
   {
     id:7, name:'المصحف المجود — محمود خليل الحصري', country:'مصر', flag:'🇪🇬', cat:'quran', icon:'📖',
     desc:'التلاوة المجودة المتقنة بصوت الشيخ محمود خليل الحصري.',
     quality:'HQ',
-    urls:[
-      'https://backup.qurango.net/radio/mahmoud_khalil_alhussary_mojawwad',
-      ...GENERIC_BACKUPS,
-    ], logoBg:'linear-gradient(135deg,#2a1a2a,#3a1a2a)'
+    urls:qurango('mahmoud_khalil_alhussary_mojawwad'), logoBg:'linear-gradient(135deg,#2a1a2a,#3a1a2a)'
   },
   {
     id:8, name:'المصحف المرتل — ماهر المعيقلي', country:'السعودية', flag:'🇸🇦', cat:'quran', icon:'🕋',
     desc:'تلاوات الحرم المكي بصوت الشيخ ماهر بن حمد المعيقلي.',
     quality:'HQ',
-    urls:[
-      'https://backup.qurango.net/radio/maher',
-      ...GENERIC_BACKUPS,
-    ], logoBg:'linear-gradient(135deg,#1a1a2e,#16213e)'
+    urls:qurango('maher'), logoBg:'linear-gradient(135deg,#1a1a2e,#16213e)'
   },
   {
     id:9, name:'المصحف المرتل — مشاري العفاسي', country:'الكويت', flag:'🇰🇼', cat:'quran', icon:'🎧',
     desc:'القرآن الكريم كاملاً بصوت الشيخ مشاري بن راشد العفاسي.',
     quality:'HQ',
-    urls:[
-      'https://backup.qurango.net/radio/mishary_alafasi',
-      ...GENERIC_BACKUPS,
-    ], logoBg:'linear-gradient(135deg,#2a1a2a,#3a1a2a)'
+    urls:qurango('mishary_alafasi'), logoBg:'linear-gradient(135deg,#2a1a2a,#3a1a2a)'
   },
   {
     id:10, name:'المصحف المرتل — سعد الغامدي', country:'السعودية', flag:'🇸🇦', cat:'quran', icon:'📚',
     desc:'تلاوات خاشعة بصوت الشيخ سعد بن سعيد الغامدي.',
     quality:'HQ',
-    urls:[
-      'https://backup.qurango.net/radio/saad_alghamdi',
-      ...GENERIC_BACKUPS,
-    ], logoBg:'linear-gradient(135deg,#0a2a20,#1a5e47)'
+    urls:qurango('saad_alghamdi'), logoBg:'linear-gradient(135deg,#0a2a20,#1a5e47)'
   },
   {
     id:11, name:'المصحف المرتل — أحمد العجمي', country:'السعودية', flag:'🇸🇦', cat:'quran', icon:'🎵',
     desc:'القرآن الكريم كاملاً بصوت الشيخ أحمد بن علي العجمي.',
     quality:'HQ',
-    urls:[
-      'https://backup.qurango.net/radio/ahmad_alajmy',
-      ...GENERIC_BACKUPS,
-    ], logoBg:'linear-gradient(135deg,#1a2a2a,#0e3b2e)'
+    urls:qurango('ahmad_alajmy'), logoBg:'linear-gradient(135deg,#1a2a2a,#0e3b2e)'
   },
   {
     id:12, name:'إذاعة الرقية الشرعية', country:'عالمية', flag:'🌍', cat:'official', icon:'🛡️',
     desc:'آيات الرقية الشرعية والأدعية المأثورة لعلاج الحسد والمس والأسقام.',
     quality:'HQ',
-    urls:[
-      'https://backup.qurango.net/radio/roqiah',
-      ...GENERIC_BACKUPS,
-    ], logoBg:'linear-gradient(135deg,#1a2a1a,#2e4e2e)'
+    urls:qurango('roqiah'), logoBg:'linear-gradient(135deg,#1a2a1a,#2e4e2e)'
   },
   {
     id:13, name:'إذاعة تفسير القرآن الكريم', country:'عالمية', flag:'🌍', cat:'official', icon:'💡',
     desc:'تفسير وخواطر حول آيات القرآن الكريم على مدار الساعة.',
     quality:'HQ',
-    urls:[
-      'https://backup.qurango.net/radio/tafseer',
-      ...GENERIC_BACKUPS,
-    ], logoBg:'linear-gradient(135deg,#2a1a0a,#4a3010)'
+    urls:qurango('tafseer'), logoBg:'linear-gradient(135deg,#2a1a0a,#4a3010)'
   },
   {
     id:14, name:'إذاعة القرآن الكريم السعودية', country:'السعودية', flag:'🇸🇦', cat:'saudi', icon:'☪️',
     desc:'البث الرسمي لإذاعة القرآن من الإذاعة السعودية — 100.0 FM الرياض على مدار الساعة.',
     quality:'HQ',
-    urls:[
-      'https://stream.radiojar.com/0tpy1h0kxtzuv',
-      ...GENERIC_BACKUPS,
-    ], logoBg:'linear-gradient(135deg,#1a1a2e,#16213e)'
+    urls:['https://stream.radiojar.com/0tpy1h0kxtzuv', CAIRO], logoBg:'linear-gradient(135deg,#1a1a2e,#16213e)'
   },
   { id:15, name:'مشاري راشد العفاسي', country:'الكويت', flag:'🇰🇼', cat:'quran', icon:'🎙️',
     desc:'تلاوات خاشعة بصوت الشيخ مشاري راشد العفاسي على مدار الساعة.', quality:'HQ',
-    urls:['https://backup.qurango.net/radio/mishary_alafasi', ...GENERIC_BACKUPS], logoBg:'linear-gradient(135deg,#0e3b2e,#1f5e4b)' },
+    urls:qurango('mishary_alafasi'), logoBg:'linear-gradient(135deg,#0e3b2e,#1f5e4b)' },
   { id:16, name:'ماهر المعيقلي', country:'السعودية', flag:'🇸🇦', cat:'saudi', icon:'🕋',
     desc:'إمام الحرم المكي — تلاوة مرتلة بصوت الشيخ ماهر المعيقلي.', quality:'HQ',
-    urls:['https://backup.qurango.net/radio/maher', ...GENERIC_BACKUPS], logoBg:'linear-gradient(135deg,#1f5e4b,#2a7a5e)' },
+    urls:qurango('maher'), logoBg:'linear-gradient(135deg,#1f5e4b,#2a7a5e)' },
   { id:17, name:'عبد الرحمن السديس', country:'السعودية', flag:'🇸🇦', cat:'saudi', icon:'🕌',
     desc:'إمام الحرم المكي الشريف — تلاوات مؤثّرة بصوت الشيخ السديس.', quality:'HQ',
-    urls:['https://backup.qurango.net/radio/abdulrahman_alsudaes', ...GENERIC_BACKUPS], logoBg:'linear-gradient(135deg,#2a1a0a,#4a3010)' },
+    urls:qurango('abdulrahman_alsudaes'), logoBg:'linear-gradient(135deg,#2a1a0a,#4a3010)' },
   { id:18, name:'سعود الشريم', country:'السعودية', flag:'🇸🇦', cat:'saudi', icon:'🎙️',
     desc:'إمام الحرم المكي — تلاوة مرتلة بصوت الشيخ سعود الشريم.', quality:'HQ',
-    urls:['https://backup.qurango.net/radio/saud_alshuraim', ...GENERIC_BACKUPS], logoBg:'linear-gradient(135deg,#0a2a20,#1a5e47)' },
+    urls:qurango('saud_alshuraim'), logoBg:'linear-gradient(135deg,#0a2a20,#1a5e47)' },
   { id:19, name:'أحمد العجمي', country:'السعودية', flag:'🇸🇦', cat:'saudi', icon:'📖',
     desc:'تلاوات خاشعة بصوت الشيخ أحمد بن علي العجمي.', quality:'HQ',
-    urls:['https://backup.qurango.net/radio/ahmad_alajmy', ...GENERIC_BACKUPS], logoBg:'linear-gradient(135deg,#1a1a2e,#16213e)' },
+    urls:qurango('ahmad_alajmy'), logoBg:'linear-gradient(135deg,#1a1a2e,#16213e)' },
   { id:20, name:'ياسر الدوسري', country:'السعودية', flag:'🇸🇦', cat:'saudi', icon:'🎙️',
     desc:'إمام الحرم المكي — تلاوة عذبة بصوت الشيخ ياسر الدوسري.', quality:'HQ',
-    urls:['https://backup.qurango.net/radio/yasser_aldosari', ...GENERIC_BACKUPS], logoBg:'linear-gradient(135deg,#0e3b2e,#1f5e4b)' },
+    urls:qurango('yasser_aldosari'), logoBg:'linear-gradient(135deg,#0e3b2e,#1f5e4b)' },
   { id:21, name:'سعد الغامدي', country:'السعودية', flag:'🇸🇦', cat:'saudi', icon:'📿',
     desc:'تلاوات مرتلة هادئة بصوت الشيخ سعد الغامدي.', quality:'HQ',
-    urls:['https://backup.qurango.net/radio/saad_alghamdi', ...GENERIC_BACKUPS], logoBg:'linear-gradient(135deg,#1f5e4b,#2a7a5e)' },
+    urls:qurango('saad_alghamdi'), logoBg:'linear-gradient(135deg,#1f5e4b,#2a7a5e)' },
   { id:22, name:'ناصر القطامي', country:'السعودية', flag:'🇸🇦', cat:'saudi', icon:'🎙️',
     desc:'تلاوات خاشعة بصوت الشيخ ناصر القطامي.', quality:'HQ',
-    urls:['https://backup.qurango.net/radio/nasser_alqatami', ...GENERIC_BACKUPS], logoBg:'linear-gradient(135deg,#2a1a0a,#4a3010)' },
+    urls:qurango('nasser_alqatami'), logoBg:'linear-gradient(135deg,#2a1a0a,#4a3010)' },
   { id:23, name:'أبو بكر الشاطري', country:'السعودية', flag:'🇸🇦', cat:'quran', icon:'📖',
     desc:'تلاوة مرتلة عذبة بصوت الشيخ أبو بكر الشاطري.', quality:'HQ',
-    urls:['https://backup.qurango.net/radio/shaik_abu_bakr_al_shatri', ...GENERIC_BACKUPS], logoBg:'linear-gradient(135deg,#0a2a20,#1a5e47)' },
+    urls:qurango('shaik_abu_bakr_al_shatri'), logoBg:'linear-gradient(135deg,#0a2a20,#1a5e47)' },
   { id:24, name:'إذاعة تفسير القرآن', country:'متنوّع', flag:'📚', cat:'official', icon:'📚',
     desc:'بثٌّ متواصل لتفسير آيات القرآن الكريم وبيان معانيها.', quality:'HQ',
-    urls:['https://backup.qurango.net/radio/tafseer', ...GENERIC_BACKUPS], logoBg:'linear-gradient(135deg,#1a1a2e,#16213e)' },
+    urls:qurango('tafseer'), logoBg:'linear-gradient(135deg,#1a1a2e,#16213e)' },
 ];
 
 /* ════════════════════════════════════════
@@ -1562,6 +1519,9 @@ let reconnectTimer = null;
    رغم وجود مرآة صالحة. */
 let _loadedIdx    = -1;
 let _advancedFrom = new Set();
+let _attempt      = 0;     /* رقم المحاولة: نتيجة محاولة قديمة لا تمسّ المحطة الحالية */
+let _watchdog     = null;
+let _playingSince = 0;
 let visInterval    = null;
 
 const audio = document.getElementById('player');
@@ -1604,7 +1564,7 @@ function toggleSidebar() {
 }
 function closeSidebar() {
   document.getElementById('sidebar').classList.remove('open');
-  document.getElementById('sidebar-overlay').classList.remove('open');
+  document.getElementById('sidebar-overlay').classList.remove('open', 'active');
 }
 
 /* ════════════════════════════════════════
@@ -1630,9 +1590,11 @@ function currentStreamUrl() {
 
 function loadAndPlay() {
   if (!current) return;
+  _playingSince = 0;
   const url = currentStreamUrl();
   if (!url) { showStreamError(); return; }
 
+  const mine   = ++_attempt;
   const urlNum = currentUrlIdx + 1;
   const total  = current.urls.length;
   setStatus(`جارٍ الاتصال… (مصدر ${urlNum}/${total})`);
@@ -1642,21 +1604,35 @@ function loadAndPlay() {
   audio.volume = getVolume();
   audio.load();
 
+  /* مصدر معلّق لا يُصدر خطأً: ننتقل بعد 12 ثانية بلا صوت */
+  clearTimeout(_watchdog);
+  _watchdog = setTimeout(() => { if (mine === _attempt) tryNextUrl(_loadedIdx); }, 12000);
   audio.play().then(() => {
+    if (mine !== _attempt) return;
     isPlaying = true;
     reconnectCount = 0;
-    setStatus('بث مباشر 🔴');
+    setStatus(liveLabel());
     updatePlayBtns(true);
     startVisualizer();
     saveLastStation();
     updateMediaSession();
   }).catch(err => {
+    /* تبديل المحطة أو الإيقاف أثناء الاتصال يُنهي play() بـAbortError — ليس فشلًا في المصدر */
+    if (mine !== _attempt || err.name === 'AbortError') return;
+    if (err.name === 'NotAllowedError') { clearTimeout(_watchdog); setStatus('اضغط تشغيل للبدء'); updatePlayBtns(false); return; }
     console.warn(`Stream ${urlNum}/${total} failed:`, url, err.message || err);
     tryNextUrl(_loadedIdx);
   });
 }
 
+/* الاحتياط الأخير إذاعة أخرى، فنسمّيها بدل أن نعرضها باسم القارئ */
+function liveLabel() {
+  const fallback = current && current.id !== 1 && currentStreamUrl() === CAIRO;
+  return fallback ? 'المصدر متوقف — تسمع إذاعة القاهرة' : 'بث مباشر 🔴';
+}
+
 function tryNextUrl(failedIdx) {
+  clearTimeout(_watchdog);
   // Try next URL in the list, then show error if all exhausted
   /* P0-Q2: حارس عدم الوجود — كان current.urls.length يُقرأ بلا فحص، فيُرمَى
      TypeError إن صار current = null أثناء مهلة الـ800ms. */
@@ -1669,7 +1645,9 @@ function tryNextUrl(failedIdx) {
   currentUrlIdx = idx + 1;
   if (currentUrlIdx < current.urls.length) {
     setStatus(`مصدر البث غير متاح — يجرب بديلاً… (${currentUrlIdx + 1}/${current.urls.length})`);
-    setTimeout(loadAndPlay, 800);
+    const mine = _attempt;
+    clearRetry();
+    reconnectTimer = setTimeout(() => { if (mine === _attempt) loadAndPlay(); }, 800);
   } else {
     showStreamError();
   }
@@ -1708,6 +1686,9 @@ function retryCurrentStation() {
 }
 
 function pauseAudio() {
+  _attempt++;
+  clearTimeout(_watchdog);
+  clearRetry();
   audio.pause();
   isPlaying = false;
   updatePlayBtns(false);
@@ -1768,6 +1749,10 @@ function nextStation() {
 ════════════════════════════════════════ */
 audio.addEventListener('error', (e) => {
   if (!current) return;
+  /* انقطاع بعد بث مستقر: سلسلة محاولات جديدة من المصدر نفسه */
+  const dropped = _playingSince && Date.now() - _playingSince > 30000;
+  _playingSince = 0;
+  if (dropped) { _advancedFrom.clear(); _attempt++; clearRetry(); setStatus('انقطع البث — إعادة الاتصال…'); reconnectTimer = setTimeout(loadAndPlay, 1500); return; }
   const code = audio.error?.code;
   console.warn('Audio error code', code, 'on URL', currentStreamUrl());
   isPlaying = false;
@@ -1786,7 +1771,9 @@ audio.addEventListener('waiting',  () => {
   if (current) setStatus('جارٍ التحميل…');
 });
 audio.addEventListener('playing',  () => {
-  setStatus('بث مباشر 🔴');
+  clearTimeout(_watchdog);
+  _playingSince = _playingSince || Date.now();
+  setStatus(liveLabel());
   isPlaying = true;
   updatePlayBtns(true);
   startVisualizer();
