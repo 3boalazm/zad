@@ -230,7 +230,7 @@
       if (!main.id) main.id = 'main-content';
       var a = document.createElement('a');
       a.id = 'skip-to-main';
-      a.href = '#' + main.id;
+      a.href = location.pathname + location.search + '#' + main.id;
       a.textContent = 'انتقل للمحتوى الرئيسي';
       a.style.cssText = 'position:absolute;top:-60px;right:16px;z-index:10000;background:#0e3b2e;color:#fff;padding:8px 16px;border-radius:0 0 8px 8px;font-size:14px;font-weight:700;text-decoration:none';
       a.onfocus = function () { a.style.top = '0'; };
