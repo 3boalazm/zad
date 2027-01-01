@@ -151,9 +151,10 @@ html[data-theme="dark"] .charity-act.act-done,html[data-theme="oled"] .charity-a
   var ONCE ={sheep:1,orphan:1};                /* مرة واحدة: أضحية + كفالة يتيم */
   var ZKEY='zad_v2';
   function read(){try{return JSON.parse(localStorage.getItem(ZKEY)||'{}')||{};}catch(e){return{};}}
-  function write(s){try{localStorage.setItem(ZKEY,JSON.stringify(s));}catch(e){}}
-  function today(){return new Date().toISOString().split('T')[0];}
-  function yday(){var d=new Date();d.setDate(d.getDate()-1);return d.toISOString().split('T')[0];}
+  function write(s){try{ if(window.zadPatchState){ window.zadPatchState(s); return; } localStorage.setItem(ZKEY,JSON.stringify(s));}catch(e){}}
+  function dk(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+  function today(){return dk(new Date());}
+  function yday(){var d=new Date();d.setDate(d.getDate()-1);return dk(d);}
   function toast(m){if(window.showToast)window.showToast(m);}
   function st(){
     var s=read();
@@ -187,7 +188,8 @@ html[data-theme="dark"] .charity-act.act-done,html[data-theme="oled"] .charity-a
       var act=card.dataset.act, btn=card.querySelector('button'); if(!btn)return;
       var done = ONCE[act] ? !!sp.once[act] : !!sp.daily[act];
       card.classList.toggle('act-done',done);
-      if(done){ btn.textContent = ONCE[act] ? '✅ تم' : '✅ تم اليوم'; }
+      if(!btn.dataset.lbl) btn.dataset.lbl=btn.textContent;
+      btn.textContent = done ? (ONCE[act] ? '✅ تم' : '✅ تم اليوم') : btn.dataset.lbl;
     });
   }
   function recordAct(act,card){
@@ -207,6 +209,7 @@ html[data-theme="dark"] .charity-act.act-done,html[data-theme="oled"] .charity-a
     refreshCards(); renderDash();
   }
 
+  window.addEventListener('zad:rollover',function(){refreshCards();renderDash();});
   function wire(){
     /* نحقن الداشبورد فوق الشبكة */
     var grid=document.querySelector('.grid.cols-3') || (document.querySelector('.charity-act')||{}).parentNode;

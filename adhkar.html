@@ -521,6 +521,7 @@ function setCount(sec, id, val){
   if(!st.adhkar) st.adhkar = {};
   if(!st.adhkar[sec]) st.adhkar[sec] = {};
   st.adhkar[sec][id] = val;
+  if(window.ZadState?.stampAdhkar) ZadState.stampAdhkar(sec);
   if(typeof saveState === 'function') saveState();
   return true;
 }
@@ -530,7 +531,7 @@ function cardHTML(d, sec){
   const cur = getCount(sec, d.id), tgt = d.n || 1;
   const lap = cur % tgt, laps = Math.floor(cur/tgt);
   const pct = Math.min(Math.round(((lap||(cur>0?tgt:0))/tgt)*100),100);
-  const done = cur >= tgt;
+  const done = cur >= tgt;          /* من أتمّ العدد أتمّه وإن زاد عليه */
   const virtue = d.virtue ? `<div class="afs-virtue" lang="ar" dir="rtl">⭐ ${esc(d.virtue)}</div>` : '';
   return `<div class="afs-card${done?' afs-done':''}" id="az-card-${d.id}">
     <div class="afs-label">${esc(d.label)}</div>
@@ -597,7 +598,24 @@ window.toggleSec = function(key){
   }
 };
 
+/* إكمال كل أذكار الصباح/المساء يُعلِّم خانتها في الرئيسية وحده */
+function syncSectionTick(sec){
+  const key = sec==='morning' ? 'morning_dhikr' : sec==='evening' ? 'evening_dhikr' : null;
+  const s = key && window.AZ_SECTIONS?.find(x=>x.key===sec);
+  if(!s || !window.ZadState?.setTick) return;
+  if(ZadState.isTicked(key) || !s.items.every(d=>getCount(sec,d.id) >= (d.n||1))) return;
+  ZadState.setTick(key, true);
+  if(typeof onChecklistChanged==='function') onChecklistChanged();
+  if(typeof showToast==='function') showToast('🎉 أتممت '+s.title+' — بارك الله فيك');
+}
+/* دخل وقت جديد والصفحة مفتوحة: أعد الرسم فارغًا */
+window.addEventListener('zad:rollover', () => {
+  const q = document.getElementById('az-search');
+  if(q && q.value.trim()) filterAccordion(); else renderAccordion();
+});
+
 window.tap = function(sec, id, tgt){
+  window.ZadState?.check?.();
   const next = getCount(sec, id) + 1;
   setCount(sec, id, next);
   if(navigator.vibrate) navigator.vibrate(12);
@@ -614,10 +632,11 @@ window.tap = function(sec, id, tgt){
     if(navigator.vibrate) navigator.vibrate([40,20,40]);
     if(typeof showToast==='function') showToast('✅ مكتمل — بارك الله فيك');
     if(typeof confetti!=='undefined') confetti({particleCount:40,spread:50,origin:{y:.7},colors:['#0e3b2e','#c9a14a','#fff']});
-  } else {
+  } else if(next<tgt){
     cardEl?.classList.remove('afs-done');
     if(btnEl) btnEl.textContent='+ عدّ';
   }
+  syncSectionTick(sec);
 };
 
 window.resetOne = function(sec, id){

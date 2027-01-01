@@ -176,7 +176,7 @@ html[data-theme="dark"] .k-reward,html[data-theme="oled"] .k-reward{color:var(--
 (function(){
   'use strict';
   var ZKEY='zad_v2';
-  function today(){return new Date().toISOString().split('T')[0];}
+  function today(){return (function(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);})(new Date());}
   function read(){try{return JSON.parse(localStorage.getItem(ZKEY)||'{}')||{};}catch(e){return{};}}
   /* الكتابة المباشرة «أوامر» غير مرئية لـSTATE المقيم في الذاكرة، فأي
      saveState() لاحق يمحوها. نمرّ بطبقة الحالة عندما تكون متاحة. */
@@ -237,7 +237,7 @@ html[data-theme="dark"] .k-reward,html[data-theme="oled"] .k-reward{color:var(--
 (function(){
   'use strict';
   var ZKEY='zad_v2';
-  function today(){return new Date().toISOString().split('T')[0];}
+  function today(){return (function(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);})(new Date());}
   function read(){try{return JSON.parse(localStorage.getItem(ZKEY)||'{}')||{};}catch(e){return{};}}
   /* الكتابة المباشرة «أوامر» غير مرئية لـSTATE المقيم في الذاكرة، فأي
      saveState() لاحق يمحوها. نمرّ بطبقة الحالة عندما تكون متاحة. */

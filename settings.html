@@ -522,8 +522,15 @@ function scheduleAllReminders(){
   }
   at(5,30,'📿 ورد الصباح','ابدأ وردك بطاعة الرحمن والذكر والقرآن','wird_morning');
   at(17,0,'🌙 ورد المساء','لا تنسَ أذكار المساء','wird_evening');
-  at(6,15,'☀️ أذكار الصباح','3 دقائق تحمي يومك بإذن الله','adhkar_morning');
-  at(15,45,'🌆 أذكار المساء','حصّن نفسك قبل الغروب','adhkar_evening');
+  /* بعد الفجر والعصر بثلث ساعة — بمواقيت المستخدم؛ كانت 6:15 و3:45 ثابتتين */
+  function atPrayer(name,title,body,key){
+    if(saved[key]===false||!window.ZadDay)return;
+    const d=ZadDay.today();
+    const t=[d,ZadDay.add(d,1)].map(k=>ZadDay.times(k)[name]+20*60000).find(x=>x>Date.now());
+    window._rTimers.push(setTimeout(()=>{send(title,body,'adhkar.html');atPrayer(name,title,body,key);},t-Date.now()));
+  }
+  atPrayer('fajr','☀️ أذكار الصباح','3 دقائق تحمي يومك بإذن الله','adhkar_morning');
+  atPrayer('asr','🌆 أذكار المساء','حصّن نفسك قبل الغروب','adhkar_evening');
   /* Arafa — كان new Date(2026,4,26) مثبّتًا فمات بعد 26 مايو 2026 ولن يتكرر.
      صار يُحسب من التقويم الهجري عبر findHijriDateInGreg (يعمل كل سنة ويحترم
      إزاحة المستخدم)، مع سقوط آمن إن غاب js/calendar.js. */
@@ -533,8 +540,10 @@ function scheduleAllReminders(){
       const now=new Date();
       const af=new Date(day);af.setHours(5,0,0,0);
       const af2=new Date(day);af2.setHours(12,0,0,0);
-      if(af>now)window._rTimers.push(setTimeout(()=>send('⭐ يوم عرفة!','أكثر من الدعاء — خير الدعاء دعاء عرفة','arafah.html'),af-now));
-      if(af2>now)window._rTimers.push(setTimeout(()=>send('🌄 عرفة الظهر','لا تفوّت — صيامك يكفّر سنتين','arafah.html'),af2-now));
+      /* مؤقّت المتصفح يفيض بعد 24.8 يومًا فينطلق فورًا: كان يرسل «يوم عرفة» عند كل فتح للإعدادات */
+      const SOON=20*86400000;
+      if(af>now&&af-now<SOON)window._rTimers.push(setTimeout(()=>send('⭐ يوم عرفة!','أكثر من الدعاء — خير الدعاء دعاء عرفة','arafah.html'),af-now));
+      if(af2>now&&af2-now<SOON)window._rTimers.push(setTimeout(()=>send('🌄 عرفة الظهر','لا تفوّت — صيامك يكفّر سنتين','arafah.html'),af2-now));
     }
   }
   /* Weekly video — Friday 8pm */
@@ -700,6 +709,8 @@ function exportData(){
 function confirmResetData(){
   if(!confirm('هل أنت متأكد؟ سيُمسح كل التقدم نهائياً.'))return;
   const profile=localStorage.getItem('zad_profile');
+  /* بلا هذا كانت الصفحة تعيد كتابة كل البيانات عند إعادة التحميل فلا يُمسح شيء */
+  if(window.ZadState)ZadState.suspendFlush();
   localStorage.clear();
   if(profile)localStorage.setItem('zad_profile',profile);
   if(typeof showToast==='function')showToast('🗑️ تم مسح البيانات');
@@ -889,7 +900,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /* هدف الورد */
   var goal=document.getElementById('stx-goal'),goalV=document.getElementById('stx-goal-v');
-  function setGoal(v){v=Math.min(604,Math.max(1,v|0));goal.value=v;goalV.textContent=v;var s=read();s.mushaf=s.mushaf||{};s.mushaf.dailyPages=s.mushaf.dailyPages||{day:new Date().toISOString().split('T')[0],count:0};s.mushaf.dailyPages.target=v;write(s);
+  function setGoal(v){v=Math.min(604,Math.max(1,v|0));goal.value=v;goalV.textContent=v;var s=read();s.mushaf=s.mushaf||{};s.mushaf.dailyPages=s.mushaf.dailyPages||{day:window.ZadDay?ZadDay.today():'',count:0};s.mushaf.dailyPages.target=v;write(s);
     document.querySelectorAll('#stx-goal-presets button').forEach(function(b){b.classList.toggle('on',+b.dataset.g===v);});}
   goal.addEventListener('input',function(){setGoal(+goal.value);});
   document.querySelectorAll('#stx-goal-presets button').forEach(function(b){b.addEventListener('click',function(){setGoal(+b.dataset.g);});});

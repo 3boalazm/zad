@@ -424,13 +424,13 @@ function paintTawbah(){
   if(chk) chk.classList.toggle('done', tawbahDone);
 }
 function toggleNiyya(){
-  niyyaDone=!niyyaDone;
+  niyyaDone=!(getState().worship||{}).niyyah;
   const st=getState(); st.worship=st.worship||{}; st.worship.niyyah=niyyaDone; bzSave(st);
   paintNiyya();
   refreshProgress();
 }
 function toggleTawbah(){
-  tawbahDone=!tawbahDone;
+  tawbahDone=!(getState().worship||{}).tawbah;
   const st=getState(); st.worship=st.worship||{}; st.worship.tawbah=tawbahDone; bzSave(st);
   paintTawbah();
   refreshProgress();
@@ -616,6 +616,14 @@ document.addEventListener('DOMContentLoaded',()=>{
   renderSunnahs();
   renderForbidden();
   refreshProgress();
+  /* يوم جديد، أو تعليم من الجدول/تبويب آخر: طابِق كل البطاقات مع السجل */
+  const resync=()=>{
+    if(window.ZadState) ZadState.flush();
+    const w=getState().worship||{};
+    niyyaDone=!!w.niyyah; tawbahDone=!!w.tawbah;
+    paintNiyya(); paintTawbah(); renderSunnahs(); renderKhatma(); refreshProgress();
+  };
+  ['zad:rollover','zad:state','zad:checklist'].forEach(n=>window.addEventListener(n,resync));
 });
 </script>
 

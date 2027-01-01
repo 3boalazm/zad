@@ -628,6 +628,9 @@ const AR_STATE_KEY = 'zad_arafah_v2';
 let arState = {};
 function loadArState() {
   try { arState = JSON.parse(localStorage.getItem(AR_STATE_KEY)) || {}; } catch { arState = {}; }
+  /* المهام لعرفة هذه السنة الهجرية؛ كانت تبقى معلَّمة للسنة التالية */
+  const y = window.ZadDay ? ZadDay.hijriYear() : 0;
+  if (y && arState._year !== y) arState = { _year: y };
 }
 function saveArState() {
   try { localStorage.setItem(AR_STATE_KEY, JSON.stringify(arState)); } catch {}

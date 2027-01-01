@@ -146,48 +146,11 @@ function loadState() {
   } catch (e) { return defaultState(); }
 }
 let _saveTimer;
-/* ── سجلّ النسخ/الاسترجاع (zad_v2.sync) ليس ملكاً لصفحات التطبيق ───────────────
-   تكتبه sync.html وحدها (ZadSync.writeSyncMeta) داخل zad_v2 نفسها: آخر مزامنة / نسخ
-   احتياطي / استرجاع وصاحب الحساب. صفحة حُمّلت قبل ذلك تحمل STATE بلا هذا السجل، وكتابتها
-   كاملةً كانت تمحوه فتقول sync.html «لا يوجد نسخ احتياطي» بعد نسخ ناجح.
-   القاعدة: قبل كل كتابة نجعل STATE.sync مطابقاً للمخزَّن الآن — أي ما ستقرؤه
-   ZadSync.readSyncMeta: كائن sync المخزَّن إن وُجد، وإلا فلا سجل (مفتاح غير موجود بعد
-   «مسح كل البيانات»، أو قيمة تالفة، أو سجل حُذف) فيُحذف من الذاكرة أيضاً.
-   الكلفة: هذا المسار يعمل مع كل حفظ، فلا نحلّل JSON إلا إذا تغيّر المخزَّن عمّا رأيناه
-   آخر مرة وكان فيه مفتاح "sync" أصلاً. لا يرمي أبداً. (المنطق نفسه في ZadState.) */
-/* الكتابة الوحيدة لـSTATE إلى zad_v2 من هذا الملف (المؤقّت المؤجّل و flushState يمرّان من هنا) */
-const _zadPersistState = (function () {
-  var seenRaw;            /* آخر قيمة مخزَّنة وُفِّق معها السجل (undefined = لم نقرأ بعد) */
-  var seenState = null;   /* كائن STATE الذي جرى التوفيق عليه (STATE قد يُستبدل) */
-  function adoptStoredSync() {
-    var raw;
-    try { raw = localStorage.getItem(KEY); } catch (e) { return; }   /* التخزين معطّل: لن يُكتب شيء أصلاً */
-    if (raw === seenRaw && STATE === seenState) return;              /* لم يكتب أحد غيرنا منذ آخر توفيق */
-    try {
-      var stored = null;
-      if (raw && raw.indexOf('"sync"') !== -1) {
-        try {
-          var cur = JSON.parse(raw);
-          var s = (cur && typeof cur === 'object' && !Array.isArray(cur)) ? cur.sync : null;
-          if (s && typeof s === 'object' && !Array.isArray(s)) stored = s;
-        } catch (e) {}
-      }
-      if (stored) STATE.sync = stored;
-      else if ('sync' in STATE) delete STATE.sync;
-      seenRaw = raw;
-      seenState = STATE;
-    } catch (e) {}
-  }
-  return function () {
-    adoptStoredSync();
-    try {
-      var json = JSON.stringify(STATE);
-      localStorage.setItem(KEY, json);
-      seenRaw = json;
-      seenState = STATE;
-    } catch (e) {}
-  };
-})();
+/* الحفظ كله في ZadState (js/core/state-manager.js): يدمج ما كتبته التبويبات والأجزاء
+   الأخرى بدل الكتابة فوقه. هذا المسار احتياطي فقط إن غابت طبقة الحالة. */
+function _zadPersistState() {
+  try { localStorage.setItem(KEY, JSON.stringify(STATE)); } catch (e) {}
+}
 function saveState() {
   if (window.ZadState && typeof window.ZadState.save === 'function') { window.ZadState.save(); return; }
   clearTimeout(_saveTimer);
@@ -215,19 +178,14 @@ function defaultState() {
   };
 }
 function todayStr() {
-  return new Date().toISOString().split('T')[0];
+  const d = new Date();   /* اليوم المحلي للجهاز — لا جرينتش */
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
 function checkDayReset(s) {
   if (s.day !== todayStr()) {
     s.day = todayStr();
     s.worship = {};
     s.charityDone = [];
-    const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
-    if (s.lastActive === yesterday.toISOString().split('T')[0]) {
-      s.streak = (s.streak || 0) + 1;
-    } else if (s.lastActive !== todayStr()) {
-      s.streak = 1;
-    }
     s.lastActive = todayStr();
   }
   return s;
@@ -244,6 +202,7 @@ if (window.ZadState && typeof window.ZadState.getState === 'function' && window.
 /* Phase 0/1: احفظ فوراً عند إغلاق/إخفاء الصفحة (طبقة أمان إضافية فوق flush الخاص بـ ZadState) */
 function flushState() {
   clearTimeout(_saveTimer);
+  if (window.ZadState && typeof window.ZadState.flush === 'function') { window.ZadState.flush(); return; }
   if (_zadRestoreGuard.stale()) return;   /* حالة أقدم من المخزَّنة (استرجاع بعد التحميل) — لا تُكتب */
   _zadPersistState();
 }
@@ -298,6 +257,7 @@ window.toggleTheme = toggleTheme;
 function zadPatchState(partial) {
   if (!partial || typeof partial !== 'object') return;
   try {
+    if (window.ZadState && window.ZadState.applyPartial) { window.ZadState.applyPartial(partial); return; }
     Object.assign(STATE, partial);
     saveState();
   } catch (e) {}
@@ -408,29 +368,52 @@ function markExcused(el) {
     el.appendChild(ch);
   }
 }
+/* علامة أذكار الصباح/المساء الظاهرة تتبع وقتها؛ سجلّ اليوم (STATE.worship) يبقى */
+function isTicked(k) {
+  return (window.ZadState && window.ZadState.isTicked) ? window.ZadState.isTicked(k) : !!STATE.worship[k];
+}
+function paintChecklist() {
+  document.querySelectorAll('.check[data-key]').forEach(el => {
+    const on = isTicked(el.dataset.key);
+    el.classList.toggle('done', on);
+    if (el.hasAttribute('aria-checked')) el.setAttribute('aria-checked', String(on));
+  });
+}
+window.paintChecklist = paintChecklist;
+function onChecklistChanged() {
+  paintChecklist();
+  updateProgress();
+  updateDashStats();
+  checkBadges();
+  checkDailyComplete();
+  recordDailyProgress();
+  try { window.dispatchEvent(new CustomEvent('zad:checklist')); } catch (e) {}
+}
+window.onChecklistChanged = onChecklistChanged;
 function initChecklist() {
   document.querySelectorAll('.check[data-key]').forEach(el => {
     const k = el.dataset.key;
-    if (STATE.worship[k]) el.classList.add('done');
     /* الوضع الخاص: خانة معذورة — تُعلَّم ولا تُحسب، والضغط عليها لا يغيّر السجل */
     if (window.ZadSpecial && window.ZadSpecial.isExcused(k)) markExcused(el);
+    if (el._zadBound) return;        /* مستمع واحد مهما أُعيد النداء: الثاني كان يلغي الأول */
+    el._zadBound = true;
     el.addEventListener('click', () => {
       if (window.ZadSpecial && window.ZadSpecial.isExcused(k)) {
         if (navigator.vibrate) navigator.vibrate(8);
         showToast('🌸 معذورة اليوم — لا تُكتب عليكِ ولا تُحسب لكِ');
         return;
       }
-      el.classList.toggle('done');
-      STATE.worship[k] = el.classList.contains('done');
+      if (window.ZadState && window.ZadState.check) window.ZadState.check();   /* يوم/وقت جديد دخل للتو؟ */
+      const on = !isTicked(k);
+      if (window.ZadState && window.ZadState.setTick) window.ZadState.setTick(k, on);
+      else STATE.worship[k] = on;
       if (navigator.vibrate) navigator.vibrate(30);
-      if (STATE.worship[k]) showToast(typeof getSuccessMsg==='function' ? getSuccessMsg(k) : '✅ تم التسجيل — بارك الله فيك');
+      if (on) showToast(typeof getSuccessMsg==='function' ? getSuccessMsg(k) : '✅ تم التسجيل — بارك الله فيك');
       saveState();
-      updateProgress();
-      checkBadges();
-      checkDailyComplete();
-      recordDailyProgress();
+      onChecklistChanged();
     });
   });
+  paintChecklist();
   updateProgress();
 }
 function updateProgress() {
@@ -485,6 +468,11 @@ function updateDashStats() {
   const prayDone = prayers.filter(k => STATE.worship[k]).length;
   if (statPray) statPray.textContent = prayers.length ? prayDone + '/' + prayers.length : '—';
 }
+/* كل تكبيرة من أي مكان تمر من هنا: عدّاد اليوم يُعلِّم «١٠٠ تكبيرة» وحده */
+function addTakbeerCount() {
+  if (window.ZadState && window.ZadState.addTakbeer) { window.ZadState.addTakbeer(1); return; }
+  STATE.takbeer.total = (STATE.takbeer.total || 0) + 1;
+}
 const phrases = [
   { label:'التكبير الثنائي',  text:'اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، لَا إِلَهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ وَلِلَّهِ الْحَمْدُ', target:100, source:'مأثور عن ابن مسعود' },
   { label:'التكبير الثلاثي',  text:'اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، لَا إِلَهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ وَلِلَّهِ الْحَمْدُ', target:100, source:'مأثور عن عمر بن الخطاب' },
@@ -525,7 +513,7 @@ function initTakbeer() {
   }
   function doCount() {
     STATE.takbeer.count++;
-    STATE.takbeer.total++;
+    addTakbeerCount();
     const c = STATE.takbeer.count;
     const t = STATE.takbeer.target;
     if (countEl) {
@@ -700,10 +688,8 @@ function initSettings() {
   if (resetBtn) resetBtn.onclick = () => {
     if (confirm('هل تريد مسح جميع البيانات؟ لا يمكن التراجع.')) {
       const th = STATE.theme;
-      localStorage.removeItem(KEY);
-      STATE = defaultState();
-      STATE.theme = th;
-      saveState();
+      if (window.ZadState && window.ZadState.reset) { window.ZadState.reset({ theme: th }); STATE = window.ZadState.getState(); }
+      else { localStorage.removeItem(KEY); STATE = defaultState(); STATE.theme = th; saveState(); }
       applyTheme(th);
       showToast('🔄 تمت إعادة التعيين');
       setTimeout(() => location.reload(), 800);
@@ -946,11 +932,11 @@ async function fetchAndCacheHijriDate() {
   try {
     const today    = new Date();
     const key      = `zad_hijri_today`;
-    const todayStr = today.toISOString().split('T')[0];
+    const greg     = todayStr();
     const h = getHijriDate(today);
     localStorage.setItem(key, JSON.stringify({
       y: h.year, m: h.month, d: h.day,
-      greg: todayStr, ts: Date.now()
+      greg, ts: Date.now()
     }));
     /* تحديث عناصر الواجهة التي تعرض التاريخ الهجري */
     const MONTHS = ['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
@@ -1029,23 +1015,22 @@ function showToast(msg) {
 window.showToast = showToast;
 
 /* ════ Midnight auto-reset ════════════════════════════════ */
+/* التصفير نفسه في ZadState.check (كل 30 ثانية وعند العودة للتطبيق)؛ هنا تحديث الواجهة */
 function startMidnightWatcher() {
-  function checkMidnight() {
-    const now = new Date();
-    const today = now.toISOString().split('T')[0];
-    if (STATE.day && STATE.day !== today) {
-      STATE = checkDayReset(STATE);
-      saveState();
-      /* Refresh UI counters */
-      if (typeof updateDashStats === 'function') updateDashStats();
-      if (typeof initChecklist === 'function') initChecklist();
-      if (typeof renderWird === 'function') renderWird?.();
-      console.log('[ZadApp] Day reset at midnight');
-    }
-  }
-  /* Check every 60s */
-  if (window._midnightInterval) clearInterval(window._midnightInterval);
-  window._midnightInterval = setInterval(checkMidnight, 60000);
+  const repaint = () => {
+    if (window.ZadState && window.ZadState.getState) STATE = window.ZadState.getState();
+    paintChecklist();
+    updateProgress();
+    updateDashStats();
+    updateBadgesPage();
+  };
+  window.addEventListener('zad:state', repaint);
+  window.addEventListener('zad:rollover', e => {
+    repaint();
+    if (e.detail && e.detail.day && typeof window.renderWird === 'function') window.renderWird();
+    const wrap = document.getElementById('tasbih-cards');
+    if (e.detail && e.detail.day && wrap && STATE.tasbih) { wrap.innerHTML = ''; initTasbih(); if (typeof window.updateAllStats === 'function') window.updateAllStats(); }
+  });
 }
 
 /* ════ Font scale restore on load ════════════════════════════ */
@@ -1467,20 +1452,19 @@ function scheduleReminders() {
   /* Immediate confirmation */
   notify('✅ زاد — التذكيرات مفعّلة', 'ستصلك تذكيرات بالورد والأذكار والمواعيد المهمة', 1000);
 
-  /* Morning adhkar — 6am */
+  /* أذكار الصباح بعد الفجر والمساء بعد العصر — بمواقيت المستخدم لا بساعة ثابتة */
   const now = new Date();
-  const fajrMs = (() => {
-    const t = new Date(now); t.setHours(5,30,0,0);
-    return t > now ? t - now : t - now + 86400000;
-  })();
-  notify('🌅 أذكار الصباح', 'لا تفوّتك أذكار الصباح — دقائق تحميك طوال اليوم', fajrMs);
-
-  /* Evening adhkar — 5pm */
-  const asrMs = (() => {
-    const t = new Date(now); t.setHours(17,0,0,0);
-    return t > now ? t - now : t - now + 86400000;
-  })();
-  notify('🌇 أذكار المساء', 'حان وقت أذكار المساء — لا تُغفلها', asrMs);
+  const saved = (() => { try { return JSON.parse(localStorage.getItem('zad_reminders') || '{}') || {}; } catch (e) { return {}; } })();
+  if (window._rTimers && window._rTimers.length) return;   /* صفحة الإعدادات جدولت كل شيء بالفعل */
+  const nextOf = (name) => {
+    if (!window.ZadDay) return null;
+    const t = window.ZadDay.today();
+    const at = [t, window.ZadDay.add(t, 1)].map(k => window.ZadDay.times(k)[name] + 20 * 60000).find(x => x > Date.now());
+    return at - Date.now();
+  };
+  const mMs = nextOf('fajr'), eMs = nextOf('asr');
+  if (mMs && saved.adhkar_morning !== false) notify('🌅 أذكار الصباح', 'لا تفوّتك أذكار الصباح — دقائق تحميك طوال اليوم', mMs);
+  if (eMs && saved.adhkar_evening !== false) notify('🌇 أذكار المساء', 'حان وقت أذكار المساء — لا تُغفلها', eMs);
 
   /* Wird reminder — 9pm */
   const wirdMs = (() => {
@@ -1497,7 +1481,7 @@ function scheduleReminders() {
     const arafah = new Date(arafahDay);
     arafah.setHours(4, 0, 0, 0);
     const arafahMs = arafah - now;
-    if (arafahMs > 0 && arafahMs < 86400000 * 30) {
+    if (arafahMs > 0 && arafahMs < 86400000 * 20   /* حد مؤقّت المتصفح 24.8 يومًا */) {
       notify('⭐ يوم عرفة', 'اليوم يوم عرفة — أفضل أيام الدعاء، أكثر من لا إله إلا الله', arafahMs);
       notify('⭐ يوم عرفة — آخر الساعة الذهبية', 'اغتنم ما قبل المغرب في الدعاء والذكر', arafahMs + 43200000);
     }
@@ -2119,11 +2103,12 @@ function calcZadPoints() {
   Object.entries(STATE.worship || {}).forEach(([k, v]) => {
     if (v && ZAD_WEIGHTS[k]) base += ZAD_WEIGHTS[k];
   });
-  Object.entries(STATE.fasting || {}).forEach(([day, done]) => {
+  /* صيام عشر السنوات الماضية مؤرشف ويبقى محسوبًا */
+  [STATE.fasting || {}, ...Object.values(STATE.fastingPast || {})].flatMap(f => Object.entries(f)).forEach(([day, done]) => {
     if (done) base += +day === 9 ? ZAD_WEIGHTS.fasting_arafah : ZAD_WEIGHTS.fasting_day;
   });
   base += Math.floor((STATE.takbeer?.total || 0) / 100) * ZAD_WEIGHTS.takbeer_100;
-  base += (STATE.mushaf?.juz || 0) * ZAD_WEIGHTS.juz;
+  base += ((STATE.mushaf?.juz || 0) + (STATE.mushaf?.khatmas || 0) * 30) * ZAD_WEIGHTS.juz;
   base += Object.values(STATE.arafah?.milestones || {}).filter(Boolean).length * ZAD_WEIGHTS.arafah_milestone;
   base += (STATE.charityDone?.length || 0) * ZAD_WEIGHTS.charity_act;
   const streak = STATE.streak || 0;
@@ -2148,7 +2133,8 @@ function recordDailyProgress() {
   const pct  = Math.round((done / (worshipKeys.length || 1)) * 100);
   const { points } = calcZadPoints();
   STATE.history[todayStr()] = {
-    pct,
+    pct, done, of: worshipKeys.length,
+    fastToday: !!STATE.worship.fasting,
     zad:       points,
     fasting:   Object.values(STATE.fasting || {}).filter(Boolean).length,
     takbeer:   STATE.takbeer?.total || 0,
@@ -2201,8 +2187,9 @@ function triggerConfetti() {
 window.triggerConfetti = triggerConfetti;
 function checkDailyComplete() {
   const keys = (window.ZadSpecial ? window.ZadSpecial.required(['fajr','zuhr','asr','maghrib','isha','rawatib','duha','qiyam','morning_dhikr','evening_dhikr','takbeer_100','tawbah']) : ['fajr','zuhr','asr','maghrib','isha','rawatib','duha','qiyam','morning_dhikr','evening_dhikr','takbeer_100','tawbah']);
-  if (keys.every(k => STATE.worship[k]) && !STATE._confettiFired) {
-    STATE._confettiFired = true;
+  if (keys.every(k => STATE.worship[k]) && STATE._confettiDay !== todayStr()) {
+    STATE._confettiDay = todayStr();   /* مرة كل يوم — كان مرة في العمر */
+    delete STATE._confettiFired;
     saveState();
     setTimeout(() => {
       triggerConfetti();
@@ -2364,8 +2351,7 @@ function countTasbih() {
   const cnt = STATE.tasbih[id];
   if (navigator.vibrate) navigator.vibrate(18);
   if (id === 'takbir_s') {
-    STATE.takbeer.total = (STATE.takbeer.total || 0) + 1;
-    STATE.worship.takbeer_100 = STATE.takbeer.total >= 100;
+    addTakbeerCount();
   }
   saveState();
   const cntEl = document.getElementById('ts-count');

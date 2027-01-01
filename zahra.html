@@ -336,7 +336,8 @@ html[data-theme="dark"] .zh-cl-item.done .zh-cl-text,html[data-theme="oled"] .zh
         if(k && k.indexOf('zad_zahra_cl_')===0) keys.push(k);
       }
       if(keys.length>14){
-        keys.sort();
+        var ts=function(k){var p=k.slice(13).split('-').map(Number);return p[0]*10000+p[1]*100+p[2];};   /* رقميًا: «10» قبل «2» أبجديًا */
+        keys.sort(function(a,b){return ts(a)-ts(b);});
         keys.slice(0, keys.length-14).forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
       }
     }catch(e){}

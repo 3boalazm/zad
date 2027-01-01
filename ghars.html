@@ -545,6 +545,14 @@ function zadSafeParse(key, fallback) {
 /* ════ غرس — Ghars Kids Page JS ════════════════════════════ */
 const G_KEY = 'zad_ghars_v1';
 let gState = zadSafeParse(G_KEY, {stars:0,days:{},hajj:{},acts:{},quiz:{}});
+/* أيام العشر والحج لكل سنة هجرية؛ النجوم المكتسبة تبقى */
+(function(){
+  let y=0; try{ y=parseInt(new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{year:'numeric'}).formatToParts(new Date()).find(p=>p.type==='year').value,10)||0; }catch(e){}
+  if(y && gState._year!==y){
+    gState={stars:gState.stars||0,days:{},hajj:{},acts:{},quiz:{},_year:y};
+    try{ localStorage.setItem(G_KEY,JSON.stringify(gState)); localStorage.setItem('ghars_takbeer','0'); }catch(e){}
+  }
+})();
 function saveG(){ localStorage.setItem(G_KEY, JSON.stringify(gState)); }
 
 /* ─ Days ──────────────────────────────────────────────── */

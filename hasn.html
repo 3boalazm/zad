@@ -132,8 +132,19 @@ let activeCat = 'all';
 const HASN_KEY = 'zad_hasn_counters';
 
 function getHasnCounters() {
-  try { return JSON.parse(localStorage.getItem(HASN_KEY) || '{}'); } catch { return {}; }
+  let c = {};
+  try { c = JSON.parse(localStorage.getItem(HASN_KEY) || '{}') || {}; } catch {}
+  /* العدّادات يومية، وباب أذكار الصباح والمساء يتجدّد بدخول كل وقت */
+  const D = window.ZadDay, day = D ? D.today() : new Date().toDateString(), per = D ? D.period().id : day;
+  if (c._day !== day) c = { _day: day, _per: per };
+  else if (c._per !== per) {
+    hasnData.filter(s => /الصباح/.test(s.time || '') && /المساء/.test(s.time || '')).forEach(s =>
+      Object.keys(c).forEach(k => { if (k.startsWith(s.num + '-')) delete c[k]; }));
+    c._per = per;
+  }
+  return c;
 }
+window.addEventListener('zad:rollover', () => renderHasn());
 function saveHasnCounter(key, val) {
   const c = getHasnCounters();
   c[key] = val;

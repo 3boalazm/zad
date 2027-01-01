@@ -651,7 +651,7 @@ html[data-theme="dark"] .tv-ending h2,html[data-theme="oled"] .tv-ending h2{colo
        العنوان والمتن دون أن تكرّر بيانات kids-tales.html */
     st.endings[t.id][key] = {
       title: e.title, em: e.em, body: e.body, moral: e.moral,
-      head: e.head || e.title, d: new Date().toISOString().slice(0,10)
+      head: e.head || e.title, d: (function(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);})(new Date())
     };
     st.landmarks[t.id] = true;
     st.last = { tale: t.id, key: key };   /* القرية تتذكّر آخر ما فعلتَه */

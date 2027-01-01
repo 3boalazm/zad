@@ -383,7 +383,7 @@ html[data-theme="dark"] .hc-vow .n,html[data-theme="oled"] .hc-vow .n{background
         var was=s.kidsHeroes.challenges[id];
         if(was){ delete s.kidsHeroes.challenges[id]; chBtn.classList.remove('done'); }
         else {
-          s.kidsHeroes.challenges[id]=new Date().toISOString().split('T')[0];
+          s.kidsHeroes.challenges[id]=(function(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);})(new Date());
           chBtn.classList.add('done');
           if(navigator.vibrate)navigator.vibrate([20,40,30]);
           try{ if(window.confetti) window.confetti({particleCount:70,spread:65,origin:{y:.7},colors:['#0e3b2e','#c9a14a','#4dd862','#fff']}); }catch(e){}
@@ -474,7 +474,7 @@ html[data-theme="dark"] .hc-vow .n,html[data-theme="oled"] .hc-vow .n{background
   modal.addEventListener('click',function(e){if(e.target===modal)closeCharter();});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&modal.classList.contains('open'))closeCharter();});
   document.getElementById('hc-agree').addEventListener('click',function(){
-    var st=read(); st.kidsCharter=true; st.kidsCharterDate=new Date().toISOString().split('T')[0]; write(st);
+    var st=read(); st.kidsCharter=true; st.kidsCharterDate=(function(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);})(new Date()); write(st);
     if(navigator.vibrate)navigator.vibrate([20,40,20]);
     try{ if(window.confetti) window.confetti({particleCount:90,spread:70,origin:{y:.6}}); }catch(e){}
     try{ if(window.showToast) window.showToast('🌟 أهلاً بك أيها البطل! بطاقتُك جاهزة'); }catch(e){}

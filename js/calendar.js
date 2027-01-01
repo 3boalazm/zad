@@ -105,7 +105,7 @@ window.fetchAndCacheHijriDate = async function() {
   try {
     const today   = new Date();
     const key     = 'zad_hijri_today';
-    const todayStr = today.toISOString().split('T')[0];
+    const todayStr = window.ZadDay ? window.ZadDay.key(today) : today.toDateString();
     const h = getHijriDateAccurate(today);
     localStorage.setItem(key, JSON.stringify({
       y: h.year, m: h.month, d: h.day,

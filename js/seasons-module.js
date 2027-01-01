@@ -295,7 +295,7 @@ function renderRamadanModule() {
 }
 
 async function toggleRamadanWird(id) {
-  const today = new Date().toISOString().split('T')[0];
+  const today = window.ZadDay ? window.ZadDay.today() : new Date().toDateString();
   let log = {};
   try { log = await window.ZadStore?.getState('ramadanWird', {}) || {}; } catch {}
   if (!log[today]) log[today] = {};
@@ -309,7 +309,7 @@ async function toggleRamadanWird(id) {
 window.toggleRamadanWird = toggleRamadanWird;
 
 async function restoreRamadanWird() {
-  const today = new Date().toISOString().split('T')[0];
+  const today = window.ZadDay ? window.ZadDay.today() : new Date().toDateString();
   try {
     const log = await window.ZadStore?.getState('ramadanWird', {}) || {};
     const todayLog = log[today] || {};

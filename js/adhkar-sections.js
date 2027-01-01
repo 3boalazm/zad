@@ -28,21 +28,30 @@ function validateAdhkarCompleteness() {
 }
 window.validateAdhkar = validateAdhkarCompleteness;
 
+/* ختم القسم: الصباح والمساء بفترتهما (تفرغ كلٌّ بدخول الأخرى)، وبعد الصلاة بكل صلاة، والباقي باليوم المحلي */
+function adhkarCountKey(sectionId) {
+  const D = window.ZadDay;
+  if (!D) return `${new Date().toDateString()}_${sectionId}`;
+  const st = /morning|evening/i.test(sectionId) ? D.period().id : /salah|prayer/i.test(sectionId) ? D.prayer() : D.today();
+  return `${st}_${sectionId}`;
+}
+
 /* ── حالة العدّادات ──────────────────────────────────────────────────────── */
 async function getAdhkarCounts(sectionId) {
   try {
-    const today = new Date().toISOString().split('T')[0];
     const all = await window.ZadStore?.getState('adhkarCounts', {}) || {};
-    return all[`${today}_${sectionId}`] || {};
+    return all[adhkarCountKey(sectionId)] || {};
   } catch { return {}; }
 }
 
 async function saveAdhkarCount(sectionId, itemIdx, count) {
   try {
-    const today = new Date().toISOString().split('T')[0];
     const all = await window.ZadStore?.getState('adhkarCounts', {}) || {};
-    const key = `${today}_${sectionId}`;
-    if (!all[key]) all[key] = {};
+    const key = adhkarCountKey(sectionId);
+    if (!all[key]) {
+      Object.keys(all).forEach(k => { if (k.endsWith('_' + sectionId)) delete all[k]; });   /* عدّادات الفترات الماضية */
+      all[key] = {};
+    }
     all[key][itemIdx] = count;
     await window.ZadStore?.setState('adhkarCounts', all);
   } catch {}
@@ -127,6 +136,11 @@ async function checkSectionComplete(sectionId) {
   const counts = await getAdhkarCounts(sectionId);
   if (!section) return;
   const allDone = section.items.every((item, i) => (counts[i] || 0) >= item.count);
+  const tick = sectionId === 'morning' ? 'morning_dhikr' : sectionId === 'evening' ? 'evening_dhikr' : null;
+  if (allDone && tick && window.ZadState?.setTick && !window.ZadState.isTicked(tick)) {
+    window.ZadState.setTick(tick, true);
+    if (typeof window.onChecklistChanged === 'function') window.onChecklistChanged();
+  }
   if (allDone && typeof showToast === 'function') {
     showToast(`🎉 أتممت ${section.title} كاملة — بارك الله فيك`);
     if (typeof triggerConfetti === 'function' && !window._calmMode) {

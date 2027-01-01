@@ -262,7 +262,35 @@ html[data-theme="dark"] .share-harvest-btn,html[data-theme="oled"] .share-harves
    SUMMARY PAGE — 10-Day Aggregate Stats
    ════════════════════════════════════════════════════════════ */
 
-const HIJRI_REF_S = { greg: new Date(2026, 4, 18), h_day:1, h_month:12, h_year:1447 };
+/* كان مثبّتًا على ذي الحجة 1447 */
+const HIJRI_REF_S = (function () {
+  function hp(d) {
+    try {
+      const f = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day:'numeric', month:'numeric', year:'numeric' });
+      const p = f.formatToParts(d);
+      const g = t => parseInt(p.find(x => x.type === t).value, 10);
+      const h = { y: g('year'), m: g('month'), d: g('day') };
+      return h.y ? h : null;
+    } catch (e) { return null; }
+  }
+  function dhulStart(y) {
+    const est = Date.UTC(2026, 4, 18) + Math.round((y - 1447) * 354.367 * 86400000);
+    for (let off = -20; off <= 20; off++) {
+      const dt = new Date(est + off * 86400000);
+      const h = hp(dt);
+      if (h && h.y === y && h.m === 12 && h.d === 1) return dt;
+    }
+    return new Date(est);
+  }
+  const h = hp(new Date());
+  let y = h ? h.y : 1447;
+  /* خارج ذي الحجة نعرض حصاد آخر عشرٍ مضت؛ كان ينتقل للسنة القادمة بعد 13 ذي الحجة فيختفي الحصاد */
+  if (h && h.m !== 12) y = h.y - 1;
+  const u = dhulStart(y);   /* إلى منتصف ليل محلي لنفس التاريخ */
+  return { greg: new Date(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate()), h_day: 1, h_month: 12, h_year: y };
+})();
+/* مفتاح اليوم المحلي — toISOString كان يزيح كل يوم خانةً شرق جرينتش */
+function hKey(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 const MONTH_LEN   = [30,29,30,29,30,29,30,29,30,29,30,29];
 
 function getDhulHijjahDayFor(dateStr) {
@@ -283,7 +311,7 @@ function loadSummary() {
   try { state = JSON.parse(localStorage.getItem('zad_v2') || '{}'); } catch(e) {}
 
   const history  = state.history || {};
-  const fasting  = state.fasting || {};
+  const fasting  = (state.fastingPast || {})[HIJRI_REF_S.h_year] || (state.season && state.season !== HIJRI_REF_S.h_year ? {} : state.fasting) || {};
   const worship  = state.worship || {};
   const badges   = state.badges  || [];
 
@@ -293,12 +321,12 @@ function loadSummary() {
     /* Calculate Gregorian date for this Dhul Hijjah day */
     const gDate = new Date(HIJRI_REF_S.greg);
     gDate.setDate(gDate.getDate() + (d - 1));
-    const dateKey = gDate.toISOString().substring(0, 10);
+    const dateKey = hKey(gDate);
     const hist    = history[dateKey] || {};
 
-    const isToday = dateKey === new Date().toISOString().substring(0,10);
-    const pct     = hist.pct || (isToday ? computeTodayPct(state) : 0);
-    const hasFast = fasting[d] || hist.fasting;
+    const isToday = dateKey === hKey(new Date());
+    const pct     = isToday ? Math.max(hist.pct || 0, computeTodayPct(state)) : (hist.pct || 0);
+    const hasFast = fasting[d] || hist.fastToday;
 
     days.push({ day: d, dateKey, pct, hasFast, hist, isToday });
   }
@@ -311,7 +339,7 @@ function loadSummary() {
 
 function computeTodayPct(state) {
   const w = state.worship || {};
-  const all  = ['fajr','zuhr','asr','maghrib','isha','morning_dhikr','evening_dhikr','takbeer_100','qiyam'];
+  const all  = ['fajr','zuhr','asr','maghrib','isha','rawatib','duha','qiyam','morning_dhikr','evening_dhikr','takbeer_100','tawbah'];
   const keys = (window.ZadSpecial ? window.ZadSpecial.required(all) : all);
   if (!keys.length) return 0;
   const done  = keys.filter(k => w[k]).length;

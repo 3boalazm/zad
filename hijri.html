@@ -402,7 +402,7 @@ async function renderTodayBanner() {
   try {
     localStorage.setItem('zad_hijri_today', JSON.stringify({
       y: h.y, m: h.m, d: h.d, ts: Date.now(),
-      greg: now.toISOString().split('T')[0]
+      greg: window.ZadDay ? ZadDay.key(now) : now.toDateString()
     }));
   } catch(e) {}
   showBanner(h, now);

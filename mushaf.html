@@ -613,9 +613,17 @@ const PLANS = {
   }
 };
 
-function todayKey(){ return new Date().toISOString().split('T')[0]; }
+function todayKey(){ return ZadDay.today(); }   /* اليوم المحلي */
 function isTodayDone(){ return !!(STATE.mushaf?.completedDates?.[todayKey()]); }
 
+/* أُتمّت الختمة ودخل يوم جديد: ابدأ ختمة جديدة بدل الوقوف عند 30 */
+function startNewKhatmaIfDone(){
+  const m = STATE.mushaf;
+  if (!m || (m.juz || 0) < 30 || isTodayDone()) return;
+  m.khatmas = (m.khatmas || 0) + 1;
+  m.juz = 0;
+  saveState();
+}
 function getJuzProgress(){
   if (!STATE.mushaf) STATE.mushaf = { juz:0, plan:'daily-juz' };
   return STATE.mushaf.juz || 0;
@@ -633,7 +641,8 @@ function getTmrRange(){
   const P = PLANS[plan];
   if (!P || plan === 'custom') return null;
   const jpd = P.juzPerDay || 1;
-  return P.getRange(getJuzProgress() + jpd);
+  const nextJuz = getJuzProgress() + (isTodayDone() ? 0 : jpd);   /* بعد الإتمام زاد juz بالفعل */
+  return P.getRange(nextJuz >= 30 ? 0 : nextJuz);
 }
 
 /* ── Render wird card ─────────────────────────────────────── */
@@ -683,6 +692,7 @@ async function loadWirdVersePreview(fromPage, toPage) {
 
 function renderWird() {
   if (!STATE.mushaf) STATE.mushaf = { juz:0, plan:'daily-juz' };
+  startNewKhatmaIfDone();
   const plan = STATE.mushaf.plan || 'daily-juz';
   const P    = PLANS[plan];
   const r    = getRange();
@@ -773,7 +783,11 @@ function renderWird() {
 }
 
 /* ── Complete wird ────────────────────────────────────────── */
+window.renderWird = renderWird;
 function completeWird() {
+  if (window.ZadState) ZadState.check();
+  if (STATE.mushaf && isTodayDone()) { renderWird(); return; }   /* ضغطتان لا تحسبان جزأين */
+  startNewKhatmaIfDone();
   if (!STATE.mushaf) STATE.mushaf = { juz:0, plan:'daily-juz' };
   if (!STATE.mushaf.completedDates) STATE.mushaf.completedDates = {};
 
@@ -884,7 +898,7 @@ document.addEventListener('DOMContentLoaded', () => {
 (function(){
   'use strict';
   var ZKEY='zad_v2';
-  function today(){ return new Date().toISOString().split('T')[0]; }
+  function today(){ return window.ZadDay ? ZadDay.today() : new Date().toDateString(); }
   function daysBetween(a,b){ return Math.round((new Date(b)-new Date(a))/86400000); }
   function load(){ try{ return JSON.parse(localStorage.getItem(ZKEY)||'{}')||{}; }catch(e){ return {}; } }
   /* P2-Q14: لا كتابة مباشرة لـzad_v2 خارج طبقة الحالة — الكتابة المباشرة

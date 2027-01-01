@@ -9,7 +9,7 @@ const ZadUtils = (() => {
 
   /* ── Time ────────────────────────────────────────────────────────────── */
   const Time = {
-    todayStr: () => new Date().toISOString().split('T')[0],
+    todayStr: () => (function(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);})(new Date()),
 
     formatTime(date, use24 = true) {
       if (!date) return '--:--';

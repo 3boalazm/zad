@@ -88,8 +88,10 @@ const ZadDailyHub = (() => {
                    sub: np.mins <= 120 ? `بعد ${np.mins} دقيقة` : null,
                    href:'prayers.html', score: urgent ? 100 : 55 });
     }
-    if (h >= 4 && h < 11 && !worship.morning_dhikr)  items.push({ icon:'🌅', label:'أذكار الصباح', href:'adhkar.html', score:90 });
-    else if (h >= 15 && h < 20 && !worship.evening_dhikr) items.push({ icon:'🌇', label:'أذكار المساء', href:'adhkar.html', score:90 });
+    const zp = window.ZadDay ? window.ZadDay.period() : { name: h >= 4 && h < 15 ? 'morning' : 'evening' };
+    const ticked = k => (window.ZadState && window.ZadState.isTicked) ? window.ZadState.isTicked(k) : !!worship[k];
+    if (zp.name === 'morning' && h < 12 && !ticked('morning_dhikr'))  items.push({ icon:'🌅', label:'أذكار الصباح', href:'adhkar.html', score:90 });
+    else if (zp.name === 'evening' && h >= 12 && h < 21 && !ticked('evening_dhikr')) items.push({ icon:'🌇', label:'أذكار المساء', href:'adhkar.html', score:90 });
 
     occasions(worship).forEach(o => items.push({ icon:o.e, label:o.label, href:o.href, score:o.score }));
 

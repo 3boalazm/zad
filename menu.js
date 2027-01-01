@@ -1090,8 +1090,8 @@
     _qCount++;
     const s = tkbrRead();
     s.takbeer = s.takbeer || { count: 0, total: 0 };
-    s.takbeer.total = (s.takbeer.total || 0) + 1;
-    tkbrWrite(s);
+    if (window.ZadState && window.ZadState.addTakbeer) s.takbeer.total = window.ZadState.addTakbeer(1).total;
+    else { s.takbeer.total = (s.takbeer.total || 0) + 1; tkbrWrite(s); }
     const nEl = document.getElementById('zt-n');
     if (nEl) { nEl.classList.add('bump'); setTimeout(() => nEl.classList.remove('bump'), 150); }
     try { if (navigator.vibrate) navigator.vibrate(15); } catch {}

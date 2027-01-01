@@ -23,7 +23,8 @@ function ZT(m) { return (typeof window.ZT === 'function' && window.ZT !== ZT) ? 
   var MAX = 400;
   var DAY = 86400000;
 
-  function today() { var d = new Date(); return d.toISOString().slice(0, 10); }
+  function dk(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function today() { return dk(new Date()); }   /* اليوم المحلي */
   function dayNum(iso) { return Math.round(new Date(iso + 'T00:00:00').getTime() / DAY); }
 
   function read() {
@@ -72,8 +73,8 @@ function ZT(m) { return (typeof window.ZT === 'function' && window.ZT !== ZT) ? 
       if (q === 5 && it.reps === 1) it.ivl = 7;   /* «سهلة» من أول مرة */
     }
     it.ivl = Math.max(1, Math.min(180, it.ivl));
-    var next = new Date(now.getTime() + it.ivl * DAY);
-    it.due = next.toISOString().slice(0, 10);
+    var next = new Date(now.getTime()); next.setDate(next.getDate() + it.ivl);
+    it.due = dk(next);
     db.items[key] = it;
     db.meta.reviews++;
     if (!db.meta.added || !db.items[key].first || it.reps === 1 && it.ok === 1 && !it._counted) { db.meta.added++; it._counted = 1; }
@@ -114,7 +115,8 @@ function ZT(m) { return (typeof window.ZT === 'function' && window.ZT !== ZT) ? 
     var all = Object.keys(db.items).map(function (k) { return db.items[k]; });
     var d = today();
     var due = all.filter(function (i) { return (i.due || '') <= d; });
-    var tomorrow = new Date(Date.now() + DAY).toISOString().slice(0, 10);
+    var tm = new Date(); tm.setDate(tm.getDate() + 1);
+    var tomorrow = dk(tm);
     var soon = all.filter(function (i) { return i.due === tomorrow; });
     var weak = all.filter(function (i) { return (i.lapses || 0) > 0 && (i.reps || 0) < 2; });
     return { total: all.length, due: due.length, tomorrow: soon.length, weak: weak.length, reviews: db.meta.reviews || 0 };

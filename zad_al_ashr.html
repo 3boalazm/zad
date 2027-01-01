@@ -1093,6 +1093,7 @@ img { max-width: 100%; display: block; }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 <script src="js/net-ledger.js" defer></script>
+<script src="js/core/state-manager.min.js" defer></script>
 <script>window.ztr=window.ztr||function(t,v){return String(t).replace(/\{(\w+)\}/g,function(m,k){return v&&k in v?v[k]:m;});};</script>
 </head>
 <body>
@@ -2131,6 +2132,19 @@ try {
   if (saved) state = { ...state, ...JSON.parse(saved) };
 } catch(e) {}
 
+/* خانات هذه الصفحة نفسها خانات برنامج اليوم: سجل واحد. والباقي يومي، والصيام والختمة لكل سنة هجرية */
+const SHARED = { fajr:1, zuhr:1, asr:1, maghrib:1, isha:1, duha:1, qiyam:1, morning_dhikr:1, evening_dhikr:1 };
+function ashrRollover() {
+  if (!window.ZadDay) return;
+  const d = ZadDay.today(), y = ZadDay.hijriYear();
+  if (state.day !== d) { state.day = d; state.checkItems = {}; state.charityItems = []; state.dhikrCount = 0; }
+  if (y && state.year !== y) { state.year = y; state.fastDays = {}; state.quranJuz = 0; }
+  if (window.ZadState) {
+    Object.keys(SHARED).forEach(k => { state.checkItems[k] = ZadState.isTicked(k); });
+    state.streak = ZadState.get('streak') || 0;
+  }
+  save();
+}
 function save() {
   try { localStorage.setItem('zadAlAshr', JSON.stringify(state)); } catch(e) {}
 }
@@ -2270,6 +2284,7 @@ function toggleCheck(el, cat) {
   el.classList.toggle('done');
   const key = el.dataset.key;
   state.checkItems[key] = el.classList.contains('done');
+  if (SHARED[key] && window.ZadState) { ZadState.setTick(key, state.checkItems[key]); ZadState.flush(); }
   if (navigator.vibrate && document.getElementById('hapticToggle').checked) navigator.vibrate(40);
   save();
   updateDashboard();
@@ -2280,7 +2295,7 @@ function toggleCheck(el, cat) {
 function restoreChecklist() {
   document.querySelectorAll('.cl-item').forEach(el => {
     const key = el.dataset.key;
-    if (key && state.checkItems[key]) el.classList.add('done');
+    if (key) el.classList.toggle('done', !!state.checkItems[key]);
   });
 }
 
@@ -2655,7 +2670,10 @@ function resetAllData() {
 /* =============================================
    INIT
    ============================================= */
+['zad:rollover', 'zad:state'].forEach(n => window.addEventListener(n, () => { ashrRollover(); restoreChecklist(); buildFastGrid(); updateDashboard(); updateCharityDone(); }));
+
 function init() {
+  ashrRollover();
   applyTheme(state.theme);
   restoreChecklist();
   buildFastGrid();
@@ -2670,7 +2688,7 @@ function init() {
   }
   // Apply streaks
   const streakEl = document.getElementById('streakNum');
-  if (streakEl) streakEl.textContent = state.streak || '1';
+  if (streakEl) streakEl.textContent = state.streak || '0';
 }
 
 document.addEventListener('DOMContentLoaded', init);

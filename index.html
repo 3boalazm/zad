@@ -1088,9 +1088,12 @@ function zhNowCard() {
     pick = { ico:'🌸', t: zhT('zh.special'), s: spd > 1 ? zhT('zh.specialDayTpl', { d: spd }) : zhT('zh.specialSub'), href:'zahra.html' };
   }
 
-  if (!pick && h >= 4 && h < 11 && !w.morning_dhikr) {
+  /* البطاقة تتبع مواقيت المستخدم: الصباح من الفجر للظهر، والمساء من العصر للعشاء */
+  const zp = window.ZadDay ? ZadDay.period() : null, zt = zp ? ZadDay.times(ZadDay.today()) : null, zn = Date.now();
+  const ticked = k => (window.ZadState && ZadState.isTicked) ? ZadState.isTicked(k) : !!w[k];
+  if (!pick && zp && zp.name === 'morning' && zn < zt.dhuhr && !ticked('morning_dhikr')) {
     pick = { ico:'🌅', t: zhUI('أذكار الصباح', 'أذكار الصباح'), s: zhT('zh.morningSub'), href:'adhkar.html' };
-  } else if (!pick && h >= 15 && h < 20 && !w.evening_dhikr) {
+  } else if (!pick && zp && zn >= zt.asr && zn < zt.isha && !ticked('evening_dhikr')) {
     pick = { ico:'🌇', t: zhUI('أذكار المساء', 'أذكار المساء'), s: zhT('zh.eveningSub'), href:'adhkar.html' };
   }
 
@@ -1260,7 +1263,7 @@ function zhRenderNotifBadge() {
 
 function zhSeedNotif() {
   const KEY = 'zad_notif_seed_day';
-  const today = new Date().toISOString().split('T')[0];
+  const today = new Date().toDateString();
   if (localStorage.getItem(KEY) === today) return;
   localStorage.setItem(KEY, today);
   if (typeof addNotif === 'function') {
@@ -1655,6 +1658,8 @@ function zhInit() {
     }, 60000);
     setTimeout(zhDrawArc, 800);
   });
+
+  ['zad:rollover','zad:state','zad:checklist'].forEach(n => window.addEventListener(n, () => zhNowCard()));
 
   /* إعادة الرسم عند رجوع التبويب */
   document.addEventListener('visibilitychange', () => {

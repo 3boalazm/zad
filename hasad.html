@@ -406,14 +406,18 @@ const HASAD_HIJRI_REF = (function () {
   }
   const h = hp(new Date());
   let y = h ? h.y : 1447;
-  if (h && h.m === 12 && h.d > 13) y = h.y + 1; /* انقضت العشر → نستعدّ للقادمة */
-  return { greg: dhulStart(y), h_day: 1, h_month: 12, h_year: y };
+  /* خارج ذي الحجة نعرض حصاد آخر عشرٍ مضت؛ كان ينتقل للسنة القادمة بعد 13 ذي الحجة فيختفي الحصاد */
+  if (h && h.m !== 12) y = h.y - 1;
+  const u = dhulStart(y);   /* إلى منتصف ليل محلي لنفس التاريخ */
+  return { greg: new Date(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate()), h_day: 1, h_month: 12, h_year: y };
 })();
 const MONTH_LEN = [30,29,30,29,30,29,30,29,30,29,30,29];
 const DAY_NAMES = ['','الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر'];
 const SPECIAL_DAYS = { 8: 'التروية', 9: 'عرفة ⭐', 10: 'العيد 🎉' };
 
 /* ── Helpers ────────────────────────────────────────────── */
+/* مفتاح اليوم المحلي — toISOString كان يزيح كل يوم خانةً شرق جرينتش */
+function hKey(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function getDhulHijjahDayFor(dateStr) {
   const date = new Date(dateStr + 'T12:00:00');
   const ref = new Date(HASAD_HIJRI_REF.greg); ref.setHours(12,0,0,0);
@@ -424,7 +428,7 @@ function getDhulHijjahDayFor(dateStr) {
 
 function computeTodayPct(state) {
   const w = state.worship || {};
-  const all  = ['fajr','zuhr','asr','maghrib','isha','morning_dhikr','evening_dhikr','takbeer_100','qiyam'];
+  const all  = ['fajr','zuhr','asr','maghrib','isha','rawatib','duha','qiyam','morning_dhikr','evening_dhikr','takbeer_100','tawbah'];
   const keys = (window.ZadSpecial ? window.ZadSpecial.required(all) : all);
   if (!keys.length) return 0;
   const done = keys.filter(k => w[k]).length;
@@ -440,7 +444,8 @@ function loadHarvestPage() {
   try { state = JSON.parse(localStorage.getItem('zad_v2') || '{}'); } catch(e) {}
 
   const history = state.history || {};
-  const fasting = state.fasting || {};
+  /* صيام هذه العشر: الحالي، أو المؤرشف إن دخلت سنة هجرية جديدة */
+  const fasting = (state.fastingPast || {})[HASAD_HIJRI_REF.h_year] || (state.season && state.season !== HASAD_HIJRI_REF.h_year ? {} : state.fasting) || {};
   const badges = state.badges || [];
 
   /* Build day data */
@@ -448,11 +453,11 @@ function loadHarvestPage() {
   for (let d = 1; d <= 10; d++) {
     const gDate = new Date(HASAD_HIJRI_REF.greg);
     gDate.setDate(gDate.getDate() + (d - 1));
-    const dateKey = gDate.toISOString().substring(0, 10);
+    const dateKey = hKey(gDate);
     const hist = history[dateKey] || {};
-    const isToday = dateKey === new Date().toISOString().substring(0,10);
-    const pct = hist.pct || (isToday ? computeTodayPct(state) : 0);
-    const hasFast = fasting[d] || hist.fasting;
+    const isToday = dateKey === hKey(new Date());
+    const pct = isToday ? Math.max(hist.pct || 0, computeTodayPct(state)) : (hist.pct || 0);
+    const hasFast = fasting[d] || hist.fastToday;   /* hist.fasting عدد تراكمي كان يعلّم كل الأيام صيامًا */
     days.push({ day: d, dateKey, pct, hasFast, hist, isToday });
   }
 

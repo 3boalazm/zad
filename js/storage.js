@@ -154,7 +154,7 @@ async function migrateFromLocalStorage() {
 
   try {
     const old = JSON.parse(raw);
-    const today = new Date().toISOString().split('T')[0];
+    const today = (function(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);})(new Date());
 
     /* ── حوّل البيانات للـ schema الجديد ─────────────────────────── */
     await db.transaction('rw',
@@ -365,7 +365,7 @@ const ZadStore = {
   /* ── ZAKAT ───────────────────────────────────────────────────────────── */
   async saveZakatCalc(data) {
     const db = await initDB();
-    const id = await db.zakatCalc.add({ ...data, date: new Date().toISOString().split('T')[0], ts: Date.now() });
+    const id = await db.zakatCalc.add({ ...data, date: (function(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);})(new Date()), ts: Date.now() });
     return id;
   },
 
@@ -421,7 +421,7 @@ async function exportAllData() {
   const json     = JSON.stringify(payload, null, 2);
   const blob     = new Blob([json], { type: 'application/json' });
   const url      = URL.createObjectURL(blob);
-  const dateStr  = new Date().toISOString().split('T')[0];
+  const dateStr  = (function(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);})(new Date());
   const filename = `zad-backup-${dateStr}.json`;
 
   const a = document.createElement('a');

@@ -131,7 +131,7 @@ html[data-theme="dark"] .hm-cross .cx-t,html[data-theme="oled"] .hm-cross .cx-t{
 (function(){
   'use strict';
   function read(){try{return JSON.parse(localStorage.getItem('zad_v2')||'{}')||{};}catch(e){return{};}}
-  function keyOf(dt){return dt.toISOString().split('T')[0];}
+  function keyOf(dt){return dt.getFullYear()+'-'+('0'+(dt.getMonth()+1)).slice(-2)+'-'+('0'+dt.getDate()).slice(-2);}
   var AR_MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
   /* مفاتيح اليوم الحالي (مطابقة لما يُسجَّل في app.js) */
   var TODAY_KEYS=['fajr','zuhr','asr','maghrib','isha','rawatib','duha','qiyam','morning_dhikr','evening_dhikr','takbeer_100','tawbah'];

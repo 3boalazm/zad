@@ -201,9 +201,9 @@
     return !isNaN(t) && new Date(t).toISOString().slice(0, 10) === v;
   }
 
-  /** نفس حساب js/app.js todayStr() — مفتاح اليوم بالتوقيت العالمي */
-  function utcToday() {
-    return new Date().toISOString().split('T')[0];
+  /** نفس حساب js/app.js todayStr() — مفتاح اليوم المحلي للجهاز */
+  function localToday() {
+    return (function(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);})(new Date());
   }
 
   /**
@@ -212,7 +212,7 @@
    */
   function appDay(state) {
     if (state && isValidDate(state.day)) return state.day;
-    return utcToday();
+    return localToday();
   }
 
   /* ── hashing / comparison ──────────────────────────────────────────── */
