@@ -219,6 +219,7 @@
       '.wd-btn{border:none;border-radius:11px;padding:11px 16px;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer;background:var(--sand,#faf7f0);color:var(--ink,#16302a);border:1px solid var(--border,#e5e0d5);transition:.15s;white-space:nowrap}',
       '.wd-btn:hover{filter:brightness(.97)}',
       '.wd-btn.p{background:var(--green-deep,#0e3b2e);color:#fff;border-color:transparent}',
+      'html[data-theme="dark"] .wd-btn.p,html[data-theme="oled"] .wd-btn.p{color:#06140c}',
       '.wd-btn.g{background:rgba(42,122,95,.12);color:var(--green-deep,#0e3b2e);border-color:transparent}',
       'html[data-theme="dark"] .wd-btn.g,html[data-theme="oled"] .wd-btn.g{color:#7fd8b4}',
       '.wd-btn.full{width:100%;display:block}',
@@ -228,7 +229,7 @@
       '.wd-lane .w{font-size:10px;color:var(--muted,#7a8a84);font-weight:800;margin-bottom:4px}',
       '.wd-lane .n{font-size:13px;font-weight:900;color:var(--ink,#16302a);margin-bottom:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
       '.wd-lane .st{font-size:11px;font-weight:800}',
-      '.wd-lane .st.ok{color:#1f7a55}.wd-lane .st.no{color:#a85a2a}',
+      '.wd-lane .st.ok{color:#1f7a55}.wd-lane .st.no{color:#a85a2a}html[data-theme="dark"] .wd-lane .st.no,html[data-theme="oled"] .wd-lane .st.no{color:#f0a070}',
       '.wd-lane .sk{font-size:10px;color:var(--muted,#7a8a84);margin-top:3px}',
       '.wd-lane.empty{border-style:dashed}',
       '.wd-goal{background:linear-gradient(135deg,rgba(14,59,46,.06),rgba(201,161,74,.10));border:1px solid rgba(14,59,46,.14);border-radius:14px;padding:13px;margin:10px 0;text-align:center}',
@@ -283,8 +284,8 @@
         '</div>' +
         '<div class="wd-fld"><input class="wd-inp" id="wd-name" maxlength="24" placeholder="اسمك المستعار (يظهر لرفيقك فقط)" value="' + esc(s.name) + '"></div>' +
         '<div class="wd-fld"><span style="font-size:12px;font-weight:800;color:var(--ink,#16302a)">وردي اليومي</span>' +
-        '<input class="wd-inp wd-num" id="wd-amt" type="number" inputmode="numeric" min="1" max="604" value="' + (s.goal.amount || 5) + '">' +
-        '<select class="wd-sel" id="wd-unit"><option value="ayah">آيات</option><option value="page">صفحات</option><option value="juz">أجزاء</option><option value="minute">دقائق</option></select>' +
+        '<input class="wd-inp wd-num" id="wd-amt" aria-label="مقدار الورد" type="number" inputmode="numeric" min="1" max="604" value="' + (s.goal.amount || 5) + '">' +
+        '<select class="wd-sel" id="wd-unit" aria-label="وحدة الورد"><option value="ayah">آيات</option><option value="page">صفحات</option><option value="juz">أجزاء</option><option value="minute">دقائق</option></select>' +
         '</div>' +
         '<button type="button" class="wd-btn p full" data-wd="start">ابدأ الرفقة</button>' +
         '<div class="wd-note"><span>🔒</span><span>لا يُرسَل شيء تلقائيًا. أنت من ينسخ البطاقة ويرسلها بنفسه.</span></div>';

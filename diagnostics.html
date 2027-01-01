@@ -25,16 +25,19 @@
     display:flex;justify-content:space-between;align-items:center}
   .diag-badge{font-size:12px;padding:3px 10px;border-radius:20px;font-weight:700}
   .diag-badge.ok{background:rgba(26,125,79,.15);color:#1a7d4f}
-  .diag-badge.warn{background:rgba(217,138,0,.15);color:#d98a00}
-  .diag-badge.err{background:rgba(192,57,43,.15);color:#c0392b}
+  .diag-badge.warn{background:rgba(217,138,0,.15);color:#7d4e00}
+  .diag-badge.err{background:rgba(192,57,43,.15);color:#a02c20}
   .diag-row{display:flex;justify-content:space-between;align-items:center;
     padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;gap:10px}
   .diag-row:last-child{border-bottom:none}
   .diag-row .name{color:var(--ink);word-break:break-all}
   .diag-row .status{flex-shrink:0;font-weight:700}
   .diag-row .status.ok{color:#1a7d4f}
-  .diag-row .status.warn{color:#d98a00}
-  .diag-row .status.err{color:#c0392b}
+  .diag-row .status.warn{color:#7d4e00}
+  .diag-row .status.err{color:#a02c20}
+html:is([data-theme="dark"],[data-theme="oled"]) :is(.diag-badge,.status).warn{color:#f0b23e}
+html:is([data-theme="dark"],[data-theme="oled"]) :is(.diag-badge,.status).err{color:#ff8f83}
+html:is([data-theme="dark"],[data-theme="oled"]) .diag-row .status.ok{color:#4dd866}
   .diag-empty{color:var(--muted);text-align:center;padding:20px;font-size:14px}
   .diag-progress{height:6px;background:var(--border);border-radius:3px;overflow:hidden;margin:10px 0}
   .diag-progress span{display:block;height:100%;background:var(--primitive-green-700);transition:width .3s}

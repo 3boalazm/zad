@@ -663,7 +663,7 @@
       <div class="zh-media-h">
         <h2>🎧 استمع</h2>
         <div style="display:flex;align-items:center;gap:10px">
-          <button type="button" id="pl-shuffle" class="zh-shuf" aria-label="مواد صوتية أخرى">🎲 استماع آخر</button>
+          <button type="button" id="pl-shuffle" class="zh-shuf">🎲 استماع آخر</button>
           <a href="playlist.html">عرض الكل ←</a>
         </div>
       </div>
@@ -1404,7 +1404,7 @@ function zhVideoCarousel(batch) {
   const list = batch || zhVideoBatch();
   track.innerHTML = list.map(v =>
     `<a class="vc-card" href="https://youtu.be/${v.id}" target="_blank" rel="noopener">`
-    + `<img class="vc-thumb" src="https://img.youtube.com/vi/${v.id}/mqdefault.jpg" onerror="this.src='https://img.youtube.com/vi/${v.id}/default.jpg'" alt="${v.title.replace(/"/g, '&quot;')}" loading="lazy">`
+    + `<img class="vc-thumb" src="https://img.youtube.com/vi/${v.id}/mqdefault.jpg" onerror="this.src='https://img.youtube.com/vi/${v.id}/default.jpg'" alt="" loading="lazy">`
     + `<div class="vc-info"><div class="vc-title">${v.title}</div>${v.badge ? `<div class="vc-badge">${v.badge}</div>` : ''}</div></a>`).join('');
   zhDragScroll(document.getElementById('vid-carousel'));
 }

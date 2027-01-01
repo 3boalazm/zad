@@ -48,7 +48,8 @@
 //      و profile / qada / zakat / wird / groups-privacy (نصوص الخصوصية) و sync.html و net-ledger.js
 //      و i18n/content-pages.js و sync-manager / app / state-manager (.min)؛
 //      وحُذف js/sync-module.min.js من PRECACHE لأنه لم تعد تحمّله أي صفحة.
-const CACHE_STATIC = 'zad-20270101-tajweed-r55';
+// r56: إصلاحات الوصول والتنقل (القائمة، لوحة المفاتيح، التباين، إلغاء إعادة التحميل التلقائية).
+const CACHE_STATIC = 'zad-20270101-a11y-r56';
 const CACHE_MUSHAF = 'zad-mushaf-v1';  /* خطوط وصفحات المصحف: تبقى عبر التحديثات */
 const CACHE_TAJWID = 'tilawa-runtime';  /* ملفات تشغيل محرّك التسميع (مسارها يحمل رقم الإصدار) */
 const CACHE_AUDIO  = 'zad-quran-audio-v1'; /* تلاوة: تُحفظ كما هي (opaque مسموح) */

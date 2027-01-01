@@ -99,13 +99,13 @@
     overlay.id='zad-cmd-overlay';
     overlay.style.cssText='position:fixed;inset:0;z-index:2000000;background:rgba(0,0,0,.5);backdrop-filter:blur(3px);display:none;align-items:flex-start;justify-content:center;padding-top:12vh;direction:rtl';
     overlay.innerHTML=
-      '<div id="zad-cmd-box" style="background:var(--card,#fff);color:var(--ink,#222);width:min(560px,92vw);max-height:70vh;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.4);overflow:hidden;display:flex;flex-direction:column;font-family:inherit">'+
+      '<div id="zad-cmd-box" role="dialog" aria-modal="true" aria-label="شريط الأوامر — بحث سريع" style="background:var(--card,#fff);color:var(--ink,#222);width:min(560px,92vw);max-height:70vh;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.4);overflow:hidden;display:flex;flex-direction:column;font-family:inherit">'+
         '<div style="padding:14px 16px;border-bottom:1px solid var(--border,#eee);display:flex;align-items:center;gap:10px">'+
           '<span style="font-size:18px">🔍</span>'+
-          '<input id="zad-cmd-input" placeholder="ابحث عن صفحة أو أمر..." aria-label="ابحث عن صفحة أو أمر" style="flex:1;border:none;background:none;outline:none;font-size:16px;font-family:inherit;color:var(--ink,#222)">'+
+          '<input id="zad-cmd-input" role="combobox" aria-expanded="true" aria-controls="zad-cmd-list" aria-autocomplete="list" autocomplete="off" placeholder="ابحث عن صفحة أو أمر..." aria-label="ابحث عن صفحة أو أمر" style="flex:1;border:none;background:none;outline:none;font-size:16px;font-family:inherit;color:var(--ink,#222)">'+
           '<kbd style="font-size:11px;color:var(--muted,#999);border:1px solid var(--border,#ddd);border-radius:5px;padding:2px 6px">Esc</kbd>'+
         '</div>'+
-        '<div id="zad-cmd-list" style="overflow-y:auto;flex:1;padding:6px"></div>'+
+        '<div id="zad-cmd-list" role="listbox" aria-label="النتائج" style="overflow-y:auto;flex:1;padding:6px"></div>'+
         '<div style="padding:8px 16px;border-top:1px solid var(--border,#eee);font-size:11px;color:var(--muted,#999);display:flex;gap:14px;flex-wrap:wrap">'+
           '<span>↑↓ تنقّل</span><span>↵ فتح</span><span>Esc إغلاق</span>'+
         '</div>'+
@@ -145,11 +145,14 @@
   }
 
   function paint(){
-    if(!filtered.length){ list.innerHTML='<div style="padding:24px;text-align:center;color:var(--muted,#999)">لا نتائج</div>'; return; }
+    if(!filtered.length){ input.removeAttribute('aria-activedescendant'); list.innerHTML='<div style="padding:24px;text-align:center;color:var(--muted,#999)">لا نتائج</div>'; return; }
     list.innerHTML='';
     filtered.forEach(function(it,idx){
       var row=document.createElement('div');
       var isSel = (idx===activeIdx);
+      row.id='zad-cmd-opt-'+idx;
+      row.setAttribute('role','option');
+      row.setAttribute('aria-selected',String(isSel));
       row.style.cssText='padding:10px 12px;border-radius:10px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all .15s;'+(isSel?'background:var(--sand-2,#ebdfc4);outline:2px solid var(--gold,#e6c97a);':'');
       row.innerHTML='<span style="font-size:18px;width:24px;text-align:center">'+it.i+'</span>'+
         '<span style="flex:1;font-weight:600;font-size:14px">'+it.t+'</span>'+
@@ -159,7 +162,7 @@
       list.appendChild(row);
     });
     var active=list.children[activeIdx];
-    if(active) active.scrollIntoView({block:'nearest'});
+    if(active){ input.setAttribute('aria-activedescendant',active.id); active.scrollIntoView({block:'nearest'}); }
   }
 
   function exec(it){ if(it&&it.act) it.act(); }
@@ -170,7 +173,7 @@
     overlay.style.display='flex';
     input.value='';
     render('');
-    setTimeout(function(){ input.focus(); },50);
+    input.focus();
   }
   function close(){
     if(overlay) overlay.style.display='none';

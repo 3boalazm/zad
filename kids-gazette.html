@@ -145,7 +145,7 @@ html[data-theme="dark"] .gp-paper,html[data-theme="oled"] .gp-paper{background:#
     <!-- ══ الحالة الفارغة ══ -->
     <div class="gp-empty" id="gp-empty">
       <div class="em">🗞️</div>
-      <h3>الصحيفة لم تصدر بعد</h3>
+      <h3 aria-level="2">الصحيفة لم تصدر بعد</h3>
       <p>لم يكمل طفلك حكايةً واحدة حتى الآن. اذهب إلى «حكايات القرية»، اختَر طريقًا، وعُد هنا… ستجد العدد الأول بانتظارك.</p>
       <a class="gp-btn" href="kids-tales.html">🏮 ابدأ حكاية الآن</a>
     </div>
@@ -328,11 +328,11 @@ html[data-theme="dark"] .gp-paper,html[data-theme="oled"] .gp-paper{background:#
     if (more){
       var rest = list.filter(function(x){ return !(x.tale === lead.tale && x.key === lead.key); }).slice(0, 6);
       if (!rest.length){
-        more.innerHTML = '<div class="gp-item"><h3>القريةُ تنتظر حكايتك القادمة</h3><p>جرّب طريقًا آخر في أيِّ حكاية… ولكلِّ طريقٍ خبرٌ جديد على هذه الصفحة.</p></div>';
+        more.innerHTML = '<div class="gp-item"><h3 aria-level="2">القريةُ تنتظر حكايتك القادمة</h3><p>جرّب طريقًا آخر في أيِّ حكاية… ولكلِّ طريقٍ خبرٌ جديد على هذه الصفحة.</p></div>';
       } else {
         more.innerHTML = rest.map(function(x){
           return '<div class="gp-item"><div class="tag">' + esc(TALE_NAMES[x.tale] || '') + ' · ' + esc(arDate(x.d)) + '</div>'
-            + '<h3>' + esc(x.head || x.title) + '</h3>'
+            + '<h3 aria-level="2">' + esc(x.head || x.title) + '</h3>'
             + '<p>' + esc((x.body || x.title).slice(0, 150)) + (x.body && x.body.length > 150 ? '…' : '') + '</p></div>';
         }).join('');
       }

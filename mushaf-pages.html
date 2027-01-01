@@ -11,6 +11,8 @@
 <link rel="stylesheet" href="css/mushaf-pages.css">
 </head>
 <body>
+<a class="skip" href="#stage">انتقل إلى الصفحة</a>
+<h1 class="sr-only">مصحف الصفحات</h1>
 <header class="bar">
   <a class="btn" href="index.html" aria-label="الرئيسية">→</a>
   <button type="button" class="title" id="btn-index" aria-haspopup="dialog">
@@ -21,13 +23,15 @@
     <option value="1405">1405هـ</option>
     <option value="shamarly">شمرلي (تجريبي)</option>
   </select>
-  <button type="button" class="btn" id="btn-colors" aria-pressed="false" title="تلوين الموضوعات">🎨</button>
+  <button type="button" class="btn" id="btn-colors" aria-pressed="false" aria-label="تلوين الموضوعات" title="تلوين الموضوعات">🎨</button>
   <button type="button" class="btn" id="btn-theme" aria-label="تغيير المظهر">🌓</button>
 </header>
 
-<main id="stage">
-  <div id="page" class="page" aria-live="polite"></div>
+<main id="stage" tabindex="-1">
+  <div id="page" class="page" aria-hidden="true"></div>
+  <div id="ayat" class="sr-only" role="group" aria-label="آيات الصفحة"></div>
 </main>
+<p id="sr-status" class="sr-only" role="status"></p>
 
 <div id="player" class="player" hidden>
   <button type="button" class="btn" id="p-prev" aria-label="الآية السابقة">⏭</button>
@@ -52,13 +56,13 @@
   <button type="button" class="btn" id="btn-next" aria-label="الصفحة التالية">التالية ‹</button>
 </footer>
 
-<dialog id="sheet">
+<dialog id="sheet" aria-labelledby="sheet-title">
   <div class="sheet-head">
     <h2 id="sheet-title"></h2>
     <button type="button" class="btn" id="sheet-close" aria-label="إغلاق">✕</button>
   </div>
   <div id="sheet-tabs" class="tabs" role="tablist"></div>
-  <div id="sheet-body"></div>
+  <div id="sheet-body" role="tabpanel" aria-labelledby="sheet-title"></div>
 </dialog>
 
 <script src="js/net-ledger.js"></script>

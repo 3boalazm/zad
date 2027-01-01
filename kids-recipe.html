@@ -247,7 +247,7 @@ html[data-theme="dark"] .rc-tray,html[data-theme="oled"] .rc-tray{background:lin
 
     stage().innerHTML =
       '<div class="kx-panel">'
-      + '<div class="kx-bar"><h3>📐 المطبخ</h3><span class="kx-pill">' + solvedCount() + ' / ' + DISHES.length + ' أُتقنت</span></div>'
+      + '<div class="kx-bar"><h3 aria-level="2">📐 المطبخ</h3><span class="kx-pill">' + solvedCount() + ' / ' + DISHES.length + ' أُتقنت</span></div>'
       + '<p>كل وصفةٍ مكتوبة لـ<b>أربعة أشخاص</b>، والضيوف <b>عشرة</b>. لا آلة حاسبة — فقط ضِعفٌ ونصف.</p>'
       + cards + '</div>';
     var bs = stage().querySelectorAll('[data-dish]');
@@ -285,7 +285,7 @@ html[data-theme="dark"] .rc-tray,html[data-theme="oled"] .rc-tray{background:lin
 
     stage().innerHTML =
       '<div class="kx-panel">'
-      + '<div class="kx-bar"><h3>' + d.em + ' ' + esc(d.title) + '</h3><span class="kx-pill">' + d.serve + ' ضيفًا</span></div>'
+      + '<div class="kx-bar"><h3 aria-level="2">' + d.em + ' ' + esc(d.title) + '</h3><span class="kx-pill">' + d.serve + ' ضيفًا</span></div>'
       + '<p>' + esc(d.intro) + '</p>'
       + '<div class="rc-ratio"><div class="side"><div class="n">' + d.base + '</div><div class="l">الأصل</div></div>'
       + '<div class="arrow">×' + (ratio === Math.floor(ratio) ? ratio : '٢٫٥') + '</div>'
@@ -371,7 +371,7 @@ html[data-theme="dark"] .rc-tray,html[data-theme="oled"] .rc-tray{background:lin
         : 'المقادير لم تتناسب مع عشرة. الطريقة الأسهل: احسب لكل مقدارٍ على حدة (مثله + نصفه)، لا للمجموع كله.';
 
     stage().innerHTML =
-      '<div class="kx-panel"><h3>📋 نتيجة القدر</h3>' + rows + '</div>'
+      '<div class="kx-panel"><h3 aria-level="2">📋 نتيجة القدر</h3>' + rows + '</div>'
       + '<div class="kx-end"><div class="em">' + em + '</div>'
       + '<div class="tag">' + tag + '</div><h2>' + esc(head) + '</h2>'
       + '<p>' + esc(body) + '</p>'

@@ -364,7 +364,7 @@ html[data-theme="dark"] .zk-table td:nth-child(3),html[data-theme="oled"] .zk-ta
       <div class="zk-track-lbl" id="z-track-lbl">أدخِل قيم أموالك ليبدأ الحساب</div>
       <div class="zk-due" id="z-due-box">
         <div class="l" id="z-due-label">زكاتك المستحقة</div>
-        <div class="v"><span id="z-due">0</span> <small id="z-due-cur" style="font-size:15px"></small></div>
+        <div class="v"><span id="z-due">0</span> <small id="z-due-cur" style="font-size:15px;color:inherit"></small></div>
       </div>
       <div class="zk-actions">
         <button class="zk-btn primary" id="z-save">💾 حفظ في السجل</button>
@@ -427,7 +427,7 @@ html[data-theme="dark"] .zk-table td:nth-child(3),html[data-theme="oled"] .zk-ta
 
     <!-- ══ 7. الأنصبة والأنعام ══ -->
     <h2 class="zk-sec-title">🐐 جدول الأنصبة</h2>
-    <div class="zk-tablewrap">
+    <div class="zk-tablewrap" tabindex="0" role="region" aria-label="جدول الزكاة">
       <table class="zk-table">
         <thead><tr><th>المال</th><th>النصاب</th><th>المقدار</th></tr></thead>
         <tbody>

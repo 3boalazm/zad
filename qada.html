@@ -133,9 +133,9 @@ html[data-theme="dark"] .qd-tabs button.on,html[data-theme="oled"] .qd-tabs butt
         <div id="qd-est" hidden>
           <p class="mut">تقدير تقريبي: من سنة بلوغك إلى سنة التزامك، يومٌ واحد لكل صلاة في اليوم. عدِّله بعد ذلك يدويًا إن أردت.</p>
           <div class="qd-est">
-            <div><label>سنة البلوغ</label><input type="number" id="qd-birth" placeholder="مثال: 2010" min="1930" max="2026"></div>
-            <div><label>سنة الالتزام</label><input type="number" id="qd-since" placeholder="مثال: 2023" min="1930" max="2026"></div>
-            <div><label>أيام الفوائت أسبوعيًا</label><input type="number" id="qd-skip" value="7" min="1" max="7"></div>
+            <div><label for="qd-birth">سنة البلوغ</label><input type="number" id="qd-birth" placeholder="مثال: 2010" min="1930" max="2026"></div>
+            <div><label for="qd-since">سنة الالتزام</label><input type="number" id="qd-since" placeholder="مثال: 2023" min="1930" max="2026"></div>
+            <div><label for="qd-skip">أيام الفوائت أسبوعيًا</label><input type="number" id="qd-skip" value="7" min="1" max="7"></div>
             <div><button class="fq-btn solid" id="qd-calc" style="width:100%">احسب</button></div>
           </div>
           <div class="fq-note" style="margin-top:10px">لا تُرهق نفسك بالأرقام: القضاء واجبٌ على التراخي عند جمهور الفقهاء، والأهم أن تبدأ اليوم بخطةٍ تُطيقها.</div>
@@ -162,7 +162,7 @@ html[data-theme="dark"] .qd-tabs button.on,html[data-theme="oled"] .qd-tabs butt
           <div class="fq-card"><b>نية القضاء</b><small>«نويت أن أصلي فرض الفجر قضاءً لله تعالى» — النية في القلب، والتسمية باللسان مستحبة.</small></div>
         </div>
         <div class="qd-est" style="margin-top:10px">
-          <div><label>كم فائتة تقضي في اليوم؟</label><input type="number" id="qd-perday" value="5" min="1" max="50"></div>
+          <div><label for="qd-perday">كم فائتة تقضي في اليوم؟</label><input type="number" id="qd-perday" value="5" min="1" max="50"></div>
           <div style="grid-column:span 2"><div class="fq-ok" id="qd-eta" style="margin:0">أدخل الأرقام لتحسب المدة.</div></div>
         </div>
       </section>

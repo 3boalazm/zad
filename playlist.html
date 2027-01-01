@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <link rel="icon" href="icons/icon-192.svg" type="image/svg+xml">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0e3b2e">
 <link rel="manifest" href="manifest.json">
@@ -353,7 +353,7 @@ html[data-theme="oled"] .pl-card.playing .pl-title{color:var(--sys-green,#4ade80
 
       <!-- Progress -->
       <div class="mp-progress-wrap">
-        <div class="mp-progress-bar" id="mp-bar" onclick="mpSeek(event)">
+        <div class="mp-progress-bar" id="mp-bar" onclick="mpSeek(event)" role="slider" tabindex="0" aria-label="موضع التشغيل" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" onkeydown="mpSeekKey(event)">
           <div class="mp-progress-fill" id="mp-fill" style="width:0%"></div>
         </div>
         <div class="mp-time-row">
@@ -692,6 +692,7 @@ function attachWidget() {
     const pct = d.relativePosition * 100;
     const fill = document.getElementById('mp-fill');
     if (fill) fill.style.width = pct + '%';
+    document.getElementById('mp-bar')?.setAttribute('aria-valuenow', String(Math.round(pct)));
     const cur = Math.floor(d.currentPosition / 1000);
     const tot = ALL[CUR]?.duration ? Math.floor(ALL[CUR].duration / 1000) : 0;
     const mc = document.getElementById('mp-cur');
@@ -739,6 +740,12 @@ window.mpSeek  = function(e) {
   const bar = document.getElementById('mp-bar');
   const pct = (e.clientX - bar.getBoundingClientRect().left) / bar.offsetWidth;
   SC_W.getDuration(dur => SC_W.seekTo(dur * pct));
+};
+window.mpSeekKey = function(e) {
+  const step = { ArrowRight: 5000, ArrowUp: 5000, ArrowLeft: -5000, ArrowDown: -5000 }[e.key];
+  if (!step || typeof SC_W === 'undefined' || !SC_W) return;
+  e.preventDefault();
+  SC_W.getPosition(ms => SC_W.seekTo(Math.max(0, ms + step)));
 };
 window.mpSetVol = function(v) {
   CUR_VOL = +v; SC_W.setVolume(v);

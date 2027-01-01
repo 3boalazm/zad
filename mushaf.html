@@ -498,7 +498,7 @@ html[data-theme="oled"] .quran-preview{background:linear-gradient(180deg,#0c0900
           <div class="hifz30-msg" id="h30-msg">ابدأ رحلتك… كلُّ جزءٍ خطوةٌ نحو حفظ كتاب الله 🌟</div>
         </div>
       </div>
-      <div class="hifz30-track" id="h30-grid" role="list" aria-label="أجزاء القرآن الثلاثون"></div>
+      <div class="hifz30-track" id="h30-grid" role="group" aria-label="أجزاء القرآن الثلاثون"></div>
       <p class="hifz30-hint">اضغط على رقم الجزء عند إتمام حفظه — يُحفظ تقدّمك تلقائيًا على جهازك. 💚</p>
     </div>
     <div id="khatma-plans" style="display:none" aria-hidden="true"></div>
@@ -980,7 +980,7 @@ document.addEventListener('DOMContentLoaded', () => {
     var s=getMap(), map=s.hifz30.juz;
     var done=0,html='';
     for(var j=1;j<=30;j++){var on=!!map[j]; if(on)done++;
-      html+='<button class="h30-cell'+(on?' done':'')+'" data-juz="'+j+'" role="listitem" aria-pressed="'+on+'" aria-label="الجزء '+j+'">'+j+'</button>';
+      html+='<button class="h30-cell'+(on?' done':'')+'" data-juz="'+j+'" aria-pressed="'+on+'" aria-label="الجزء '+j+'">'+j+'</button>';
     }
     grid.innerHTML=html;
     var pct=Math.round(done/30*100);

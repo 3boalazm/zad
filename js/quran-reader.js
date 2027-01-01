@@ -919,7 +919,7 @@
     els.page.addEventListener('click', openJuz);
 
     $('#mq-index').addEventListener('click', openIndex);
-    $('#mq-bm').addEventListener('click', function () { togglePageBm(); });
+    $('#mq-bm').addEventListener('click', function () { if (state.data) togglePageBm(); });
     $('#mq-bmlist').addEventListener('click', openBookmarks);
     $('#mq-search').addEventListener('click', openSearch);
     $('#mq-set').addEventListener('click', openSettings);

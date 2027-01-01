@@ -409,12 +409,14 @@ let niyyaDone=false, tawbahDone=false;
 function paintNiyya(){
   const box=document.getElementById('niyya-box');
   const wrap=document.getElementById('niyya-check');
+  wrap?.setAttribute('aria-pressed',String(!!niyyaDone));
   if(box){box.textContent=niyyaDone?'✓':'';box.style.background=niyyaDone?'var(--green-deep)':'';box.style.color=niyyaDone?'#fff':'';}
   if(wrap){wrap.style.borderColor=niyyaDone?'var(--green-deep)':'var(--border)';wrap.style.background=niyyaDone?'rgba(14,59,46,.05)':'var(--sand)';}
 }
 function paintTawbah(){
   const box=document.getElementById('tawbah-box');
   const wrap=document.getElementById('tawbah-check');
+  wrap?.setAttribute('aria-pressed',String(!!tawbahDone));
   if(box){box.textContent=tawbahDone?'✓':'';box.style.background=tawbahDone?'var(--gold)':'';box.style.color=tawbahDone?'#fff':'';}
   if(wrap){wrap.style.borderColor=tawbahDone?'var(--gold)':'var(--border)';wrap.style.background=tawbahDone?'rgba(201,161,74,.05)':'var(--sand)';}
   /* مزامنة مربّع الجدول اللي بنفس المفتاح */

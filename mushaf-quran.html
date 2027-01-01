@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0e3b2e">
@@ -307,9 +307,9 @@ html[data-theme="dark"] .mq-paper,html[data-theme="oled"] .mq-paper,body.mq-nigh
 .mq-sheet{
   position:fixed;inset:0;z-index:900;display:flex;align-items:flex-end;justify-content:center;
   background:rgba(6,22,17,.52);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
-  opacity:0;pointer-events:none;transition:opacity .24s ease;
+  opacity:0;visibility:hidden;pointer-events:none;transition:opacity .24s ease,visibility 0s .24s;
 }
-.mq-sheet.on{opacity:1;pointer-events:auto}
+.mq-sheet.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .24s ease}
 .mq-sheet-in{
   position:relative;width:min(700px,100%);max-height:88vh;overflow:auto;overscroll-behavior:contain;
   background:var(--card);border-radius:22px 22px 0 0;padding:26px 20px 30px;
@@ -783,11 +783,11 @@ window.va = window.va || function () { (window.vaq = window.vaq || []).push(argu
 
       <!-- الأوضاع -->
       <div class="mq-modes" role="tablist" aria-label="طريقة القراءة">
-        <button class="mq-mode on" role="tab" data-mode="mushaf" aria-selected="true"><span>مصحف</span>
+        <button class="mq-mode on" role="tab" data-mode="mushaf" aria-label="مصحف" aria-selected="true"><span>مصحف</span>
         </button>
-        <button class="mq-mode" role="tab" data-mode="ayah" aria-selected="false"><span>آية</span>
+        <button class="mq-mode" role="tab" data-mode="ayah" aria-label="آية" aria-selected="false"><span>آية</span>
         </button>
-        <button class="mq-mode" role="tab" data-mode="tafsir" aria-selected="false"><span>تفسير</span>
+        <button class="mq-mode" role="tab" data-mode="tafsir" aria-label="تفسير" aria-selected="false"><span>تفسير</span>
         </button>
       </div>
 
@@ -828,7 +828,7 @@ window.va = window.va || function () { (window.vaq = window.vaq || []).push(argu
 </div>
 
 <!-- لوحة سفلية -->
-<div class="mq-sheet" id="mq-sheet" aria-hidden="true" role="dialog" aria-modal="true">
+<div class="mq-sheet" id="mq-sheet" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="mq-sheet-title">
   <div class="mq-sheet-in">
     <button class="mq-sheet-x" data-close aria-label="إغلاق">✕</button>
     <div class="mq-sheet-hd"><h2 id="mq-sheet-title"></h2><p id="mq-sheet-sub"></p></div>

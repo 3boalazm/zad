@@ -476,7 +476,7 @@ function zadSafeParse(key, fallback) {
 
     <!-- ══ SECTION 3: My Badges ═══════════════════════════════ -->
     <div class="section-title">🏅 أوسمة البطل</div>
-    <div class="badges-row" id="kids-badges"></div>
+    <div class="badges-row" id="kids-badges" tabindex="0" role="group" aria-label="أوسمتي"></div>
 
     <!-- ══ SECTION 4: Stars ═══════════════════════════════════ -->
     <div class="stars-wrap">
@@ -673,6 +673,7 @@ function renderStory() {
     STORIES.forEach((_, i) => {
       const d = document.createElement('div');
       d.className = 'story-dot' + (i === kStoryIdx ? ' active' : '');
+      d.setAttribute('aria-label', 'القصة ' + (i + 1));
       d.onclick = () => { kStoryIdx = i; renderStory(); };
       dotsEl.appendChild(d);
     });
@@ -1041,6 +1042,7 @@ document.addEventListener('DOMContentLoaded', () => {
     STORIES.forEach((_, i) => {
       const d = document.createElement('div');
       d.className = 'story-dot' + (i === 0 ? ' active' : '');
+      d.setAttribute('aria-label', 'القصة ' + (i + 1));
       d.onclick = () => { kStoryIdx = i; renderStory(); };
       dotsEl.appendChild(d);
     });
@@ -1058,28 +1060,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
-/* ══ Standalone sidebar (runs before app.js defer) ══════ */
-(function initKidsSidebar() {
-  function run() {
-    const hamburger = document.getElementById('hamburger');
-    const sidebar   = document.querySelector('.sidebar');
-    const overlay   = document.getElementById('sidebar-overlay');
-    if (!hamburger || !sidebar) return;
-    hamburger.addEventListener('click', (e) => {
-      e.stopPropagation();
-      sidebar.classList.toggle('open');
-      overlay && overlay.classList.toggle('active');
-    });
-    overlay && overlay.addEventListener('click', () => {
-      sidebar.classList.remove('open');
-      overlay.classList.remove('active');
-    });
-  }
-  document.readyState === 'loading'
-    ? document.addEventListener('DOMContentLoaded', run, {once:true})
-    : run();
-  window.toggleNotifDropdown = window.toggleNotifDropdown || function(){};
-})();
+window.toggleNotifDropdown = window.toggleNotifDropdown || function(){};
 
 </script>
   <script src="menu.min.js" defer></script>

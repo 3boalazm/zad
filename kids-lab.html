@@ -238,7 +238,7 @@ html[data-theme="dark"] .lb-plant .cm,html[data-theme="oled"] .lb-plant .cm{colo
     }).join('');
     stage().innerHTML =
       '<div class="kx-panel">'
-      + '<div class="kx-bar"><h3>🔁 المختبر</h3><span class="kx-pill">' + solvedCount() + ' / ' + EXPS.length + ' فهمتها</span></div>'
+      + '<div class="kx-bar"><h3 aria-level="2">🔁 المختبر</h3><span class="kx-pill">' + solvedCount() + ' / ' + EXPS.length + ' فهمتها</span></div>'
       + '<p>بذرةٌ واحدة كل تجربة، <b>خمسة أيام</b>. غيّر شيئًا واحدًا فقط في المرة — هذا هو سرّ التجربة.</p>'
       + cards + '</div>';
     var bs = stage().querySelectorAll('[data-exp]');
@@ -256,19 +256,19 @@ html[data-theme="dark"] .lb-plant .cm,html[data-theme="oled"] .lb-plant .cm{colo
     var e = g.e;
     stage().innerHTML =
       '<div class="kx-panel">'
-      + '<div class="kx-bar"><h3>' + e.em + ' ' + esc(e.title) + '</h3><span class="kx-pill">٥ أيام</span></div>'
+      + '<div class="kx-bar"><h3 aria-level="2">' + e.em + ' ' + esc(e.title) + '</h3><span class="kx-pill">٥ أيام</span></div>'
       + '<p>' + esc(e.intro) + '</p>'
       + '<div class="lb-plant"><div class="sky">☀️</div><div class="seed" id="lb-seed" style="transform:scale(.9)">' + e.plant + '</div><div class="pot">' + e.pot + '</div><div class="cm" id="lb-cm">لم تبدأ بعد</div></div>'
       + '<div class="lb-days" id="lb-days">' + '      '.repeat(0) + '<i></i><i></i><i></i><i></i><i></i></div>'
-      + '<h3 style="font-size:13px;margin:6px 0 8px">📍 المكان</h3>'
+      + '<h3 aria-level="2" style="font-size:13px;margin:6px 0 8px">📍 المكان</h3>'
       + '<div class="lb-opts">' + LIGHTS.map(function(l){
           return '<button type="button" class="lb-opt' + (g.light === l.id ? ' on' : '') + '" data-light="' + l.id + '"><span class="ic">' + l.em + '</span>' + esc(l.nm) + '</button>';
         }).join('') + '</div>'
-      + '<h3 style="font-size:13px;margin:6px 0 8px">💧 الماء</h3>'
+      + '<h3 aria-level="2" style="font-size:13px;margin:6px 0 8px">💧 الماء</h3>'
       + '<div class="lb-opts" style="grid-template-columns:repeat(3,1fr)">' + WATERS.map(function(w){
           return '<button type="button" class="lb-opt' + (g.water === w.id ? ' on' : '') + '" data-water="' + w.id + '" style="flex-direction:column;gap:3px;text-align:center;padding:9px 4px;font-size:10.5px"><span class="ic" style="font-size:16px">' + w.em + '</span>' + esc(w.nm) + '</button>';
         }).join('') + '</div>'
-      + '<h3 style="font-size:13px;margin:14px 0 8px">🤔 توقّعك قبل التجربة</h3>'
+      + '<h3 aria-level="2" style="font-size:13px;margin:14px 0 8px">🤔 توقّعك قبل التجربة</h3>'
       + '<div class="lb-guess">'
       + '<button type="button" data-guess="more"' + (g.guess==='more'?' class="on"':'') + '>ستكبر كثيرًا</button>'
       + '<button type="button" data-guess="some"' + (g.guess==='some'?' class="on"':'') + '>ستكبر قليلًا</button>'

@@ -80,7 +80,7 @@ const ZadProgress = (() => {
       .zpr-stat-icon { font-size:22px; line-height:1; }
       .zpr-stat-val { font-size:20px; font-weight:900; color:var(--green-deep,#0e3b2e); font-family:'ThmanyahSans',sans-serif; }
       html[data-theme="dark"] .zpr-stat-val, html[data-theme="oled"] .zpr-stat-val { color:var(--sys-green,#7fd1b0); }
-      .zpr-stat-unit { font-size:11px; font-weight:700; opacity:.6; margin-inline-start:2px; }
+      .zpr-stat-unit { font-size:11px; font-weight:700; opacity:.85; margin-inline-start:2px; }
       .zpr-stat-label { font-size:11px; font-weight:700; color:var(--muted,#888); }
       .zpr-goals { margin-top:12px; font-size:12.5px; font-weight:700; color:var(--green-deep,#0e3b2e);
         background:var(--green-pale,#e8f4ef); border-radius:12px; padding:10px 12px; display:none; }

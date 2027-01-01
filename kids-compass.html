@@ -249,10 +249,10 @@ html[data-theme="dark"] .cp-wind,html[data-theme="oled"] .cp-wind{background:lin
 
     stage().innerHTML =
       '<div class="kx-panel">'
-      + '<div class="kx-bar"><h3>🧭 الطرق</h3><span class="kx-pill">' + solvedCount() + ' / ' + LEVELS.length + ' وصلت</span></div>'
+      + '<div class="kx-bar"><h3 aria-level="2">🧭 الطرق</h3><span class="kx-pill">' + solvedCount() + ' / ' + LEVELS.length + ' وصلت</span></div>'
       + '<p>لا خرائطَ بأسماء شوارع — فقط بوصلة، وريحٌ تدفع. اضغط أيَّ اتجاهٍ لترى <b>أين ستهبط</b> قبل أن تتحرّك.</p>'
       + cards + '</div>'
-      + '<div class="kx-panel"><h3>📜 قاعدة الريح</h3>'
+      + '<div class="kx-panel"><h3 aria-level="2">📜 قاعدة الريح</h3>'
       + '<p style="line-height:2.2"><b>مع الريح</b> ← خطوتان · <b>ضدّها</b> ← خطوةٌ واحدة · <b>متعامدة</b> ← خطوةٌ لك وخطوةٌ معها (قطريّة).</p>'
       + '<p>الريح لا تمنعك — بل تُغيّر شكل طريقك.</p></div>';
     var bs = stage().querySelectorAll('[data-lv]');
@@ -312,7 +312,7 @@ html[data-theme="dark"] .cp-wind,html[data-theme="oled"] .cp-wind{background:lin
 
     stage().innerHTML =
       '<div class="kx-panel">'
-      + '<div class="kx-bar"><h3>🧭 ' + esc(lv.title) + '</h3>'
+      + '<div class="kx-bar"><h3 aria-level="2">🧭 ' + esc(lv.title) + '</h3>'
       + '<span class="kx-pill">' + left + ' خطوة · الحادية ' + (g.step+1) + '</span></div>'
       + '<div class="cp-wind"><span class="ar">' + (wind==='N'?'⬆️':wind==='S'?'⬇️':wind==='E'?'➡️':'⬅️') + '</span>'
       + '<span>الريح ' + DIRS[wind].ar + 'يّة' + (lv.winds ? ' — وستتحوّل' : '') + '</span></div>'

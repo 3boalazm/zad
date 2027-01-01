@@ -124,7 +124,8 @@ html[data-theme="dark"] .feat-card:hover,html[data-theme="oled"] .feat-card:hove
 html[data-theme="dark"] .feat-title,html[data-theme="oled"] .feat-title{color:var(--sys-green)}
 .feat-desc{font-size:12px;color:var(--muted);line-height:1.6}
 .feat-tag{display:inline-block;font-size:9px;font-weight:800;padding:3px 8px;border-radius:99px;margin-top:8px}
-.feat-tag.ready{background:rgba(52,199,89,.14);color:var(--sys-green)}
+.feat-tag.ready{background:rgba(52,199,89,.14);color:#17603c}
+html:is([data-theme="dark"],[data-theme="oled"]) .feat-tag.ready{color:var(--sys-green)}
 .feat-tag.soon{background:rgba(201,161,74,.16);color:var(--gold-dark)}
 html[data-theme="dark"] .feat-tag.soon,html[data-theme="oled"] .feat-tag.soon{color:var(--sys-yellow)}
 

@@ -65,7 +65,7 @@ window.shareArafah = function () {
 .ar-qa-ico{font-size:28px;line-height:1}
 .ar-qa-title{font-size:13px;font-weight:800;color:var(--green-deep)}
 .ar-qa-sub{font-size:11px;color:var(--muted);line-height:1.5}
-.ar-qa-lnk{font-size:12px;color:var(--gold-soft,#c9a14a);font-weight:700;margin-top:4px}
+.ar-qa-lnk{font-size:12px;color:var(--gold-dark,#8a6822);font-weight:700;margin-top:4px}
 
 /* ═══ Timeline ═══ */
 .af-tl-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px}
@@ -130,7 +130,7 @@ window.shareArafah = function () {
   font-size:12px;color:var(--muted);
 }
 .af-tl-dua .dua-txt{font-family:Amiri,serif;font-size:15px;color:var(--green-deep);line-height:1.9;margin-top:6px}
-.af-tl-dua .dua-hdr{font-size:11px;font-weight:700;color:var(--gold-soft,#c9a14a)}
+.af-tl-dua .dua-hdr{font-size:11px;font-weight:700;color:var(--gold-dark,#8a6822)}
 
 /* hadith strip */
 .af-tl-hadith{
@@ -667,12 +667,12 @@ function renderTimeline(tab) {
 
     /* sub-tasks HTML */
     const tasksHtml = slot.tasks.map(t => `
-      <li class="af-tl-task${st[t.id] ? ' done' : ''}"
+      <div class="af-tl-task${st[t.id] ? ' done' : ''}"
           id="tsk-${slot.id}-${t.id}"
           onclick="toggleTask('${tab}','${slot.id}','${t.id}')">
         <div class="af-tl-check">${st[t.id] ? '✓' : ''}</div>
         <div class="af-tl-task-txt">${t.text}</div>
-      </li>`).join('');
+      </div>`).join('');
 
     const duaHtml = slot.dua ? `
       <div class="af-tl-dua" onclick="showToast?.('${slot.dua.replace(/'/g,'&#39;')}')">
@@ -718,7 +718,7 @@ function renderTimeline(tab) {
       </div>
       <div class="af-tl-body${bodyOpen ? ' open' : ''}" id="body-${slot.id}">
         ${doneBadge}
-        <ul class="af-tl-tasks">${tasksHtml}</ul>
+        <div class="af-tl-tasks" role="group">${tasksHtml}</div>
         ${hadithHtml}${duaHtml}${tipHtml}${doneBtn}
       </div>`;
 
@@ -872,8 +872,8 @@ function switchArafahTab(tab) {
   /* main tab buttons */
   const btnP = document.getElementById('tab-btn-pilgrim');
   const btnN = document.getElementById('tab-btn-nonpilgrim');
-  if (btnP) { btnP.style.background = isPilgrim ? 'var(--green-deep)' : 'var(--card)'; btnP.style.color = isPilgrim ? '#fff' : 'var(--muted)'; }
-  if (btnN) { btnN.style.background = isPilgrim ? 'var(--card)' : 'var(--green-deep)'; btnN.style.color = isPilgrim ? 'var(--muted)' : '#fff'; }
+  if (btnP) { btnP.style.background = isPilgrim ? 'var(--green-deep)' : 'var(--card)'; btnP.style.color = isPilgrim ? 'var(--card)' : 'var(--muted)'; }
+  if (btnN) { btnN.style.background = isPilgrim ? 'var(--card)' : 'var(--green-deep)'; btnN.style.color = isPilgrim ? 'var(--muted)' : 'var(--card)'; }
 
   /* mini-tab inside timeline */
   const tlP = document.getElementById('tl-tab-pilgrim');

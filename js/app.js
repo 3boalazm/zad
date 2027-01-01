@@ -44,7 +44,7 @@
   if ('serviceWorker' in navigator) {
     log('SW controller at start: ' + !!navigator.serviceWorker.controller);
     navigator.serviceWorker.addEventListener('controllerchange', function () {
-      log('⚠ SW controllerchange — سيُعاد تحميل الصفحة تلقائياً الآن');
+      log('⚠ SW controllerchange — نسخة جديدة فعّالة');
     });
     navigator.serviceWorker.getRegistration().then(function (reg) {
       if (!reg) { log('لا يوجد SW registration'); return; }
@@ -970,23 +970,47 @@ function initSidebar() {
   if (!hamburgers.length || !sidebar) return;
 
   if (!sidebar.id) sidebar.id = 'main-sidebar';
+  sidebar.tabIndex = -1;
+  let opener = null;
+  const isOpen = () => sidebar.classList.contains('open');
+  const visibleHamburger = () => [...hamburgers].find(b => b.getClientRects().length);
+  /* القائمة المغلقة خارج الشاشة على الموبايل لا تستقبل التركيز ولا يقرؤها قارئ الشاشة */
+  const sync = () => {
+    sidebar.inert = !isOpen() && !!visibleHamburger();
+    hamburgers.forEach(button => button.setAttribute('aria-expanded', String(isOpen())));
+  };
   const setOpen = open => {
+    const hadFocus = sidebar.contains(document.activeElement) || document.activeElement === document.body;
     sidebar.classList.toggle('open', open);
     overlay?.classList.toggle('active', open);
-    hamburgers.forEach(button => button.setAttribute('aria-expanded', String(open)));
+    sync();
+    if (open) sidebar.focus({ preventScroll: true });
+    else if (hadFocus) (opener || visibleHamburger())?.focus({ preventScroll: true });
   };
 
   hamburgers.forEach(hamburger => {
     hamburger.type = 'button';
     hamburger.setAttribute('aria-controls', sidebar.id);
     if (!hamburger.hasAttribute('aria-label')) hamburger.setAttribute('aria-label', 'القائمة');
-    hamburger.setAttribute('aria-expanded', String(sidebar.classList.contains('open')));
-    hamburger.onclick = () => setOpen(!sidebar.classList.contains('open'));
+    hamburger.onclick = () => { opener = hamburger; setOpen(!isOpen()); };
   });
   if (overlay) overlay.onclick = () => setOpen(false);
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && sidebar.classList.contains('open')) setOpen(false);
+    if (!isOpen() || !visibleHamburger()) return;
+    if (e.key === 'Escape') { setOpen(false); return; }
+    if (e.key !== 'Tab') return;
+    /* Tab يدور داخل القائمة وهي مفتوحة */
+    const items = [...sidebar.querySelectorAll('a[href],button,input,select,textarea,[tabindex="0"]')]
+      .filter(el => !el.disabled && el.getClientRects().length);
+    if (!items.length) return;
+    const first = items[0], last = items[items.length - 1], active = document.activeElement;
+    if (e.shiftKey && (active === first || active === sidebar)) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && (active === last || !sidebar.contains(active))) { e.preventDefault(); first.focus(); }
   });
+  /* سكربتات أخرى قد تفتح القائمة أو تغلقها بتبديل الكلاس مباشرة */
+  new MutationObserver(sync).observe(sidebar, { attributes: true, attributeFilter: ['class'] });
+  window.addEventListener('resize', sync);
+  sync();
 }
 let toastTimer;
 function showToast(msg) {
@@ -1154,7 +1178,6 @@ function initAnimations() {
     }
   });
   initCountdownFlip();
-  initPageTransition();
 }
 let _prevCd = {};
 function initCountdownFlip() {
@@ -1182,36 +1205,6 @@ function animateBadgeUnlock(id) {
   el.classList.remove('locked');
   el.classList.add('earned', 'just-earned');
   setTimeout(() => el.classList.remove('just-earned'), 1000);
-}
-function initPageTransition() {
-  /* ضمان: المحتوى ظاهر عند تحميل الصفحة (يصلح حالة بقاء opacity:0 من انتقال سابق) */
-  const resetMain = () => {
-    const m = document.querySelector('.main');
-    if (m) { m.style.cssText = m.style.cssText.replace(/(transition|opacity|transform)\s*:[^;]*;?/gi, ''); }
-  };
-  resetMain();
-  /* عند الرجوع من الكاش (back/forward) المتصفح يحافظ على inline styles — أعد الضبط.
-     pageshow هو المصدر الأساسي، لكن نضيف visibilitychange/focus كشبكة أمان لو
-     الصفحة اتعرضت من حالة bfcache-like من غير ما pageshow يُطلَق بشكل موثوق. */
-  window.addEventListener('pageshow', resetMain);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') resetMain(); });
-  window.addEventListener('focus', resetMain);
-
-  const links = document.querySelectorAll('.nav a, a.card');
-  links.forEach(link => {
-    link.addEventListener('click', function(e) {
-      const href = this.getAttribute('href');
-      if (!href || href.startsWith('#') || href.startsWith('javascript') || href.startsWith('http')) return;
-      e.preventDefault();
-      const main = document.querySelector('.main');
-      if (main) {
-        main.style.transition = 'opacity .2s ease, transform .2s ease';
-        main.style.opacity = '0';
-        main.style.transform = 'translateY(8px)';
-      }
-      setTimeout(() => { window.location.href = href; }, 200);
-    });
-  });
 }
 function animateVerseTransition(callback) {
   const arEl  = document.getElementById('verse-ar');
@@ -1328,18 +1321,17 @@ function initPWA() {
             if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
               /* نسخة جديدة جاهزة — فعّلها فوراً */
               newWorker.postMessage?.({ type: 'SKIP_WAITING' });
-              showToast('🔄 جارٍ تحديث التطبيق لأحدث نسخة...');
             }
           });
         });
       })
       .catch(() => {});
-    /* عند تفعيل SW جديد، أعد تحميل الصفحة مرة واحدة تلقائياً */
-    let _reloaded = false;
+    /* لا نعيد التحميل قسرًا: كان يقطع القراءة ويمحو ما كُتب في الحقول.
+       أول تثبيت لا يحتاج شيئًا، والتحديث يظهر مع فتح أي صفحة تالية. */
+    let _hadController = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (_reloaded) return;
-      _reloaded = true;
-      window.location.reload();
+      if (_hadController) showToast('✅ وصل تحديث جديد — يظهر عند فتح الصفحة التالية');
+      _hadController = true;
     });
     /* Listen for SW messages */
     navigator.serviceWorker.addEventListener('message', e => {
@@ -2719,7 +2711,7 @@ function toggleNotifDropdown() {
   if (!drop) return;
 
   const isOpen = drop.classList.contains('open');
-  if (isOpen) { drop.classList.remove('open'); return; }
+  if (isOpen) { closeNotifDropdown(); return; }
 
   /* Render content */
   const list = _getNotifs();
@@ -2753,7 +2745,16 @@ function toggleNotifDropdown() {
   }
 
   drop.classList.add('open');
-  setTimeout(() => document.addEventListener('click', _closeNotifOutside, { once: true }), 10);
+  drop.setAttribute('role', 'dialog');
+  drop.setAttribute('aria-label', 'الإشعارات');
+  drop.tabIndex = -1;
+  const bell = document.querySelector('.notif-btn');
+  bell?.setAttribute('aria-expanded', 'true');
+  drop.focus({ preventScroll: true });
+  /* الخروج بـ Tab يغلق اللوحة */
+  drop.onfocusout = e => { if (e.relatedTarget && !drop.contains(e.relatedTarget) && e.relatedTarget !== bell) closeNotifDropdown(); };
+  drop.onkeydown = e => { if (e.key === 'Escape') { e.stopPropagation(); closeNotifDropdown(); } };
+  setTimeout(() => document.addEventListener('click', _closeNotifOutside), 10);
 }
 window.toggleNotifDropdown = toggleNotifDropdown;
 
@@ -2762,7 +2763,13 @@ function _closeNotifOutside(e) {
   if (wrap && !wrap.contains(e.target)) closeNotifDropdown();
 }
 function closeNotifDropdown() {
-  document.getElementById('notif-dropdown')?.classList.remove('open');
+  document.removeEventListener('click', _closeNotifOutside);
+  const drop = document.getElementById('notif-dropdown');
+  if (!drop) return;
+  const bell = document.querySelector('.notif-btn');
+  bell?.setAttribute('aria-expanded', 'false');
+  if (drop.contains(document.activeElement)) bell?.focus({ preventScroll: true });
+  drop.classList.remove('open');
 }
 window.closeNotifDropdown = closeNotifDropdown;
 window.showNotifPanel = toggleNotifDropdown;

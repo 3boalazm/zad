@@ -294,7 +294,7 @@ html[data-theme="dark"] .hs-room,html[data-theme="oled"] .hs-room{background:lin
     }).join('');
     stage().innerHTML =
       '<div class="kx-panel">'
-      + '<div class="kx-bar"><h3>🔤 مواقف الضيافة</h3><span class="kx-pill">' + solvedCount() + ' / ' + SCEN.length + '</span></div>'
+      + '<div class="kx-bar"><h3 aria-level="2">🔤 مواقف الضيافة</h3><span class="kx-pill">' + solvedCount() + ' / ' + SCEN.length + '</span></div>'
       + '<p>لكل موقفٍ <b>قواعدُ ظاهرة</b>. اضغط الأشخاص بالترتيب الذي سترحّب به — ثم شاهد الصالة.</p>'
       + cards + '</div>';
     var bs = stage().querySelectorAll('[data-scen]');
@@ -336,7 +336,7 @@ html[data-theme="dark"] .hs-room,html[data-theme="oled"] .hs-room{background:lin
 
     stage().innerHTML =
       '<div class="kx-panel">'
-      + '<div class="kx-bar"><h3>' + s.em + ' ' + esc(s.title) + '</h3><span class="kx-pill">' + g.order.length + ' / ' + s.guests.length + '</span></div>'
+      + '<div class="kx-bar"><h3 aria-level="2">' + s.em + ' ' + esc(s.title) + '</h3><span class="kx-pill">' + g.order.length + ' / ' + s.guests.length + '</span></div>'
       + '<p>' + esc(s.intro) + '</p>'
       + '<div class="hs-rules">' + rules + '</div>'
       + '<div class="hs-line" id="hs-line">' + line + '</div>'
@@ -397,7 +397,7 @@ html[data-theme="dark"] .hs-room,html[data-theme="oled"] .hs-room{background:lin
     var head = res.ok ? 'أدبٌ قبل الشاي' : 'تعلّمنا قاعدة اليوم';
 
     stage().innerHTML =
-      '<div class="kx-panel"><h3>🏡 ' + esc(s.place) + '</h3>'
+      '<div class="kx-panel"><h3 aria-level="2">🏡 ' + esc(s.place) + '</h3>'
       + '<div class="hs-room"><div class="tray">🫖 ☕ 🍯</div><div class="seats">' + seats + '</div></div>'
       + '<p style="margin:0">' + (res.ok ? 'دخلوا بالترتيب الذي يليق بهم — والسلامُ يبدأ من الباب.' : detail + ' الترتيبُ ليس امتحانًا، لكنه يُرى على الوجوه.') + '</p></div>'
       + '<div class="kx-end"><div class="em">' + em + '</div>'

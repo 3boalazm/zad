@@ -1266,7 +1266,7 @@ html[data-theme="oled"] .stream-error-banner { background: rgba(239,68,68,.12); 
 <!-- ═══════════════ BOTTOM BAR ═══════════════ -->
 <div class="bottom-bar" id="bottom-bar">
   <!-- قبضة السحب -->
-  <div class="bb-handle" id="bb-handle-bar" onclick="togglePlayerExpand()"></div>
+  <div class="bb-handle" id="bb-handle-bar" aria-label="توسيع المشغّل أو تصغيره" onclick="togglePlayerExpand()"></div>
 
   <!-- الـ mini row — دايماً ظاهر، اضغط لفتح التفاصيل -->
   <div class="bb-mini" onclick="togglePlayerExpand()">
@@ -2229,7 +2229,8 @@ document.addEventListener('click', (e) => {
   <script src="js/app.min.js" defer></script>
   <script src="js/pwa-install-fab.min.js" defer></script>
   <script src="animations.min.js" defer></script>
-  <script src="menu.min.js" defer></script>
+  <script src="js/a11y-mode.js" defer></script>
+<script src="menu.min.js" defer></script>
 <script src="command-palette.min.js" defer></script>
 </body>
 </html>

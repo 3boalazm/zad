@@ -72,6 +72,7 @@
     <a href="a11y.html" class="tnav-link" style="background:#171c24;color:#9db8d0;border-color:#262d38"><span class="tnav-ico">♿</span><span>فاحص الوصول</span></a>
   </div>
 </div>
+<main>
 
   <h1>🎨 استوديو الثيمات والزخارف</h1>
   <div class="sub">صمّم ثيماً كاملاً (ألوان + باترن خلفية) بمعاينة حيّة، ثم صدّر كود CSS جاهزاً للصقه في <code>css/style.css</code> كثيم جديد.</div>
@@ -85,10 +86,10 @@
   <div class="card">
     <h2><span>🎨</span> الألوان الأساسية (Brand)</h2>
     <div class="ctrl-grid">
-      <div class="ctrl"><label>اللون العميق (deep)</label><div class="ctrl-row"><input type="color" id="c-deep" value="#0e3b2e"><input type="text" id="t-deep" value="#0e3b2e"></div></div>
-      <div class="ctrl"><label>اللون المتوسط (mid)</label><div class="ctrl-row"><input type="color" id="c-mid" value="#1a5d47"><input type="text" id="t-mid" value="#1a5d47"></div></div>
-      <div class="ctrl"><label>اللون الناعم (soft)</label><div class="ctrl-row"><input type="color" id="c-soft" value="#2a7a5f"><input type="text" id="t-soft" value="#2a7a5f"></div></div>
-      <div class="ctrl"><label>الذهبي (gold)</label><div class="ctrl-row"><input type="color" id="c-gold" value="#c9a14a"><input type="text" id="t-gold" value="#c9a14a"></div></div>
+      <div class="ctrl"><label for="c-deep">اللون العميق (deep)</label><div class="ctrl-row"><input type="color" id="c-deep" value="#0e3b2e"><input type="text" aria-label="اللون العميق (deep)" id="t-deep" value="#0e3b2e"></div></div>
+      <div class="ctrl"><label for="c-mid">اللون المتوسط (mid)</label><div class="ctrl-row"><input type="color" id="c-mid" value="#1a5d47"><input type="text" aria-label="اللون المتوسط (mid)" id="t-mid" value="#1a5d47"></div></div>
+      <div class="ctrl"><label for="c-soft">اللون الناعم (soft)</label><div class="ctrl-row"><input type="color" id="c-soft" value="#2a7a5f"><input type="text" aria-label="اللون الناعم (soft)" id="t-soft" value="#2a7a5f"></div></div>
+      <div class="ctrl"><label for="c-gold">الذهبي (gold)</label><div class="ctrl-row"><input type="color" id="c-gold" value="#c9a14a"><input type="text" aria-label="الذهبي (gold)" id="t-gold" value="#c9a14a"></div></div>
     </div>
     <div class="row">
       <button class="btn btn-2" onclick="autoDerive()">🪄 توليد المشتقات من العميق</button>
@@ -100,10 +101,10 @@
   <div class="card">
     <h2><span>🧱</span> ألوان السطح (تُولّد تلقائياً — عدّلها لو حبيت)</h2>
     <div class="ctrl-grid">
-      <div class="ctrl"><label>الخلفية (bg)</label><div class="ctrl-row"><input type="color" id="c-bg" value="#faf6ec"><input type="text" id="t-bg" value="#faf6ec"></div></div>
-      <div class="ctrl"><label>الكارت (card)</label><div class="ctrl-row"><input type="color" id="c-card" value="#ffffff"><input type="text" id="t-card" value="#ffffff"></div></div>
-      <div class="ctrl"><label>النص (ink)</label><div class="ctrl-row"><input type="color" id="c-ink" value="#10241d"><input type="text" id="t-ink" value="#10241d"></div></div>
-      <div class="ctrl"><label>النص الخافت (muted)</label><div class="ctrl-row"><input type="color" id="c-muted" value="#56635c"><input type="text" id="t-muted" value="#56635c"></div></div>
+      <div class="ctrl"><label for="c-bg">الخلفية (bg)</label><div class="ctrl-row"><input type="color" id="c-bg" value="#faf6ec"><input type="text" aria-label="الخلفية (bg)" id="t-bg" value="#faf6ec"></div></div>
+      <div class="ctrl"><label for="c-card">الكارت (card)</label><div class="ctrl-row"><input type="color" id="c-card" value="#ffffff"><input type="text" aria-label="الكارت (card)" id="t-card" value="#ffffff"></div></div>
+      <div class="ctrl"><label for="c-ink">النص (ink)</label><div class="ctrl-row"><input type="color" id="c-ink" value="#10241d"><input type="text" aria-label="النص (ink)" id="t-ink" value="#10241d"></div></div>
+      <div class="ctrl"><label for="c-muted">النص الخافت (muted)</label><div class="ctrl-row"><input type="color" id="c-muted" value="#56635c"><input type="text" aria-label="النص الخافت (muted)" id="t-muted" value="#56635c"></div></div>
     </div>
     <div class="legend" id="contrast-hint" style="margin-top:12px"></div>
   </div>
@@ -116,9 +117,9 @@
         <div class="pat-grid" id="pattern-grid"></div>
       </div>
       <div style="flex:1;min-width:200px">
-        <div class="ctrl" style="margin-bottom:12px"><label>الكثافة (الحجم)</label><input type="range" id="pat-scale" min="20" max="120" value="60"></div>
-        <div class="ctrl" style="margin-bottom:12px"><label>الشفافية (opacity %)</label><input type="range" id="pat-opacity" min="2" max="40" value="8"></div>
-        <div class="ctrl"><label>لون الباترن</label><div class="ctrl-row"><input type="color" id="c-pattern" value="#c9a14a"><input type="text" id="t-pattern" value="#c9a14a"></div></div>
+        <div class="ctrl" style="margin-bottom:12px"><label for="pat-scale">الكثافة (الحجم)</label><input type="range" id="pat-scale" min="20" max="120" value="60"></div>
+        <div class="ctrl" style="margin-bottom:12px"><label for="pat-opacity">الشفافية (opacity %)</label><input type="range" id="pat-opacity" min="2" max="40" value="8"></div>
+        <div class="ctrl"><label for="c-pattern">لون الباترن</label><div class="ctrl-row"><input type="color" id="c-pattern" value="#c9a14a"><input type="text" aria-label="لون الباترن" id="t-pattern" value="#c9a14a"></div></div>
         <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#aaa;margin-top:12px"><input type="checkbox" id="glass-toggle" style="width:16px;height:16px"> أضف طبقة Glassmorphism للكروت</label>
       </div>
     </div>
@@ -144,14 +145,15 @@
   <div class="card">
     <h2><span>📤</span> تصدير الكود</h2>
     <div class="row" style="margin-bottom:12px">
-      <div class="ctrl" style="flex:1;min-width:160px"><label>اسم الثيم (data-theme)</label><div class="ctrl-row"><input type="text" id="theme-name" value="custom" style="font-family:inherit"></div></div>
+      <div class="ctrl" style="flex:1;min-width:160px"><label for="theme-name">اسم الثيم (data-theme)</label><div class="ctrl-row"><input type="text" id="theme-name" value="custom" style="font-family:inherit"></div></div>
       <button class="btn btn-g" onclick="copyCSS()">📋 نسخ CSS</button>
       <button class="btn btn-2" onclick="downloadCSS()">⬇️ تحميل ملف</button>
     </div>
-    <div class="export-box" id="export-box">—</div>
+    <div class="export-box" id="export-box" tabindex="0" role="region" aria-label="كود الثيم">—</div>
     <div class="legend">الصق هذا في <code>css/style.css</code>. يولّد <code>--brand-*</code> الأساسية + ألوان السطح + الباترن. <b>المشتقات (--green-*/--gold-*) تتبع --brand تلقائياً</b> فلا تحتاج تعديلها.</div>
   </div>
 
+</main>
 <script>
 function hexToRgb(h){h=h.replace('#','');if(h.length===3)h=h.split('').map(function(c){return c+c;}).join('');return{r:parseInt(h.slice(0,2),16),g:parseInt(h.slice(2,4),16),b:parseInt(h.slice(4,6),16)};}
 function rgbToHex(r,g,b){var f=function(n){return Math.max(0,Math.min(255,Math.round(n))).toString(16).padStart(2,'0');};return'#'+f(r)+f(g)+f(b);}
@@ -250,6 +252,8 @@ function buildPatternGrid(){
     div.className='pat-opt'+(key===activePattern?' active':'');
     div.dataset.key=key;
     div.title=PATTERNS[key].name;
+    div.tabIndex=0; div.setAttribute('role','button'); div.setAttribute('aria-label',PATTERNS[key].name); div.setAttribute('aria-pressed',String(key===activePattern));
+    div.onkeydown=function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); this.click(); } };
     div.innerHTML = key==='none'
       ? "<div style='display:flex;align-items:center;justify-content:center;height:100%;color:#666;font-size:11px'>بلا</div>"
       : PATTERNS[key].svg('#c9a14a',60).replace("width='60' height='60'","width='100%' height='100%'");

@@ -1250,7 +1250,7 @@
   /* ── التبويبات: سيجمنت iOS ── */
   '.zst-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:12px 16px 0;padding:4px;' +
   'background:var(--sand,#faf9f6);border:1px solid var(--border,#e5e4de);border-radius:14px}' +
-  '.zst-tab{min-width:0;padding:9px 4px;border-radius:10px;border:none;background:transparent;color:var(--muted,#757570);' +
+  '.zst-tab{min-width:0;padding:9px 4px;border-radius:10px;border:none;background:transparent;color:var(--muted,#5f5f57);' +
   'font-family:\'ThmanyahSans\',\'Tajawal\',sans-serif;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;' +
   'transition:background .18s,color .18s,box-shadow .18s}' +
   '.zst-tab:hover{color:var(--ink,#1a1a18)}' +
@@ -1260,7 +1260,7 @@
   '.zst-body::-webkit-scrollbar{width:6px}' +
   '.zst-body::-webkit-scrollbar-thumb{background:var(--border,#e5e4de);border-radius:99px}' +
   '.zst-row{margin-bottom:14px}' +
-  '.zst-body label{display:block;font-size:11px;font-weight:800;color:var(--muted,#757570);margin-bottom:7px;letter-spacing:.3px}' +
+  '.zst-body label{display:block;font-size:11px;font-weight:800;color:var(--muted,#5f5f57);margin-bottom:7px;letter-spacing:.3px}' +
   '.zst-chips{display:flex;flex-wrap:wrap;gap:7px}' +
   '.zst-chip{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:11px;' +
   'border:1px solid var(--border,#e5e4de);background:var(--card,#fff);color:var(--ink,#1a1a18);font-family:inherit;' +
@@ -1283,7 +1283,7 @@
   'transition:border-color .16s,box-shadow .16s,transform .15s}' +
   '.zst-pat:active{transform:scale(.97)}' +
   '.zst-pat canvas{display:block;width:100%;height:auto;border-radius:7px;background:var(--sand,#faf9f6)}' +
-  '.zst-pat span{font-size:9px;font-weight:800;line-height:1.45;text-align:center;color:var(--muted,#757570);' +
+  '.zst-pat span{font-size:9px;font-weight:800;line-height:1.45;text-align:center;color:var(--muted,#5f5f57);' +
   'white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
   '.zst-pat.on{border-color:var(--gold,#c9a14a);box-shadow:0 0 0 3px rgba(201,161,74,.16)}' +
   '.zst-pat.on span{color:var(--green-deep,#0e3b2e)}' +
@@ -1291,7 +1291,7 @@
   '.zst-field{width:100%;min-width:0;padding:10px 12px;border-radius:11px;border:1px solid var(--border,#e5e4de);' +
   'background:var(--card,#fff);color:var(--ink,#1a1a18);font-family:inherit;font-size:13px;box-sizing:border-box;' +
   'transition:border-color .16s,box-shadow .16s}' +
-  '.zst-field::placeholder{color:var(--muted,#757570);opacity:.8}' +
+  '.zst-field::placeholder{color:var(--muted,#5f5f57);opacity:.8}' +
   '.zst-field:focus{outline:none;border-color:var(--gold,#c9a14a);box-shadow:0 0 0 3px rgba(201,161,74,.16)}' +
   '.zst-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}' +
   '.zst-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;' +
@@ -1308,7 +1308,7 @@
   '.zst-av{width:36px;height:36px;border-radius:11px;border:1px solid var(--border,#e5e4de);background:var(--sand,#faf9f6);' +
   'color:var(--ink,#1a1a18);cursor:pointer;font-size:18px;line-height:1;transition:border-color .16s,box-shadow .16s,background .16s}' +
   '.zst-av.on{border-color:var(--gold,#c9a14a);background:var(--gold-pale,#fdf5e0);box-shadow:0 0 0 3px rgba(201,161,74,.16)}' +
-  '.zst-note{font-size:11px;color:var(--muted,#757570);line-height:1.7;margin-top:6px}' +
+  '.zst-note{font-size:11px;color:var(--muted,#5f5f57);line-height:1.7;margin-top:6px}' +
   /* ── شريط الإجراءات: شبكة ٤ خلايا لا تتزاحم ── */
   '.zst-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px 16px;' +
   'padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--border,#e5e4de);background:var(--card,#fff)}' +
@@ -1490,6 +1490,7 @@
       var b = el('button', 'zst-sw2' + (prefs[key] ? ' on' : ''));
       b.type = 'button';
       b.setAttribute('aria-pressed', prefs[key] ? 'true' : 'false');
+      b.setAttribute('aria-label', label);
       b.onclick = function () {
         prefs[key] = !prefs[key];
         b.classList.toggle('on', prefs[key]);
@@ -1524,6 +1525,7 @@
         range.type = 'range'; range.min = '70'; range.max = '135'; range.step = '5';
         range.value = String(Math.round(prefs.size * 100));
         range.className = 'zst-range';
+        range.setAttribute('aria-label', 'حجم الخط');
         range.oninput = function () {
           prefs.size = Number(range.value) / 100;
           sizeLabel.textContent = 'حجم الخط · ' + range.value + '%';
@@ -1607,6 +1609,7 @@
         sr.type = 'range'; sr.min = '0'; sr.max = '90'; sr.step = '5';
         sr.value = String(identity.scrim);
         sr.className = 'zst-range';
+        sr.setAttribute('aria-label', 'تعتيم الصورة');
         sr.oninput = function () {
           identity.scrim = Number(sr.value);
           scrimLabel.textContent = 'تعتيم الصورة · ' + sr.value + '%';

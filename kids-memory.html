@@ -215,7 +215,7 @@ html[data-theme="dark"] .mm-end h2,html[data-theme="oled"] .mm-end h2{color:var(
   function themeView(){
     g = null;
     stage.innerHTML =
-      '<div class="mm-panel"><h3>🏛️ اختَر قصرك</h3>'
+      '<div class="mm-panel"><h3 aria-level="2">🏛️ اختَر قصرك</h3>'
       + '<p>القصرُ الذي تعرفه أفضل من غيره يُثبّت الذكريات أقوى. اختَر، وستتغيّر الغرفُ كلها.</p>'
       + '<div class="mm-themes">' + THEMES.map(function(t,i){
           var best = prog.best['1'] ? ' · أفضل نتيجة: ' + prog.best['1'] + '/4' : '';
@@ -284,7 +284,7 @@ html[data-theme="dark"] .mm-end h2,html[data-theme="oled"] .mm-end h2{color:var(
     stage.innerHTML =
       '<div class="mm-panel">'
       + '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">'
-      + '<h3 style="margin:0">🏛️ ' + esc(t.name) + ' — المرحلة ' + (g.level+1) + '</h3>'
+      + '<h3 aria-level="2" style="margin:0">🏛️ ' + esc(t.name) + ' — المرحلة ' + (g.level+1) + '</h3>'
       + '<span style="font-size:11.5px;font-weight:900;background:var(--sand);border:1px solid var(--border);border-radius:999px;padding:4px 10px;color:var(--muted)">' + done + ' / ' + total + '</span></div>'
       + (cur
           ? '<div class="mm-item"><span class="big">' + cur.em + '</span><b>' + esc(cur.n) + '</b>'
@@ -322,7 +322,7 @@ html[data-theme="dark"] .mm-end h2,html[data-theme="oled"] .mm-end h2{color:var(
     stage.innerHTML =
       '<div class="mm-panel" style="text-align:center">'
       + '<div style="font-size:52px;margin-bottom:6px">🧠</div>'
-      + '<h3 style="text-align:center">انتهى الترتيب</h3>'
+      + '<h3 aria-level="2" style="text-align:center">انتهى الترتيب</h3>'
       + '<p style="text-align:center">خذ نفسًا… ولا تنظر إلى الأعلى. سنسألك: هذا الشيء، في أيِّ غرفةٍ وضعتَه؟</p>'
       + '<div style="font-size:12px;color:var(--muted);font-weight:800">' + g.order.map(function(x){ return x.em; }).join(' ') + '</div>'
       + '<button class="mm-btn" id="mm-start">أنا جاهز ←</button>'
@@ -345,7 +345,7 @@ html[data-theme="dark"] .mm-end h2,html[data-theme="oled"] .mm-end h2{color:var(
     stage.innerHTML =
       '<div class="mm-panel">'
       + '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px">'
-      + '<h3 style="margin:0">🔎 تذكّر</h3>'
+      + '<h3 aria-level="2" style="margin:0">🔎 تذكّر</h3>'
       + '<span style="font-size:11.5px;font-weight:900;background:var(--sand);border:1px solid var(--border);border-radius:999px;padding:4px 10px;color:var(--muted)">سؤال ' + (g.qIndex+1) + ' من ' + g.order.length + '</span></div>'
       + '<div class="mm-item"><span class="big">' + ask.em + '</span><b>' + esc(ask.n) + '</b><small>في أيِّ غرفةٍ وضعتَه؟</small></div>'
       + '<div class="mm-rooms" id="mm-rooms">' + rooms + '</div>'

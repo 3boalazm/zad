@@ -264,12 +264,7 @@ function enhanceAccessibility() {
   }
 
   /* ── 3.3 Landmarks — أدوار ARIA للمناطق ────────────────────────────── */
-  const sidebar = document.querySelector('.sidebar');
-  if (sidebar && !sidebar.getAttribute('role')) {
-    sidebar.setAttribute('role', 'navigation');
-    sidebar.setAttribute('aria-label', 'القائمة الرئيسية');
-  }
-
+  /* القائمة الجانبية <aside> وبداخلها <nav> مسمّى، فلا تُعلن مرتين */
   const main = document.querySelector('.main');
   if (main && !main.getAttribute('role')) {
     main.setAttribute('role', 'main');

@@ -118,7 +118,7 @@
     var isEnd = !text || pos <= 0;
     if (state.edition !== 'shamarly') span.textContent = glyph;
     else span.textContent = pos === 0 ? '۝' + AR(a) : text;
-    span.setAttribute('aria-label', isEnd ? 'آية ' + a : text);
+    if (!isEnd) span._text = text;
     if (!isEnd) { span.dataset.w = pos; }
     if (state.colors) {
       var row = topicRows(s, a)[0];
@@ -177,6 +177,7 @@
         header();
         markPlaying();
         hifz.paint();
+        readList();
         persist();
         /* نجهّز الصفحة التالية في الخلفية. */
         if (n < PAGES[ed]) {
@@ -188,6 +189,8 @@
         if (ticket !== drawn) return;
         box.className = 'page';
         box.textContent = 'تعذّر تحميل الصفحة. تأكّد من الاتصال ثم أعد المحاولة.';
+        $('ayat').replaceChildren();
+        $('sr-status').textContent = box.textContent;
       });
   }
 
@@ -224,6 +227,40 @@
     $('t-info').textContent = 'الجزء ' + AR(juzOf(first[0], first[1])) + ' · صفحة ' + AR(state.page[state.edition]);
     $('page-no').value = state.page[state.edition];
     $('page-no').max = PAGES[state.edition];
+    $('sr-status').textContent = 'صفحة ' + AR(state.page[state.edition]) + '، ' + $('t-surah').textContent;
+  }
+
+  /* نص الصفحة لقارئ الشاشة ولوحة المفاتيح: زر لكل آية يفتح قائمتها.
+     كلمات الصفحة المرسومة رموز داخل الخط، فلا تُقرأ. */
+  function ayahSpans(s, a) {
+    return view.words.filter(function (el) { return +el.dataset.s === s && +el.dataset.a === a; });
+  }
+  function ayahText(s, a) {
+    var hidden = false;
+    var text = ayahSpans(s, a).filter(function (el) {
+      if (!el._text) return false;
+      if (!el.classList.contains('hidden-word')) return true;
+      hidden = true;
+      return false;
+    }).map(function (el) { return el._text; }).join(' ');
+    return (text + (hidden ? ' … (نص مخفي)' : '') + ' ﴿' + AR(a) + '﴾').trim();
+  }
+  function readList() {
+    var nodes = [], last = 0;
+    view.ayat.forEach(function (x) {
+      if (x[0] !== last) { last = x[0]; nodes.push(h('h2', '', 'سورة ' + surahName(last))); }
+      var b = h('button', '', ayahText(x[0], x[1]));
+      b.type = 'button';
+      b.lang = 'ar';
+      b.dataset.s = x[0];
+      b.dataset.a = x[1];
+      nodes.push(b);
+    });
+    $('ayat').replaceChildren.apply($('ayat'), nodes);
+  }
+  function openAyah(s, a) {
+    if (tm || hifz.peek(s, a)) return;
+    ayahSheet(s, a);
   }
 
   function go(n, keepModes) {
@@ -718,10 +755,31 @@
   /* ── الأحداث ──────────────────────────────────────────────────────── */
   $('page').addEventListener('click', function (e) {
     var el = e.target.closest('.w');
-    if (!el || tm) return;
-    if (hifz.peek(+el.dataset.s, +el.dataset.a)) return;
-    ayahSheet(+el.dataset.s, +el.dataset.a);
+    if (el) openAyah(+el.dataset.s, +el.dataset.a);
   });
+  $('ayat').addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (b) openAyah(+b.dataset.s, +b.dataset.a);
+  });
+  function markFocus() {
+    var b = $('ayat').contains(document.activeElement) && document.activeElement;
+    var on = b && b.dataset.a ? ayahSpans(+b.dataset.s, +b.dataset.a) : [];
+    view.words.forEach(function (el) { el.classList.toggle('kbd', on.indexOf(el) >= 0); });
+    if (on.length) on[0].scrollIntoView({ block: 'nearest' });
+  }
+  $('ayat').addEventListener('focusin', markFocus);
+  $('ayat').addEventListener('focusout', function () { setTimeout(markFocus, 0); });
+  /* التسميع والحفظ يخفيان الكلمات ويكشفانها بالكلاس: حدّث النص المقروء معهما. */
+  var readTimer = 0;
+  new MutationObserver(function () {
+    clearTimeout(readTimer);
+    readTimer = setTimeout(function () {
+      Array.prototype.forEach.call($('ayat').querySelectorAll('button'), function (b) {
+        var t = ayahText(+b.dataset.s, +b.dataset.a);
+        if (b.textContent !== t) b.textContent = t;
+      });
+    }, 150);
+  }).observe($('page'), { subtree: true, attributes: true, attributeFilter: ['class'] });
   $('btn-index').addEventListener('click', function () { if (index) indexSheet(); });
   $('btn-prev').addEventListener('click', function () { go(state.page[state.edition] - 1); });
   $('btn-next').addEventListener('click', function () { go(state.page[state.edition] + 1); });

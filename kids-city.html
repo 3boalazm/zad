@@ -266,7 +266,7 @@ html[data-theme="dark"] .ct-end h2,html[data-theme="oled"] .ct-end h2{color:var(
     st = { water:2, food:2, shade:2, round:1, left:PER_ROUND, alloc:{water:0,food:0,shade:0} };
     renderAll();
     stage.innerHTML =
-      '<div class="ct-panel"><div class="ct-head"><h3>🎯 كيف تُوزّع نقاطك؟</h3></div>'
+      '<div class="ct-panel"><div class="ct-head"><h3 aria-level="2">🎯 كيف تُوزّع نقاطك؟</h3></div>'
       + '<p style="font-size:13px;line-height:2;color:var(--ink);margin:0 0 8px">في كل جولةٍ <b>٤ نقاط</b>. اضغط على العنصر لتضيف له نقطة، وسترى المدينةَ تتغيّر أمامك. حين تفرغ النقاط، أنهِ الجولة… وانتظر الحدث.</p>'
       + '<p class="ct-note">لا تحاول إرضاءَ الثلاثة دائمًا — المستحيل هو ما يجعل القرارَ قرارًا.</p>'
       + '<button class="ct-btn" id="ct-start">ابدأ الجولة الأولى ←</button></div>';
@@ -342,7 +342,7 @@ html[data-theme="dark"] .ct-end h2,html[data-theme="oled"] .ct-end h2{color:var(
 
     stage.innerHTML =
       '<div class="ct-panel">'
-      + '<div class="ct-head"><h3>🎯 الجولة ' + st.round + ' — وزّع ' + PER_ROUND + ' نقاط</h3>'
+      + '<div class="ct-head"><h3 aria-level="2">🎯 الجولة ' + st.round + ' — وزّع ' + PER_ROUND + ' نقاط</h3>'
       + '<span class="ct-left' + (st.left === 0 ? ' zero' : '') + '">بقي ' + st.left + '</span></div>'
       + '<div class="ct-alloc">' + cards + '</div>'
       + '<div class="ct-row">'
@@ -387,7 +387,7 @@ html[data-theme="dark"] .ct-end h2,html[data-theme="oled"] .ct-end h2{color:var(
     if (ev.type === 'choice'){
       stage.innerHTML =
         '<div class="ct-event"><div class="kick">' + esc(ev.kick) + '</div>'
-        + '<h3>' + esc(ev.title) + '</h3><p>' + esc(ev.text) + '</p>'
+        + '<h3 aria-level="2">' + esc(ev.title) + '</h3><p>' + esc(ev.text) + '</p>'
         + ev.options.map(function(o,i){
             return '<button type="button" class="ct-btn" data-opt="' + i + '" style="margin-top:9px">' + esc(o.t) + '</button>';
           }).join('')
@@ -408,7 +408,7 @@ html[data-theme="dark"] .ct-end h2,html[data-theme="oled"] .ct-end h2{color:var(
     applyEff(ev.eff);
     stage.innerHTML =
       '<div class="ct-event"><div class="kick">' + esc(ev.kick) + '</div>'
-      + '<h3>' + esc(ev.title) + '</h3><p>' + esc(ev.text) + '</p>'
+      + '<h3 aria-level="2">' + esc(ev.title) + '</h3><p>' + esc(ev.text) + '</p>'
       + '<div style="font-size:12.5px;font-weight:900;color:#c0392b">' + effText(ev.eff) + '</div>'
       + '<button class="ct-btn" id="ct-next">' + (st.round >= ROUNDS ? 'إلى النتيجة ←' : 'الجولة التالية ←') + '</button></div>';
     renderAll();
@@ -419,7 +419,7 @@ html[data-theme="dark"] .ct-end h2,html[data-theme="oled"] .ct-end h2{color:var(
     renderAll();
     stage.innerHTML =
       '<div class="ct-event"><div class="kick">ما حدث</div>'
-      + '<h3>' + esc(says) + '</h3>'
+      + '<h3 aria-level="2">' + esc(says) + '</h3>'
       + '<div style="font-size:12.5px;font-weight:800;color:var(--muted);margin-bottom:6px">' + effText(lastEff) + '</div>'
       + '<button class="ct-btn" id="ct-next">' + (st.round >= ROUNDS ? 'إلى النتيجة ←' : 'الجولة التالية ←') + '</button></div>';
     $('ct-next').addEventListener('click', nextRound);
@@ -501,7 +501,7 @@ html[data-theme="dark"] .ct-end h2,html[data-theme="oled"] .ct-end h2{color:var(
   function endingsView(){
     var keys = ['perfect','strong','steady','water','food','shade','learn'];
     stage.innerHTML =
-      '<div class="ct-panel"><div class="ct-head"><h3>📜 النهايات السبع</h3>'
+      '<div class="ct-panel"><div class="ct-head"><h3 aria-level="2">📜 النهايات السبع</h3>'
       + '<span class="ct-left">' + Object.keys(prog.endings).length + ' / 7</span></div>'
       + '<div style="display:grid;gap:8px">'
       + keys.map(function(k){

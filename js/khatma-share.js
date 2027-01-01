@@ -133,7 +133,7 @@
       el.innerHTML =
         '<div class="kh-h">👨‍👩‍👧 <b>الختمة العائلية</b><span class="p">' + (doneCount ? ar(doneCount) + ' / ' + ar(s.members.length) : ar(count) + ' أفراد') + '</span></div>'
         + '<div class="kh-sub">وزّع ٦٠٤ صفحة على من في مجموعتك — كل واحد يقرأ جزأه ويرجع يعلّم «تم». بلا شبكة اجتماعية، بلا حساب.</div>'
-        + '<div class="kh-row"><span class="lb">عدد الأفراد</span><input id="kh-count" type="number" min="1" max="60" value="' + count + '">'
+        + '<div class="kh-row"><span class="lb">عدد الأفراد</span><input id="kh-count" aria-label="عدد الأفراد" type="number" min="1" max="60" value="' + count + '">'
         + (o.withGroup ? '<button class="kh-btn" id="kh-pull">↧ من مجموعتي</button>' : '')
         + '<button class="kh-btn" id="kh-shuffle">⇄ إعادة التوزيع</button>'
         + '<button class="kh-btn primary" id="kh-share">📤 شارك الخطة</button></div>'

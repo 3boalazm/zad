@@ -364,7 +364,8 @@
   .zad-tkbr-fab:hover{transform:scale(1.08) translateY(-2px);box-shadow:0 12px 30px -4px rgba(14,59,46,.6),0 0 0 5px rgba(201,161,74,.25)}
   .zad-tkbr-fab:active{transform:scale(.94)}
   .zad-tkbr-fab .zt-ico{font-size:24px;line-height:1}
-  .zad-tkbr-fab .zt-n{position:absolute;top:-4px;right:-4px;background:linear-gradient(135deg,#e6c97a,#c9a14a);color:#0e3b2e;border-radius:99px;padding:1px 7px;font-size:11px;font-weight:900;min-width:20px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.25);border:2px solid var(--bg-soft,#faf6ec)}
+  .zad-tkbr-fab .zt-n::before{content:attr(data-n)}
+.zad-tkbr-fab .zt-n{position:absolute;top:-4px;right:-4px;background:linear-gradient(135deg,#e6c97a,#c9a14a);color:#0e3b2e;border-radius:99px;padding:1px 7px;font-size:11px;font-weight:900;min-width:20px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.25);border:2px solid var(--bg-soft,#faf6ec)}
   html[data-theme="dark"] .zad-tkbr-fab,html[data-theme="oled"] .zad-tkbr-fab{background:linear-gradient(135deg,var(--sys-green,#4dd862),#2a7a5f)}
   html[data-theme="dark"] .zad-tkbr-fab .zt-ico,html[data-theme="oled"] .zad-tkbr-fab .zt-ico{filter:none}
   @keyframes fabPulse{0%,100%{box-shadow:0 8px 24px -4px rgba(14,59,46,.5),0 0 0 4px rgba(201,161,74,.18)}50%{box-shadow:0 8px 28px -4px rgba(14,59,46,.6),0 0 0 7px rgba(201,161,74,.10)}}
@@ -991,9 +992,26 @@
     btn.className = 'zad-tkbr-fab';
     btn.id = 'zad-tkbr-fab';
     btn.setAttribute('aria-label', 'التكبير السريع');
-    btn.innerHTML = `<span class="zt-ico" aria-hidden="true">📿</span><span class="zt-n" id="zad-tkbr-badge" aria-hidden="true">${total}</span>`;
+    btn.innerHTML = `<span class="zt-ico" aria-hidden="true">📿</span><span class="zt-n" id="zad-tkbr-badge" aria-hidden="true" data-n="${total}"></span>`;
     btn.onclick = openTakbeerPop;
     document.body.appendChild(btn);
+    hideFabsOnScroll();
+  }
+
+  /* الأزرار العائمة تبتعد أثناء النزول في الصفحة حتى لا تغطي المحتوى، وتعود مع أول صعود */
+  function hideFabsOnScroll() {
+    const st = document.createElement('style');
+    st.textContent = '@media(max-width:1020px){.zad-tkbr-fab,#zad-cmd-fab{transition:transform .25s,opacity .25s!important}'
+      + '.zad-fabs-away .zad-tkbr-fab:not(:focus-visible),.zad-fabs-away #zad-cmd-fab:not(:focus-visible){transform:translateX(-96px)!important;opacity:0!important;pointer-events:none}}'
+      + '@media(prefers-reduced-motion:reduce){.zad-tkbr-fab,#zad-cmd-fab{transition:none!important}}';
+    document.head.appendChild(st);
+    let last = window.scrollY;
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY;
+      if (Math.abs(y - last) < 12) return;
+      document.documentElement.classList.toggle('zad-fabs-away', y > last && y > 80);
+      last = y;
+    }, { passive: true });
   }
 
   function ensurePopup() {
@@ -1002,12 +1020,12 @@
     pop = document.createElement('div');
     pop.id = 'zad-tkbr-pop';
     pop.className = 'zad-tkbr-pop';
-    pop.innerHTML = `<div class="zt-card" role="dialog" aria-modal="true">
+    pop.innerHTML = `<div class="zt-card" role="dialog" aria-modal="true" aria-label="التكبير السريع">
       <button class="zt-close" aria-label="إغلاق">✕</button>
       <div class="zt-tabs" id="zt-tabs"></div>
       <div class="zt-phrase" id="zt-phrase"></div>
-      <div class="zt-ring-wrap" id="zt-ring-wrap">
-        <svg width="200" height="200" viewBox="0 0 200 200">
+      <div class="zt-ring-wrap" id="zt-ring-wrap" role="button" tabindex="0" aria-label="اضغط للتسبيح">
+        <svg width="200" height="200" viewBox="0 0 200 200" aria-hidden="true">
           <circle cx="100" cy="100" r="90" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="10"/>
           <circle id="zt-ring" cx="100" cy="100" r="90" fill="none" stroke="#e6c97a" stroke-width="10" stroke-linecap="round" stroke-dasharray="565.5" stroke-dashoffset="565.5"/>
         </svg>
@@ -1038,9 +1056,20 @@
     pop.querySelector('.zt-close').onclick = closeTakbeerPop;
     pop.onclick = e => { if (e.target === pop) closeTakbeerPop(); };
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && pop.classList.contains('open')) closeTakbeerPop();
+      if (!pop.classList.contains('open')) return;
+      if (e.key === 'Escape') { closeTakbeerPop(); return; }
+      if (e.key !== 'Tab') return;
+      const items = [...pop.querySelectorAll('button,[tabindex="0"]')];
+      const first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      else if (!pop.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
     });
-    pop.querySelector('#zt-ring-wrap').onclick = doTakbeer;
+    const ringWrap = pop.querySelector('#zt-ring-wrap');
+    ringWrap.onclick = doTakbeer;
+    ringWrap.onkeydown = e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!e.repeat) doTakbeer(); }
+    };
     pop.querySelector('#zt-reset').onclick = () => { _qCount = 0; refreshPop(); };
     pop.querySelector('#zt-full').onclick = () => location.href = 'takbeer.html';
     return pop;
@@ -1072,7 +1101,7 @@
     }
     refreshPop();
     const badge = document.getElementById('zad-tkbr-badge');
-    if (badge) badge.textContent = s.takbeer.total;
+    if (badge) badge.dataset.n = s.takbeer.total;
   }
 
   function openTakbeerPop() {

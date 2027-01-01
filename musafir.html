@@ -30,6 +30,7 @@ h1,h2,h3,.page-title,.brand-name{font-family:'ThmanyahSans','IBM Plex Sans Arabi
 html[data-theme="dark"] .ms-verdict b,html[data-theme="oled"] .ms-verdict b{color:var(--sys-green)}
 .ms-verdict small{font-size:11.5px;color:var(--muted);line-height:1.8;display:block}
 .ms-verdict.no b{color:#8f3a27}
+html:is([data-theme="dark"],[data-theme="oled"]) .ms-verdict.no b{color:#ff9a80}
 html[data-theme="dark"] .ms-verdict.no b,html[data-theme="oled"] .ms-verdict.no b{color:#ff9a80}
 .ms-verdict.jam{border-color:rgba(201,161,74,.5);background:rgba(201,161,74,.08)}
 .ms-toggles{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
@@ -92,15 +93,15 @@ html[data-theme="dark"] .ms-chip.on,html[data-theme="oled"] .ms-chip.on{backgrou
       <section class="fq-sec" id="tool">
         <h2>أداة: ما حكم صلاتي الآن؟</h2>
         <div class="ms-form">
-          <div><label>مسافة السفر (كم)</label><input type="number" id="ms-dist" min="0" step="1" placeholder="مثال: 320" value="320"></div>
-          <div><label>عدد أيام الإقامة في الوجهة</label><input type="number" id="ms-days" min="0" step="1" placeholder="مثال: 3" value="3"></div>
-          <div><label>المذهب (مدة القصر)</label>
+          <div><label for="ms-dist">مسافة السفر (كم)</label><input type="number" id="ms-dist" min="0" step="1" placeholder="مثال: 320" value="320"></div>
+          <div><label for="ms-days">عدد أيام الإقامة في الوجهة</label><input type="number" id="ms-days" min="0" step="1" placeholder="مثال: 3" value="3"></div>
+          <div><label for="ms-mad">المذهب (مدة القصر)</label>
             <select id="ms-mad">
               <option value="4">الجمهور: ٤ أيام أو أقل</option>
               <option value="15">الحنفي: ١٥ يومًا أو أقل</option>
             </select>
           </div>
-          <div><label>هل خرجت من عمران بلدك؟</label>
+          <div><label for="ms-out">هل خرجت من عمران بلدك؟</label>
             <select id="ms-out"><option value="1">نعم</option><option value="0">لا، ما زلت داخلها</option></select>
           </div>
         </div>

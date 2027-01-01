@@ -486,6 +486,7 @@
     + '.nl-btn{border:1.5px solid var(--border);background:var(--sand);color:var(--ink);border-radius:10px;padding:8px 13px;font-family:inherit;font-size:11.5px;font-weight:800;cursor:pointer}'
     + '.nl-btn:hover{border-color:var(--green-soft)}'
     + '.nl-btn.danger{color:#8f3a27;border-color:rgba(168,68,47,.28)}'
+    + 'html[data-theme="dark"] .nl-btn.danger,html[data-theme="oled"] .nl-btn.danger{color:#ff9a80}'
     + '.nl-note{font-size:11px;color:var(--muted);line-height:1.8;margin-top:10px}';
 
   function injectCSS() {

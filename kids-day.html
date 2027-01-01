@@ -236,10 +236,10 @@ html[data-theme="dark"] .kx-end .moral,html[data-theme="oled"] .kx-end .moral{co
     }).join('');
     stage().innerHTML =
       '<div class="kx-panel">'
-      + '<div class="kx-bar"><h3>🕰️ أيامك</h3><span class="kx-pill">' + discovered() + ' / ٧ نهايات</span></div>'
+      + '<div class="kx-bar"><h3 aria-level="2">🕰️ أيامك</h3><span class="kx-pill">' + discovered() + ' / ٧ نهايات</span></div>'
       + '<p>عندك <b>' + HOURS + ' ساعات</b> فقط. لا تتوسّع ولا تتكرّر. وزّعها كما تريد — ثم شاهد يومك.</p>'
       + cards + '</div>'
-      + '<div class="kx-panel"><h3>🧭 كيف تُحسب النهاية؟</h3>'
+      + '<div class="kx-panel"><h3 aria-level="2">🧭 كيف تُحسب النهاية؟</h3>'
       + '<p>لا بالمتوسط — بل بـ<b>أضعف حصة</b>. يومٌ فيه صلاةٌ كثيرة ولعبٌ صفر ليس يومًا ناجحًا.</p></div>';
     var bs = stage().querySelectorAll('[data-type]');
     for (var i=0;i<bs.length;i++){
@@ -280,7 +280,7 @@ html[data-theme="dark"] .kx-end .moral,html[data-theme="oled"] .kx-end .moral{co
 
     stage().innerHTML =
       '<div class="kx-panel">'
-      + '<div class="kx-bar"><h3>' + t.em + ' ' + esc(t.title) + '</h3><span class="kx-pill">' + esc(t.place) + '</span></div>'
+      + '<div class="kx-bar"><h3 aria-level="2">' + t.em + ' ' + esc(t.title) + '</h3><span class="kx-pill">' + esc(t.place) + '</span></div>'
       + '<p>' + esc(t.intro) + '</p>'
       + '<div class="dy-clock">' + t.anchors.map(function(a){ return '<span>' + esc(a) + '</span>'; }).join('') + '</div>'
       + '<div class="dy-strip" id="dy-strip">' + strip + '</div>'
@@ -341,7 +341,7 @@ html[data-theme="dark"] .kx-end .moral,html[data-theme="oled"] .kx-end .moral{co
     }).join('');
 
     stage().innerHTML =
-      '<div class="kx-panel"><h3>🌅 ' + esc(g.t.place) + '</h3>'
+      '<div class="kx-panel"><h3 aria-level="2">🌅 ' + esc(g.t.place) + '</h3>'
       + '<div style="display:flex;justify-content:center;gap:6px;flex-wrap:wrap;padding:10px 0">' + scene + '</div>'
       + '<div class="dy-strip">' + (function(){
           var seq = [];

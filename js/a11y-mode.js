@@ -137,3 +137,107 @@
     reset: function () { try { localStorage.removeItem(KEY); } catch (e) {} apply({}); }
   };
 })(typeof window !== 'undefined' ? window : this);
+
+/* ══════════════════════════════════════════════════════════════════════════
+   وصول لوحة المفاتيح وقارئ الشاشة للبطاقات التي تعمل بالضغط
+   ──────────────────────────────────────────────────────────────────────────
+   كل عنصر غير تفاعلي عليه onclick يصير زرًّا: يستقبل Tab، ويعمل بـ Enter والمسافة،
+   وتُعلن حالته (مفتوح/مغلق، تم/لم يتم). يشمل ما يُرسم لاحقًا بالجافاسكربت.
+   ══════════════════════════════════════════════════════════════════════════ */
+(function (g) {
+  'use strict';
+  if (typeof document === 'undefined' || g.__zadClickA11y) return;
+  g.__zadClickA11y = true;
+
+  var SEL = ':is(div,li,span,section,article,p,img,tr)[onclick],.story-dot,.bonus-check';
+  var SKIP = /overlay|backdrop|modal/i;
+  var INNER = 'a[href],button,input,select,textarea,summary,[tabindex]';
+  var TOGGLES = '.af-tl-task,.bonus-check,.day-card,.hajj-step,.act-card,.ramadan-wird-item,.cl-item,.charity-card,'
+    + '.hifz-surah,.phrase-tab,.plan-card,.story-dot,.khatma-plan-card,.ihram-card,.pf-av-opt';
+  var ON = /(^|\s)(done|active|memorized|selected|sel)(\s|$)/;
+  /* رأس القسم ← العنصر الذي يحمل الكلاس open */
+  var CARDS = { 'du-card-head': '.du-card', 'nw-card-head': '.nw-card', 'accord-header': '.accord-item', 'hasn-ch-header': '.hasn-chapter' };
+  var PANELS = '.af-tl-header,.adhkar-menu-card,.fiqh-item';
+
+  function panelOpen(el) {
+    for (var c in CARDS) if (el.classList.contains(c)) { var card = el.closest(CARDS[c]); return !!card && card.classList.contains('open'); }
+    if (!el.matches(PANELS)) return null;
+    var id = (el.getAttribute('onclick') || '').match(/\(['"]?([^'")]+)/);
+    var p = id && (document.getElementById('body-' + id[1]) || document.getElementById('fa-' + id[1]));
+    if (!p) return null;
+    return p.classList.contains('open') || p.style.display === 'block';
+  }
+  function state(el) {
+    var open = panelOpen(el);
+    if (open !== null) el.setAttribute('aria-expanded', String(open));
+    else if (el.matches(TOGGLES)) el.setAttribute('aria-pressed', String(ON.test(el.className)));
+  }
+  /* بطاقة بداخلها أزرار: رأسها هو الزر، والضغطة تصعد إليها */
+  var HEADS = { 'duaa-cat': '.dc-title', 'hasn-chapter': '.hasn-ch-header', 'asma-card': '.asma-card-ar', 'asma-hero': '.asma-hero-name' };
+  function upgrade(el) {
+    for (var k in HEADS) if (el.classList.contains(k)) { el = el.querySelector(HEADS[k]); break; }
+    if (!el) return;
+    if (el.hasAttribute('data-zad-kbd') || el.hasAttribute('tabindex') || el.matches('.check[data-key]')) return;
+    var code = el.getAttribute('onclick') || '';
+    if (SKIP.test(el.id + ' ' + el.className) || /^\s*event\.stopPropagation\(\);?\s*$/.test(code)) return;
+    if (el.querySelector(INNER)) return;
+    el.setAttribute('data-zad-kbd', '');
+    el.tabIndex = 0;
+    if (!el.hasAttribute('role')) el.setAttribute('role', 'button');
+    state(el);
+  }
+  function scan(root) {
+    if (root.nodeType !== 1) return;
+    if (root.matches(SEL)) upgrade(root);
+    root.querySelectorAll(SEL).forEach(upgrade);
+  }
+  function syncAll() { document.querySelectorAll('[data-zad-kbd]').forEach(state); }
+
+  document.addEventListener('keydown', function (e) {
+    var el = e.target;
+    if ((e.key !== 'Enter' && e.key !== ' ') || e.defaultPrevented || !el.hasAttribute || !el.hasAttribute('data-zad-kbd')) return;
+    e.preventDefault();
+    if (e.repeat) return;
+    var code = el.getAttribute('onclick');
+    el.click();
+    /* بعض الصفحات تعيد رسم القائمة كلها بعد الضغط — أعد التركيز للعنصر نفسه */
+    if (code) setTimeout(function () {
+      if (el.isConnected || document.activeElement !== document.body) return;
+      var again = document.querySelector('[onclick="' + CSS.escape(code) + '"]');
+      if (again) { upgrade(again); again.focus({ preventScroll: true }); }
+    }, 30);
+  });
+  document.addEventListener('click', function () { setTimeout(syncAll, 30); setTimeout(syncAll, 500); });
+
+  var st = document.createElement('style');
+  st.textContent = '[data-zad-kbd]:focus-visible{outline:3px solid var(--gold,#c9a14a);outline-offset:2px}'
+    + ':is(input,select,textarea):focus-visible{outline:2px solid var(--gold-dark,#8a6822)!important;outline-offset:1px}';
+  document.head.appendChild(st);
+
+  function start() {
+    scan(document.body);
+    var pending = [];
+    new MutationObserver(function (list) {
+      list.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) pending.push(n); }); });
+      if (!pending.length) return;
+      var nodes = pending; pending = [];
+      setTimeout(function () { nodes.forEach(function (n) { if (n.isConnected) scan(n); }); }, 0);
+    }).observe(document.body, { childList: true, subtree: true });
+
+    /* رابط تخطّي القائمة للصفحات التي لا تحمّل design-system */
+    var main = document.querySelector('main,.main');
+    if (main && document.querySelector('.sidebar,nav') && !document.getElementById('skip-to-main')) {
+      if (!main.id) main.id = 'main-content';
+      var a = document.createElement('a');
+      a.id = 'skip-to-main';
+      a.href = '#' + main.id;
+      a.textContent = 'انتقل للمحتوى الرئيسي';
+      a.style.cssText = 'position:absolute;top:-60px;right:16px;z-index:10000;background:#0e3b2e;color:#fff;padding:8px 16px;border-radius:0 0 8px 8px;font-size:14px;font-weight:700;text-decoration:none';
+      a.onfocus = function () { a.style.top = '0'; };
+      a.onblur = function () { a.style.top = '-60px'; };
+      document.body.insertBefore(a, document.body.firstChild);
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
+  else start();
+})(typeof window !== 'undefined' ? window : this);

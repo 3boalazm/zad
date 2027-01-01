@@ -278,7 +278,7 @@ html[data-theme="dark"] .kx-end .moral,html[data-theme="oled"] .kx-end .moral{co
 
     stage().innerHTML =
       '<div class="kx-panel">'
-      + '<div class="kx-bar"><h3>⚖️ ملفّات التحقيق</h3><span class="kx-pill">' + solvedCount() + ' / ' + CASES.length + ' حُلَّت</span></div>'
+      + '<div class="kx-bar"><h3 aria-level="2">⚖️ ملفّات التحقيق</h3><span class="kx-pill">' + solvedCount() + ' / ' + CASES.length + ' حُلَّت</span></div>'
       + '<p>ثلاثةٌ يتكلّمون، واحدٌ منهم يكذب. لك <b>سؤالان فقط</b> قبل أن تحكم. لن تعرف كل شيء — وهذا هو المقصود.</p>'
       + cards + '</div>';
     var bs = stage().querySelectorAll('[data-case]');
@@ -320,13 +320,13 @@ html[data-theme="dark"] .kx-end .moral,html[data-theme="oled"] .kx-end .moral{co
 
     stage().innerHTML =
       '<div class="kx-panel">'
-      + '<div class="kx-bar"><h3>' + c.em + ' ' + esc(c.title) + '</h3>'
+      + '<div class="kx-bar"><h3 aria-level="2">' + c.em + ' ' + esc(c.title) + '</h3>'
       + '<span class="kx-pill">' + g.facts.length + ' / ٢ سؤال</span></div>'
       + '<p>' + esc(c.intro) + '</p>'
       + claims
       + '</div>'
       + '<div class="kx-panel">'
-      + '<h3>🔍 أين تسأل؟</h3>'
+      + '<h3 aria-level="2">🔍 أين تسأل؟</h3>'
       + '<p>اختر مكانين لتفحصهما. كل فحصٍ يكشف حقيقة — وقارنها بالكلام بنفسك.</p>'
       + '<div class="lr-checks">' + checks + '</div>'
       + (facts ? '<div style="margin-top:14px">' + facts + '</div>' : '')
@@ -359,7 +359,7 @@ html[data-theme="dark"] .kx-end .moral,html[data-theme="oled"] .kx-end .moral{co
     }).join('');
     stage().innerHTML =
       '<div class="kx-panel">'
-      + '<h3>👉 من الكاذب؟</h3>'
+      + '<h3 aria-level="2">👉 من الكاذب؟</h3>'
       + '<p>تذكّر: من لم يناقضه شيء، فهو صادق — حتى لو لم تسأل عنه. الاستبعاد دليلٌ أيضًا.</p>'
       + '<div class="lr-sus">' + btns + '</div>'
       + '<div class="kx-row"><button class="kx-btn ghost" id="lr-back">↩︎ عُد للشهادات</button></div>'

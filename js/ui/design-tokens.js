@@ -34,7 +34,7 @@ const ZadDesign = (() => {
       '--sand':          '#faf9f6',
       '--border':        '#e5e4de',
       '--ink':           '#1a1a18',
-      '--muted':         '#757570',
+      '--muted':         '#5f5f57',
       '--subtle':        '#b0b0aa',
       /* Semantic */
       '--success':       '#30d158',
